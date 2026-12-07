@@ -1,0 +1,15 @@
+# Hệ thống & trình soạn thảo
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# File tạm / log / sao lưu cục bộ
+*.log
+*.tmp
+*.bak
+*.orig
+.env
+.env.local
