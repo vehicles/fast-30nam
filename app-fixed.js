@@ -28,6 +28,9 @@ if (!firebase.apps.length) {
 //  khai báo đúng các domain chạy web). Site key là khóa CÔNG KHAI, được phép để ở client;
 //  tuyệt đối KHÔNG đặt "secret key" vào file này.
 const RECAPTCHA_V3_SITE_KEY = '6LeM_EIuAAAAADCMahEfdekoawXGzX8LjhZb1pvz';
+// ĐANG TẮT (sự kiện nội bộ, cấu hình Console chưa khớp -> lỗi 400). Muốn bật lại: đặt true
+// và thêm lại thẻ <script firebase-app-check-compat.js> trong index.html / source-fixed.html.
+const APP_CHECK_ENABLED = false;
 
 const IS_LOCAL_DEV = ['localhost', '127.0.0.1'].includes(location.hostname);
 const FORCE_APPCHECK_LOCAL = /[?&]appcheck=1\b/.test(location.search);
@@ -40,7 +43,9 @@ if (IS_LOCAL_DEV && FORCE_APPCHECK_LOCAL) {
 }
 
 try {
-    if ((IS_LOCAL_DEV && !FORCE_APPCHECK_LOCAL) || location.protocol === 'file:') {
+    if (!APP_CHECK_ENABLED) {
+        // Tắt App Check: không làm gì
+    } else if ((IS_LOCAL_DEV && !FORCE_APPCHECK_LOCAL) || location.protocol === 'file:') {
         console.info('[App Check] Bỏ qua khi chạy thử trên máy (thêm ?appcheck=1 để bật với debug token).');
     } else if (!RECAPTCHA_V3_SITE_KEY || RECAPTCHA_V3_SITE_KEY.startsWith('REPLACE_')) {
         console.error('[App Check] Chưa cấu hình RECAPTCHA_V3_SITE_KEY. Khi App Check đang Enforce, mọi truy cập Realtime Database sẽ bị từ chối.');
