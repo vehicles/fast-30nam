@@ -7506,7 +7506,7 @@ function renderSportTournamentView() {
             if (finished) {
                 stateBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">✓ KẾT THÚC</span>`;
             } else if (isLiveNow) {
-                stateBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white font-black text-[11px]"><span class="w-2 h-2 rounded-full bg-white"></span>LIVE</span>`;
+                stateBadge = `<span class="live-blink inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white font-black text-[11px]"><span class="live-dot"></span>LIVE</span>`;
             }
 
             let infoBanner = '';

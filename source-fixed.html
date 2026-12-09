@@ -1778,7 +1778,7 @@
                                 </button>
                                 <button type="button" id="st-tab-btn-ops" onclick="switchSportTourneyTab('operations')" class="px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition">
                                     <span>🏆 Điều hành giải</span>
-                                    <span id="st-live-pill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">● LIVE</span>
+                                    <span id="st-live-pill" class="live-blink hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black"><span class="live-dot"></span>LIVE</span>
                                 </button>
 
                                 <button type="button" id="st-referee-toggle-btn" onclick="toggleSportRefereeMode()" class="hidden px-4 py-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] text-amber-200 border border-fast-gold/50 text-xs font-extrabold transition">
@@ -1908,7 +1908,7 @@
                             <h3 class="font-display font-extrabold text-lg sm:text-xl text-fast-dark">
                                 ⚡ Lượt Trận & Chấm Điểm Trực Tiếp
                             </h3>
-                            <span id="st-live-summary" class="text-xs font-extrabold text-rose-600"></span>
+                            <span id="st-live-summary" class="live-blink text-xs font-extrabold text-rose-600"></span>
                         </div>
                         <div id="st-matches-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6"></div>
                     </div>
