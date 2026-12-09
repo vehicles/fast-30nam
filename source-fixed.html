@@ -15,7 +15,7 @@
     
     <!-- Icons (FontAwesome & Lucide) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
     
     <!-- Tailwind CSS & Custom Config -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -851,31 +851,52 @@
                             <p class="text-xs text-fast-textMuted">Sự kiện dành riêng cho nội bộ CBNV FAST (không có khách mời bên ngoài).</p>
                         </div>
 
-                        <div class="grid md:grid-cols-2 gap-4 text-sm">
-                            <div class="p-4 rounded-2xl bg-fast-body border border-fast-border space-y-1.5">
-                                <h4 class="font-display font-bold text-fast-dark">1. Làm sao đăng ký và tra cứu lại mã của mình?</h4>
-                                <p class="text-xs sm:text-sm text-fast-textMuted leading-relaxed">
-                                    Vào mục <strong>Đăng ký</strong> để điền thông tin và nhận mã <code class="font-mono text-fast-dark">FAST30-XXXXXX</code>. Khi cần xem lại thẻ đại biểu, bấm <strong>Tra cứu</strong> và nhập mã đã nhận khi đăng ký (quên mã thì liên hệ đầu mối chi nhánh hoặc Ban Chỉ Đạo F30N).
+                        <div class="divide-y divide-fast-border border-y border-fast-border text-sm">
+                            <details class="faq-item group" open>
+                                <summary class="faq-summary">
+                                    <span class="font-display font-bold text-fast-dark">1. Làm sao đăng ký và tra cứu lại mã của mình?</span>
+                                    <span class="faq-icon" aria-hidden="true"></span>
+                                </summary>
+                                <p class="faq-answer">
+                                    Vào mục <strong>Đăng ký</strong> để điền thông tin và nhận mã <code class="font-mono text-fast-dark">FAST30-XXXXXX</code>. Khi cần xem lại thẻ đại biểu, bấm <strong>Tra cứu</strong> rồi nhập mã hoặc họ tên (có dấu hay không dấu đều được).
                                 </p>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-fast-body border border-fast-border space-y-1.5">
-                                <h4 class="font-display font-bold text-fast-dark">2. Tôi có thể đăng ký nhiều môn thể thao không?</h4>
-                                <p class="text-xs sm:text-sm text-fast-textMuted leading-relaxed">
-                                    Có. Trên form đăng ký bạn có thể tích chọn nhiều môn (Pickleball, Bóng đá, Cầu lông, Bơi lội, Chạy bộ) và xem danh sách theo từng môn tại trang <strong>Thể thao</strong>.
+                            </details>
+                            <details class="faq-item group">
+                                <summary class="faq-summary">
+                                    <span class="font-display font-bold text-fast-dark">2. Tôi có thể đăng ký nhiều môn thể thao không?</span>
+                                    <span class="faq-icon" aria-hidden="true"></span>
+                                </summary>
+                                <p class="faq-answer">
+                                    Có. Trên form đăng ký bạn tích chọn một hoặc nhiều môn: <strong>Pickleball, Bóng đá, Cầu lông</strong>. Danh sách và lịch thi đấu từng môn xem tại trang <strong>Thể thao</strong>.
                                 </p>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-fast-body border border-fast-border space-y-1.5">
-                                <h4 class="font-display font-bold text-fast-dark">3. Đi cùng người thân thì khai báo thế nào?</h4>
-                                <p class="text-xs sm:text-sm text-fast-textMuted leading-relaxed">
-                                    Bấm <strong>Thêm người thân</strong> trên form đăng ký, chọn mối quan hệ, nhóm tuổi và nhập ngày sinh nếu là trẻ em để BTC tiện sắp xếp chỗ ngồi/xe và hậu cần.
+                            </details>
+                            <details class="faq-item group">
+                                <summary class="faq-summary">
+                                    <span class="font-display font-bold text-fast-dark">3. Đi cùng người thân thì khai báo thế nào?</span>
+                                    <span class="faq-icon" aria-hidden="true"></span>
+                                </summary>
+                                <p class="faq-answer">
+                                    Bấm <strong>Thêm người thân</strong> trên form đăng ký, chọn mối quan hệ, nhóm tuổi và nhập ngày sinh nếu là trẻ em để BTC sắp xếp chỗ ngồi, xe và hậu cần.
                                 </p>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-fast-body border border-fast-border space-y-1.5">
-                                <h4 class="font-display font-bold text-fast-dark">4. Muốn cập nhật hoặc đổi thông tin sau khi đăng ký thì sao?</h4>
-                                <p class="text-xs sm:text-sm text-fast-textMuted leading-relaxed">
-                                    Bạn ghi rõ lưu ý ở ô <strong>Ghi chú</strong> khi đăng ký hoặc liên hệ trực tiếp đầu mối chi nhánh / Ban Chỉ Đạo F30N để được hỗ trợ cập nhật.
+                            </details>
+                            <details class="faq-item group">
+                                <summary class="faq-summary">
+                                    <span class="font-display font-bold text-fast-dark">4. Muốn sửa thông tin sau khi đăng ký thì sao?</span>
+                                    <span class="faq-icon" aria-hidden="true"></span>
+                                </summary>
+                                <p class="faq-answer">
+                                    Bấm <strong>Tra cứu</strong>, tìm tên mình, chọn <strong>Đây là tôi – Sửa thông tin đăng ký</strong> và nhập số điện thoại đã dùng khi đăng ký. Chỉ sửa được khi cổng đăng ký còn mở. Muốn đổi số điện thoại, chi nhánh hoặc xe, vui lòng liên hệ đầu mối chi nhánh / Ban Chỉ Đạo F30N.
                                 </p>
-                            </div>
+                            </details>
+                            <details class="faq-item group">
+                                <summary class="faq-summary">
+                                    <span class="font-display font-bold text-fast-dark">5. Lưu thẻ đại biểu về điện thoại thế nào?</span>
+                                    <span class="faq-icon" aria-hidden="true"></span>
+                                </summary>
+                                <p class="faq-answer">
+                                    Mở thẻ của bạn (sau khi đăng ký hoặc qua <strong>Tra cứu</strong>) và bấm <strong>📥 Tải thẻ (PNG)</strong>. Ảnh thẻ có mã QR để BTC quét nhanh khi đón đoàn.
+                                </p>
+                            </details>
                         </div>
                     </div>
                 </div>
