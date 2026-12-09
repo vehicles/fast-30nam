@@ -1597,8 +1597,19 @@ function getDelegateAvatarSrc(item) {
         if (key) avatarCache.set(key, item.avatar);
         return item.avatar;
     }
-    const initials = encodeURIComponent((item?.name || 'FAST 30').trim().slice(0, 2).toUpperCase());
-    return `https://ui-avatars.com/api/?name=${initials}&background=00686B&color=FDE047&size=256&bold=true`;
+    return buildInitialsAvatarDataUrl(item?.name);
+}
+
+const initialsAvatarCache = new Map();
+function buildInitialsAvatarDataUrl(rawName) {
+    const words = String(rawName || 'FAST 30').trim().split(/\s+/).filter(Boolean);
+    const initials = (words.length >= 2 ? words[words.length - 2][0] + words[words.length - 1][0] : (words[0] || 'F').slice(0, 2)).toUpperCase();
+    if (initialsAvatarCache.has(initials)) return initialsAvatarCache.get(initials);
+    const safe = initials.replace(/[&<>"']/g, '');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00898E"/><stop offset="1" stop-color="#004A4D"/></linearGradient></defs><rect width="256" height="256" fill="url(#g)"/><text x="128" y="140" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="104" fill="#FDE047">${safe}</text></svg>`;
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    initialsAvatarCache.set(initials, url);
+    return url;
 }
 
 function getAvatarImgAttrs(item) {
@@ -1718,6 +1729,7 @@ function buildDelegateBadgeCardHtml(item) {
         <div class="relative rounded-[32px] overflow-hidden border-2 border-[#E5C158] shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 90% 12%, rgba(253, 224, 71, 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.22), transparent 45%), linear-gradient(145deg, #003E41 0%, #00686B 55%, #00898E 100%);">
 
+            <span hidden data-badge-marker="${escapeHTML(item.code || '')}"></span>
             <div class="px-4 sm:px-8 py-3 sm:py-3.5 bg-[#00282A]/80 border-b border-[#E5C158]/35 flex items-center justify-between gap-2 pr-12 sm:pr-14">
                 <div class="flex items-center gap-2 min-w-0">
                     ${buildFast30CardLogoHtml()}
@@ -1772,8 +1784,13 @@ function buildDelegateBadgeCardHtml(item) {
 
                 ${relativesBlock}
 
-                <div class="pt-3 border-t border-white/15 text-center text-xs sm:text-sm text-amber-100/95 italic">
-                    “Am hiểu nghiệp vụ, Tận tâm đồng hành”
+                <div class="pt-4 border-t border-white/15 flex items-center gap-4">
+                    ${buildBadgeQrHtml(item)}
+                    <div class="flex-1 min-w-0 space-y-2 text-left">
+                        <p class="text-xs sm:text-sm text-amber-100/95 italic">“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
+                        ${item.code ? '<p class="text-[11px] sm:text-xs text-teal-100/80">Quét mã QR để mở thẻ trên điện thoại</p>' : ''}
+                        <button type="button" data-no-capture onclick="downloadBadgeCard(this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDE047] hover:bg-amber-300 text-[#00282A] text-xs sm:text-sm font-extrabold shadow">📥 Tải thẻ (PNG)</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3731,14 +3748,14 @@ function startHonorMusic() {
 }
 
 function resumeSlideMusic() {
-    if (isHonorSlideOpen()) startHonorMusic();
+    if (isHonorSlideOpen() || (typeof isPreshowOpen === 'function' && isPreshowOpen())) startHonorMusic();
     else startReelMusic();
 }
 
 document.addEventListener('keydown', (e) => {
     if ((e.key === 'm' || e.key === 'M') && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) {
         const reelOpen = !document.getElementById('welcome-reel-modal')?.classList.contains('hidden');
-        if (reelOpen || isHonorSlideOpen()) { e.preventDefault(); toggleReelMusic(); }
+        if (reelOpen || isHonorSlideOpen() || (typeof isPreshowOpen === 'function' && isPreshowOpen())) { e.preventDefault(); toggleReelMusic(); }
     }
 });
 
@@ -4139,7 +4156,12 @@ function closeWelcomeReelModal() {
 const eventTargetDate = new Date('2027-07-09T08:00:00+07:00');
 function updateCountdown() {
     const distance = eventTargetDate.getTime() - Date.now();
-    if (distance <= 0) return;
+    if (distance <= 0) {
+        ['cd-days', 'cd-hours', 'cd-minutes', 'cd-seconds'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '00'; });
+        const label = document.getElementById('cd-label');
+        if (label && !label.dataset.done) { label.dataset.done = '1'; label.textContent = '🎉 Lễ kỷ niệm 30 năm FAST đang diễn ra!'; }
+        return;
+    }
     document.getElementById('cd-days').textContent = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
     document.getElementById('cd-hours').textContent = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
     document.getElementById('cd-minutes').textContent = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
@@ -4817,6 +4839,7 @@ function updateWinnerHistoryUI() {
     const overall = document.getElementById('overall-winner-count');
     if (overall) overall.textContent = `Tổng đã trao: ${total} / 28 giải`;
     hydrateLazyAvatars();
+    if (typeof renderWinnersWall === 'function') renderWinnersWall(true);
 }
 
 function resetLuckyDraw() {

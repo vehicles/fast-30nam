@@ -219,7 +219,7 @@
 
                         <!-- Countdown Timer -->
                         <div class="max-w-lg mx-auto mb-9">
-                            <p class="text-xs font-bold uppercase tracking-widest text-amber-200 mb-3">Đếm ngược tới lễ khai mạc · 08:00 ngày 09/07/2027</p>
+                            <p id="cd-label" class="text-xs font-bold uppercase tracking-widest text-amber-200 mb-3">Đếm ngược tới lễ khai mạc · 08:00 ngày 09/07/2027</p>
                             <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5">
                                 <div class="p-3 sm:p-4 rounded-2xl bg-fast-deeper/75 border border-fast-gold/50 backdrop-blur-md">
                                     <span id="cd-days" class="block font-display font-extrabold text-2xl sm:text-3xl text-white">00</span>
@@ -1385,6 +1385,10 @@
                 <div class="bg-fast-deeper/75 rounded-3xl p-6 sm:p-8 border border-fast-gold/50 shadow-xl space-y-6 backdrop-blur-md">
                     <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/15 pb-3">
                         <h3 class="font-display font-bold text-[#FDE047] text-base uppercase tracking-wider">🏆 Bảng vàng trúng thưởng</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openWinnersWall()" class="px-3.5 py-1.5 rounded-full bg-[#FDE047] hover:bg-amber-300 text-[#00282A] text-xs font-extrabold shadow">🖼️ Trình chiếu bảng vàng</button>
+                            <button type="button" onclick="openPreshow()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold">📺 Màn chờ</button>
+                        </div>
                         <span id="overall-winner-count" class="text-xs font-extrabold px-4 py-1.5 rounded-full bg-white/15 text-white border border-white/20">Tổng đã trao: 0 / 28 giải</span>
                     </div>
 
@@ -2214,6 +2218,9 @@
                         Đóng đăng ký
                     </button>
                 </div>
+                <button type="button" onclick="openPreshow()" class="w-full py-2.5 rounded-xl bg-[#FDE047]/30 hover:bg-[#FDE047]/50 text-fast-dark text-xs font-bold">
+                    📺 Mở màn chờ trước giờ khai mạc
+                </button>
                 <button type="button" id="btn-db-backup" onclick="downloadDatabaseBackup()" class="w-full py-2.5 rounded-xl bg-fast-primary/10 hover:bg-fast-primary/20 text-fast-dark text-xs font-bold">
                     Tải bản sao lưu dữ liệu (JSON)
                 </button>
@@ -2591,7 +2598,9 @@
     </div>
 
     <!-- External Script JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
     <script src="app-fixed.js"></script>
+    <script src="extras.js"></script>
 </body>
 </html>
