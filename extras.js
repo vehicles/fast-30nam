@@ -333,12 +333,56 @@ async function renderBadgeCanvas(d) {
     return out;
 }
 
-async function downloadBadgeCard(btn, overrides = null) {
-    // Thẻ = phần tử tổ tiên gần nhất có con trực tiếp [data-badge-marker]
+// Nút tải thẻ nằm NGOÀI thẻ (khối [data-badge-actions] đặt ngay sau thẻ)
+function buildBadgeActionsHtml(item, onDark = false) {
+    const code = String(item?.code || '');
+    return `
+        <div data-badge-actions class="badge-actions ${onDark ? 'on-dark' : ''}">
+            <button type="button" onclick="downloadBadgeCard(this)" class="badge-act badge-act-primary">
+                <span aria-hidden="true">⬇️</span><span>Tải thẻ về máy</span>
+            </button>
+            ${code ? `<button type="button" onclick="copyBadgeLink(${jsArg(code)}, this)" class="badge-act badge-act-light">
+                <span aria-hidden="true">🔗</span><span>Sao chép link thẻ</span>
+            </button>` : ''}
+            <button type="button" onclick="downloadBadgeCardWithLocalPhoto(this)" class="badge-act badge-act-dark">
+                <span aria-hidden="true">📷</span><span>Chọn ảnh nét từ máy để tải thẻ</span>
+            </button>
+            <p class="badge-act-note">Ảnh đại diện lưu trên web nhỏ nên thẻ có thể mờ. Chọn ảnh gốc trong máy để thẻ đăng Facebook/Zalo nét hơn (ảnh chỉ dùng để tạo thẻ, không tải lên web).</p>
+        </div>`;
+}
+
+function findBadgeCardForButton(btn) {
+    // 1. Nút nằm trong thẻ: tổ tiên gần nhất có con trực tiếp [data-badge-marker]
     let card = btn?.parentElement || null;
     while (card && !card.querySelector(':scope > [data-badge-marker]')) card = card.parentElement;
+    if (card) return card;
+    // 2. Nút nằm ngoài thẻ: thẻ là phần tử ngay trước khối [data-badge-actions]
+    const prev = btn?.closest('[data-badge-actions]')?.previousElementSibling;
+    return prev && prev.querySelector(':scope > [data-badge-marker]') ? prev : null;
+}
+
+async function copyBadgeLink(code, btn) {
+    const link = f30xBadgeLink(code);
+    let ok = false;
+    try { await navigator.clipboard.writeText(link); ok = true; } catch (_) {}
+    if (!ok) {
+        // Trình duyệt trong Zalo/Facebook có thể chặn clipboard -> cho người dùng tự sao chép
+        prompt('Sao chép link thẻ:', link);
+        return;
+    }
+    showToast('Đã sao chép link thẻ!');
+    const label = btn?.querySelector('span:last-child');
+    if (label) {
+        const old = label.textContent;
+        label.textContent = 'Đã sao chép ✓';
+        setTimeout(() => { label.textContent = old; }, 1800);
+    }
+}
+
+async function downloadBadgeCard(btn, overrides = null) {
+    const card = findBadgeCardForButton(btn);
     if (!card) return;
-    const oldText = btn.textContent;
+    const oldHtml = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = '⏳ Đang tạo ảnh…';
     try {
@@ -359,7 +403,7 @@ async function downloadBadgeCard(btn, overrides = null) {
         showToast('Không tạo được ảnh thẻ. Bạn có thể chụp màn hình thay thế.');
     } finally {
         btn.disabled = false;
-        btn.textContent = oldText;
+        btn.innerHTML = oldHtml;
     }
 }
 

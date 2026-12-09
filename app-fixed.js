@@ -1790,11 +1790,6 @@ function buildDelegateBadgeCardHtml(item) {
                     <div class="flex-1 min-w-0 space-y-2 text-left">
                         <p class="text-xs sm:text-sm text-amber-100/95 italic">“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
                         ${item.code ? '<p class="text-[11px] sm:text-xs text-teal-100/80">Quét mã QR để mở thẻ trên điện thoại</p>' : ''}
-                        <div data-no-capture class="flex flex-wrap items-center gap-2">
-                            <button type="button" data-no-capture onclick="downloadBadgeCard(this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDE047] hover:bg-amber-300 text-[#00282A] text-xs sm:text-sm font-extrabold shadow">📥 Tải thẻ (PNG)</button>
-                            <button type="button" data-no-capture onclick="downloadBadgeCardWithLocalPhoto(this)" title="Chọn ảnh gốc trong máy để thẻ nét hơn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-bold">📷 Chọn ảnh nét từ máy</button>
-                        </div>
-                        <p data-no-capture class="text-[10px] sm:text-[11px] leading-snug text-teal-100/70">Ảnh đại diện trên web đã nén nhỏ nên thẻ có thể mờ. Chọn ảnh gốc trong máy để thẻ nét hơn khi đăng Facebook/Zalo (ảnh chỉ dùng để tạo thẻ, không tải lên web).</p>
                     </div>
                 </div>
             </div>
@@ -1807,7 +1802,7 @@ function openDelegateCardModal(codeOrId) {
         || winningHistory.find(w => w.code === codeOrId || w.id === codeOrId);
     if (!found) return;
     const bodyEl = document.getElementById('delegate-card-modal-body');
-    if (bodyEl) bodyEl.innerHTML = buildDelegateBadgeCardHtml(found) + buildSelfEditButtonHtml(found);
+    if (bodyEl) bodyEl.innerHTML = buildDelegateBadgeCardHtml(found) + buildBadgeActionsHtml(found, true) + buildSelfEditButtonHtml(found);
     document.getElementById('delegate-card-modal')?.classList.remove('hidden');
     if (delegateHasRemoteAvatar(found)) loadAvatarByKey(getDelegateAvatarKey(found));
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -2011,7 +2006,7 @@ async function handlePageRegistrationSubmit(event) {
         document.getElementById('p-succ-name').textContent = clean.name;
         document.getElementById('p-succ-code').textContent = regCode;
         const badgeEl = document.getElementById('p-succ-badge-card');
-        if (badgeEl) badgeEl.innerHTML = buildDelegateBadgeCardHtml({ ...publicRecord, id: newKey, firebaseKey: newKey, avatar: resolvedAvatar });
+        if (badgeEl) { const succItem = { ...publicRecord, id: newKey, firebaseKey: newKey, avatar: resolvedAvatar }; badgeEl.innerHTML = buildDelegateBadgeCardHtml(succItem) + buildBadgeActionsHtml(succItem, false); }
         document.getElementById('page-register-form-view').classList.add('hidden');
         document.getElementById('page-register-success-view').classList.remove('hidden');
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -3012,7 +3007,7 @@ function showLookupCard(item) {
     const resultDiv = document.getElementById('lookup-result');
     if (!resultDiv || !item) return;
     resultDiv.classList.remove('hidden');
-    resultDiv.innerHTML = buildDelegateBadgeCardHtml(item) + buildSelfEditButtonHtml(item);
+    resultDiv.innerHTML = buildDelegateBadgeCardHtml(item) + buildBadgeActionsHtml(item, false) + buildSelfEditButtonHtml(item);
     if (delegateHasRemoteAvatar(item)) loadAvatarByKey(getDelegateAvatarKey(item));
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
