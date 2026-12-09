@@ -1,17 +1,12 @@
 // ==================== F30N EXTRAS ====================
 // Nạp SAU app-fixed.js. Gồm:
 //  - Mã QR trên thẻ đại biểu (mở thẻ qua link ?the=MÃ)
-//  - Tải thẻ đại biểu thành ảnh PNG (html2canvas nạp khi cần)
+//  - Tải thẻ đại biểu thành ảnh PNG (vẽ trực tiếp bằng Canvas, chạy tốt trên điện thoại)
 //  - Bảng vàng trúng thưởng dạng trình chiếu
 //  - Clip trình chiếu: slide bìa (màn chờ) + đồng hồ đếm ngược
 //  - Hiệu ứng ảnh đang tải (shimmer + hiện dần)
 
 // ---------- Tiện ích chung ----------
-const F30X_HTML2CANVAS = {
-    src: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-    integrity: 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'
-};
-
 function f30xLoadScript({ src, integrity }) {
     return new Promise((resolve, reject) => {
         if (document.querySelector(`script[src="${src}"]`)) return resolve();
@@ -80,36 +75,260 @@ function buildBadgeQrHtml(item) {
 })();
 
 // ---------- 2. Tải thẻ thành ảnh PNG ----------
-// html2canvas vẽ lệch chữ trong ô mã (font monospace) và cắt dòng 2 của phần tử .truncate.
-// Chỉ sửa trên BẢN SAO dùng để chụp: bỏ cắt chữ, thay ô mã bằng SVG (trình duyệt tự vẽ chữ chuẩn).
-function fixBadgeCloneForCapture(doc) {
-    const st = doc.createElement('style');
-    st.textContent = '.truncate{overflow:visible!important;text-overflow:clip!important}';
-    doc.head.appendChild(st);
-    doc.querySelectorAll('[data-badge-marker] ~ * span.font-mono').forEach(pill => {
-        const r = pill.getBoundingClientRect();
-        const cs = doc.defaultView.getComputedStyle(pill);
-        const w = Math.ceil(r.width), h = Math.ceil(r.height);
-        if (!w || !h) return;
-        const ns = 'http://www.w3.org/2000/svg';
-        const svg = doc.createElementNS(ns, 'svg');
-        svg.setAttribute('width', w);
-        svg.setAttribute('height', h);
-        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        svg.style.flexShrink = '0';
-        const rect = doc.createElementNS(ns, 'rect');
-        rect.setAttribute('width', w);
-        rect.setAttribute('height', h);
-        rect.setAttribute('rx', h / 2);
-        rect.setAttribute('fill', cs.backgroundColor);
-        const text = doc.createElementNS(ns, 'text');
-        [['x', '50%'], ['y', '50%'], ['dominant-baseline', 'central'], ['text-anchor', 'middle'],
-         ['font-family', 'Consolas, Menlo, monospace'], ['font-weight', '800'], ['font-size', cs.fontSize], ['fill', cs.color]]
-            .forEach(([k, v]) => text.setAttribute(k, v));
-        text.textContent = pill.textContent.trim();
-        svg.append(rect, text);
-        pill.replaceWith(svg);
+// Vẽ thẻ TRỰC TIẾP bằng Canvas 2D (không dùng html2canvas). html2canvas phải sao chép cả trang
+// (hàng trăm ảnh đại diện) nên trên điện thoại rất chậm / treo / lỗi bộ nhớ.
+const BADGE_W = 1080;
+
+function badgeRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+}
+
+// Cắt chữ thành nhiều dòng theo độ rộng
+function badgeWrap(ctx, text, maxW, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+        const test = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(test).width <= maxW || !cur) cur = test;
+        else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) {
+        const kept = lines.slice(0, maxLines);
+        let last = kept[maxLines - 1] + '…';
+        while (ctx.measureText(last).width > maxW && last.length > 2) last = last.slice(0, -2) + '…';
+        kept[maxLines - 1] = last;
+        return kept;
+    }
+    return lines;
+}
+
+// Thu nhỏ cỡ chữ cho vừa độ rộng
+function badgeFitFont(ctx, text, weight, size, minSize, family, maxW) {
+    let s = size;
+    ctx.font = `${weight} ${s}px ${family}`;
+    while (s > minSize && ctx.measureText(text).width > maxW) {
+        s -= 2;
+        ctx.font = `${weight} ${s}px ${family}`;
+    }
+    return s;
+}
+
+function badgeLoadImage(src) {
+    return new Promise(resolve => {
+        if (!src || /^data:image\/svg/i.test(src)) return resolve(null);   // ảnh chữ cái đầu -> tự vẽ
+        const img = new Image();
+        if (!/^data:/i.test(src)) img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
     });
+}
+
+function badgeInitials(name) {
+    const words = String(name || 'FAST 30').trim().split(/\s+/).filter(Boolean);
+    return (words.length >= 2 ? words[words.length - 2][0] + words[words.length - 1][0] : (words[0] || 'F').slice(0, 2)).toUpperCase();
+}
+
+// Đọc dữ liệu từ thẻ đang hiển thị (đúng những gì người dùng thấy)
+function readBadgeDataFromCard(card) {
+    const text = el => (el?.textContent || '').replace(/\s+/g, ' ').trim();
+    const rows = [...card.querySelectorAll('.grid > div')].map(r => {
+        return { label: text(r.querySelector('span')), value: text(r.querySelector('strong')), gold: r.querySelector('strong')?.className.includes('FDE047') };
+    }).filter(r => r.label && r.value && !r.label.includes('\n'));
+    const relHead = [...card.querySelectorAll('div')].find(d => text(d).includes('Người thân đi kèm') && d.children.length === 0);
+    const img = card.querySelector('img');
+    return {
+        code: card.querySelector(':scope > [data-badge-marker]')?.getAttribute('data-badge-marker') || '',
+        name: text(card.querySelector('h4')),
+        branch: text(card.querySelector('h4')?.closest('.space-y-1\\.5')?.querySelector('span')),
+        role: text(card.querySelector('h4')?.closest('.space-y-1\\.5')?.querySelectorAll('p')[0]),
+        event: text(card.querySelector('h4')?.closest('.space-y-1\\.5')?.querySelectorAll('p')[1]),
+        rows,
+        relatives: relHead ? text(relHead) : '',
+        avatarKey: img?.getAttribute('data-avatar-key') || '',
+        hasRemoteAvatar: img?.getAttribute('data-has-avatar') === '1',
+        avatarSrc: img?.currentSrc || img?.src || '',
+        fontFamily: getComputedStyle(card.querySelector('h4') || card).fontFamily || 'sans-serif'
+    };
+}
+
+async function renderBadgeCanvas(d) {
+    const W = BADGE_W, PAD = 64, inner = W - PAD * 2;
+    const FF = d.fontFamily;
+    try { await document.fonts?.ready; } catch (_) {}
+
+    let avatarSrc = d.avatarSrc;
+    if (d.avatarKey && typeof avatarCache !== 'undefined' && avatarCache.has(d.avatarKey)) avatarSrc = avatarCache.get(d.avatarKey);
+    else if (d.hasRemoteAvatar && typeof loadAvatarByKey === 'function') {
+        try { await loadAvatarByKey(d.avatarKey); if (avatarCache.has(d.avatarKey)) avatarSrc = avatarCache.get(d.avatarKey); } catch (_) {}
+    }
+    const avatar = await badgeLoadImage(avatarSrc);
+
+    // Vẽ nội dung lên canvas tạm (chưa biết chiều cao), sau đó ghép nền
+    const tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = 2600;
+    const c = tmp.getContext('2d');
+    c.textBaseline = 'alphabetic';
+
+    // Thanh tiêu đề
+    c.fillStyle = 'rgba(0,40,42,0.82)';
+    c.fillRect(0, 0, W, 150);
+    c.fillStyle = 'rgba(229,193,88,0.45)';
+    c.fillRect(0, 148, W, 3);
+    c.fillStyle = '#FDE047';
+    c.font = `800 38px ${FF}`;
+    c.fillText('FAST 30 NĂM', PAD, 68);
+    c.font = `700 32px ${FF}`;
+    c.fillStyle = 'rgba(253,224,71,0.85)';
+    c.fillText('1997 – 2027', PAD, 112);
+    if (d.code) {
+        c.font = `800 40px Consolas, Menlo, "Courier New", monospace`;
+        const tw = c.measureText(d.code).width;
+        const pw = tw + 56, ph = 76, px = W - PAD - pw, py = 37;
+        c.fillStyle = '#FF6B35';
+        badgeRoundRect(c, px, py, pw, ph, ph / 2); c.fill();
+        c.fillStyle = '#fff';
+        c.textAlign = 'center';
+        c.fillText(d.code, px + pw / 2, py + 52);
+        c.textAlign = 'left';
+    }
+
+    let y = 210;
+    // Ảnh đại diện: khung viền gradient vàng → cam
+    const AV = 320, ax = (W - AV) / 2;
+    const g = c.createLinearGradient(ax, y, ax + AV, y + AV);
+    g.addColorStop(0, '#FDE047'); g.addColorStop(0.5, '#FCD34D'); g.addColorStop(1, '#FF6B35');
+    c.fillStyle = g;
+    badgeRoundRect(c, ax, y, AV, AV, 72); c.fill();
+    const IN = 16, iw = AV - IN * 2;
+    c.save();
+    badgeRoundRect(c, ax + IN, y + IN, iw, iw, 56); c.clip();
+    if (avatar) {
+        const s = Math.max(iw / avatar.width, iw / avatar.height);
+        const dw = avatar.width * s, dh = avatar.height * s;
+        c.fillStyle = '#fff'; c.fillRect(ax + IN, y + IN, iw, iw);
+        c.drawImage(avatar, ax + IN + (iw - dw) / 2, y + IN + (iw - dh) / 2, dw, dh);
+    } else {
+        const ig = c.createLinearGradient(ax, y, ax + AV, y + AV);
+        ig.addColorStop(0, '#00898E'); ig.addColorStop(1, '#004A4D');
+        c.fillStyle = ig; c.fillRect(ax + IN, y + IN, iw, iw);
+        c.fillStyle = '#FDE047'; c.font = `800 120px ${FF}`; c.textAlign = 'center';
+        c.fillText(badgeInitials(d.name), W / 2, y + AV / 2 + 42);
+        c.textAlign = 'left';
+    }
+    c.restore();
+    y += AV + 50;
+
+    c.textAlign = 'center';
+    // Chi nhánh
+    if (d.branch) {
+        c.font = `800 30px ${FF}`;
+        const bw = c.measureText(d.branch).width + 48, bh = 56;
+        c.fillStyle = 'rgba(255,255,255,0.15)';
+        badgeRoundRect(c, (W - bw) / 2, y, bw, bh, 18); c.fill();
+        c.strokeStyle = 'rgba(253,224,71,0.45)'; c.lineWidth = 2; c.stroke();
+        c.fillStyle = '#FDE047';
+        c.fillText(d.branch.toUpperCase(), W / 2, y + 39);
+        y += bh + 30;
+    }
+    // Tên
+    c.font = `800 76px ${FF}`;
+    const nameLines = badgeWrap(c, d.name, inner, 2);
+    nameLines.forEach(line => { y += 86; c.fillStyle = '#fff'; c.fillText(line, W / 2, y); });
+    y += 22;
+    if (d.role) {
+        badgeFitFont(c, d.role, 600, 40, 28, FF, inner);
+        y += 48; c.fillStyle = '#CCFBF1'; c.fillText(d.role, W / 2, y);
+    }
+    if (d.event) {
+        badgeFitFont(c, d.event, 500, 34, 24, FF, inner);
+        y += 50; c.fillStyle = 'rgba(253,230,138,0.95)'; c.fillText(d.event, W / 2, y);
+    }
+    c.textAlign = 'left';
+    y += 44;
+
+    // Đường kẻ
+    const hr = () => { c.fillStyle = 'rgba(255,255,255,0.15)'; c.fillRect(PAD, y, inner, 2); };
+    hr(); y += 34;
+
+    // Các dòng thông tin
+    d.rows.forEach(r => {
+        const rh = 96;
+        c.fillStyle = 'rgba(0,0,0,0.2)';
+        badgeRoundRect(c, PAD, y, inner, rh, 28); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.1)'; c.lineWidth = 2; c.stroke();
+        c.font = `500 32px ${FF}`;
+        c.fillStyle = 'rgba(204,251,241,0.8)';
+        c.fillText(r.label, PAD + 34, y + 59);
+        const labelW = c.measureText(r.label).width;
+        const maxV = inner - 34 * 2 - labelW - 30;
+        badgeFitFont(c, r.value, 800, 34, 22, FF, maxV);
+        c.fillStyle = r.gold ? '#FDE047' : '#fff';
+        c.textAlign = 'right';
+        let v = r.value;
+        while (c.measureText(v).width > maxV && v.length > 2) v = v.slice(0, -2) + '…';
+        c.fillText(v, PAD + inner - 34, y + 59);
+        c.textAlign = 'left';
+        y += rh + 20;
+    });
+    if (d.relatives) {
+        c.font = `700 32px ${FF}`; c.fillStyle = '#FDE047';
+        y += 30; c.fillText(d.relatives, PAD, y); y += 20;
+    }
+    y += 20; hr(); y += 40;
+
+    // Mã QR + khẩu hiệu
+    if (d.code && typeof qrcode === 'function') {
+        const qr = qrcode(0, 'M');
+        qr.addData(f30xBadgeLink(d.code)); qr.make();
+        const n = qr.getModuleCount(), QS = 250, qpad = 18;
+        c.fillStyle = '#fff';
+        badgeRoundRect(c, PAD, y, QS + qpad * 2, QS + qpad * 2, 26); c.fill();
+        const cell = QS / n;
+        c.fillStyle = '#00282A';
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+            if (qr.isDark(r, col)) c.fillRect(Math.floor(PAD + qpad + col * cell), Math.floor(y + qpad + r * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+        const tx = PAD + QS + qpad * 2 + 40, tw = W - PAD - tx;
+        c.font = `italic 500 34px ${FF}`; c.fillStyle = 'rgba(254,243,199,0.95)';
+        const quote = badgeWrap(c, '“Am hiểu nghiệp vụ, Tận tâm đồng hành”', tw, 3);
+        let ty = y + 70;
+        quote.forEach(l => { c.fillText(l, tx, ty); ty += 46; });
+        c.font = `500 28px ${FF}`; c.fillStyle = 'rgba(204,251,241,0.8)';
+        badgeWrap(c, 'Quét mã QR để mở thẻ trên điện thoại', tw, 2).forEach(l => { ty += 10; c.fillText(l, tx, ty + 24); ty += 34; });
+        y += QS + qpad * 2;
+    }
+    y += PAD;
+
+    // Ghép: nền gradient + viền vàng bo góc, rồi nội dung
+    const H = Math.ceil(y);
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const o = out.getContext('2d');
+    o.save();
+    badgeRoundRect(o, 0, 0, W, H, 64); o.clip();
+    const bg = o.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#003E41'); bg.addColorStop(0.55, '#00686B'); bg.addColorStop(1, '#00898E');
+    o.fillStyle = bg; o.fillRect(0, 0, W, H);
+    const r1 = o.createRadialGradient(W * 0.9, H * 0.12, 0, W * 0.9, H * 0.12, W * 0.6);
+    r1.addColorStop(0, 'rgba(253,224,71,0.24)'); r1.addColorStop(1, 'rgba(253,224,71,0)');
+    o.fillStyle = r1; o.fillRect(0, 0, W, H);
+    const r2 = o.createRadialGradient(W * 0.12, H * 0.88, 0, W * 0.12, H * 0.88, W * 0.65);
+    r2.addColorStop(0, 'rgba(255,107,53,0.22)'); r2.addColorStop(1, 'rgba(255,107,53,0)');
+    o.fillStyle = r2; o.fillRect(0, 0, W, H);
+    o.drawImage(tmp, 0, 0);
+    o.restore();
+    o.strokeStyle = '#E5C158'; o.lineWidth = 6;
+    badgeRoundRect(o, 3, 3, W - 6, H - 6, 62); o.stroke();
+    return out;
 }
 
 async function downloadBadgeCard(btn) {
@@ -121,24 +340,13 @@ async function downloadBadgeCard(btn) {
     btn.disabled = true;
     btn.textContent = '⏳ Đang tạo ảnh…';
     try {
-        await f30xLoadScript(F30X_HTML2CANVAS);
-        // Chờ ảnh đại diện trong thẻ tải xong
-        await Promise.all([...card.querySelectorAll('img')].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
-        const canvas = await html2canvas(card, {
-            backgroundColor: null,
-            scale: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
-            useCORS: true,
-            logging: false,
-            ignoreElements: el => el.hasAttribute && el.hasAttribute('data-no-capture'),
-            onclone: fixBadgeCloneForCapture
-        });
-        const code = card.querySelector(':scope > [data-badge-marker]')?.getAttribute('data-badge-marker') || 'FAST30';
+        const data = readBadgeDataFromCard(card);
+        const canvas = await renderBadgeCanvas(data);
         const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
         if (!blob) throw new Error('Trình duyệt không xuất được ảnh');
-        const fileName = `The-dai-bieu-${code}.png`;
+        const fileName = `The-dai-bieu-${data.code || 'FAST30'}.png`;
         if (isMobileDevice()) {
-            // Điện thoại: KHÔNG gọi share/tải ngay (trình duyệt chặn vì đã quá thời gian của lần bấm,
-            // trình duyệt trong Zalo/Facebook còn chặn tải file) -> hiện ảnh để nhấn giữ lưu hoặc bấm Chia sẻ.
+            // Điện thoại: hiện ảnh để nhấn giữ lưu hoặc bấm Chia sẻ/Tải về (một lần bấm mới -> trình duyệt cho phép)
             showBadgePreview(canvas.toDataURL('image/png'), blob, fileName);
         } else {
             triggerBlobDownload(blob, fileName);

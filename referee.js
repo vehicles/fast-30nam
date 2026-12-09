@@ -230,7 +230,7 @@ async function refRequestWakeLock() {
 function openRefereeConsole() {
     if (!(isAdminLoggedIn || isRefereeLoggedIn)) {
         showToast('Vui lòng đăng nhập tài khoản Trọng tài hoặc BTC.');
-        openAdminModal();
+        openAdminModal('referee');
         return;
     }
     if (isRefereeLoggedIn && !sportRefereeMode) {
@@ -284,7 +284,7 @@ document.addEventListener('keydown', (e) => {
         } else if (!promptedLogin && Date.now() - startedAt > 3500) {
             promptedLogin = true;
             showToast('Đăng nhập tài khoản Trọng tài để mở màn hình chấm điểm.');
-            openAdminModal();
+            openAdminModal('referee');
         } else if (Date.now() - startedAt > 10 * 60 * 1000) {
             clearInterval(timer);
         }

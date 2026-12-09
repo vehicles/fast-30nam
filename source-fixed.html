@@ -2190,13 +2190,18 @@
     <div id="admin-login-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-fast-card rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-fast-border space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-extrabold text-lg text-fast-dark">Đăng Nhập Ban Tổ Chức</h3>
+                <h3 class="font-display font-extrabold text-lg text-fast-dark">Đăng Nhập Điều Hành</h3>
                 <span id="admin-auth-indicator" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">Chưa đăng nhập</span>
             </div>
-            <p class="text-xs text-fast-textMuted">Sử dụng tài khoản BTC đã cấp trên Firebase Authentication.</p>
+            <p class="text-xs text-fast-textMuted">Khách không cần đăng nhập. Chọn vai trò điều hành bên dưới:</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="login-role-referee" onclick="setAdminLoginRole('referee')" class="py-2.5 rounded-2xl border text-sm font-bold transition">⚖️ Trọng tài</button>
+                <button type="button" id="login-role-btc" onclick="setAdminLoginRole('btc')" class="py-2.5 rounded-2xl border text-sm font-bold transition">🛡️ Ban Tổ Chức</button>
+            </div>
+            <p id="login-role-hint" class="px-3 py-2 rounded-2xl bg-fast-body border border-fast-border text-[11px] text-fast-textMuted"></p>
             <form id="admin-login-form" onsubmit="handleAdminAuthLogin(event)" class="space-y-3">
-                <input type="email" id="admin-email-input" required placeholder="Email BTC (vd: btc@fast.com.vn)" class="w-full px-4 py-2.5 rounded-2xl border border-fast-border outline-none text-sm">
-                <input type="password" id="admin-password-input" required placeholder="Mật khẩu..." class="w-full px-4 py-2.5 rounded-2xl border border-fast-border outline-none text-sm">
+                <input type="email" id="admin-email-input" autocomplete="username" placeholder="Email BTC (vd: btc@fast.com.vn)" class="w-full px-4 py-2.5 rounded-2xl border border-fast-border outline-none text-sm">
+                <input type="password" id="admin-password-input" required autocomplete="current-password" placeholder="Mật khẩu..." class="w-full px-4 py-2.5 rounded-2xl border border-fast-border outline-none text-sm">
                 <div class="flex gap-2 pt-2">
                     <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Đóng</button>
                     <button type="submit" id="btn-admin-auth-submit" class="flex-1 py-2.5 rounded-xl btn-fast-orange text-xs font-bold shadow-md">Đăng nhập</button>

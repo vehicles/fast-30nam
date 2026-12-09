@@ -3293,16 +3293,38 @@ function requireAdminAuth(actionLabel = 'thực hiện thao tác này') {
     return false;
 }
 
-function openAdminModal() {
+// Đăng nhập 2 vai trò: Trọng tài dùng CHUNG 1 tài khoản (chỉ nhập mật khẩu), BTC dùng email + mật khẩu riêng.
+// Tài khoản trọng tài tạo trong Firebase Authentication rồi cấp quyền: node tools/set-admin-claim.js referee trongtai@f30n.vn
+const REFEREE_ACCOUNT_EMAIL = 'trongtai@f30n.vn';
+let adminLoginRole = 'btc';
+
+function setAdminLoginRole(role) {
+    adminLoginRole = role === 'referee' ? 'referee' : 'btc';
+    const isRef = adminLoginRole === 'referee';
+    const on = 'py-2.5 rounded-2xl border-2 border-fast-primary bg-fast-primary/10 text-fast-dark text-sm font-extrabold transition';
+    const off = 'py-2.5 rounded-2xl border border-fast-border bg-white text-fast-textMuted text-sm font-bold hover:bg-fast-body transition';
+    const refBtn = document.getElementById('login-role-referee');
+    const btcBtn = document.getElementById('login-role-btc');
+    if (refBtn) refBtn.className = isRef ? on : off;
+    if (btcBtn) btcBtn.className = isRef ? off : on;
+    const hint = document.getElementById('login-role-hint');
+    if (hint) hint.innerHTML = isRef
+        ? 'Nhập <strong>mật khẩu Trọng tài</strong> do BTC cấp để chấm điểm giải đấu.'
+        : 'Nhập <strong>email và mật khẩu BTC</strong> để quản trị toàn bộ hệ thống.';
+    const emailInput = document.getElementById('admin-email-input');
+    if (emailInput) emailInput.hidden = isRef;   // thuộc tính hidden để space-y không chừa khoảng trống
+    const passInput = document.getElementById('admin-password-input');
+    if (passInput) passInput.placeholder = isRef ? 'Mật khẩu Trọng tài...' : 'Mật khẩu BTC...';
+    (isRef || (emailInput && emailInput.value) ? passInput : emailInput)?.focus();
+}
+
+function openAdminModal(role) {
     const modal = document.getElementById('admin-login-modal');
     if (!modal) return;
     modal.classList.remove('hidden');
     const passInput = document.getElementById('admin-password-input');
     if (passInput) passInput.value = '';
-    const emailInput = document.getElementById('admin-email-input');
-    if (emailInput && !emailInput.value) {
-        emailInput.focus();
-    }
+    setAdminLoginRole(role || (isRefereeLoggedIn && !isAdminLoggedIn ? 'referee' : adminLoginRole));
 }
 
 function closeAdminModal() {
@@ -3312,12 +3334,13 @@ function closeAdminModal() {
 
 function handleAdminAuthLogin(event) {
     event.preventDefault();
-    const email = normalizeEmailAddress(document.getElementById('admin-email-input')?.value);
+    const isRef = adminLoginRole === 'referee';
+    const email = isRef ? REFEREE_ACCOUNT_EMAIL : normalizeEmailAddress(document.getElementById('admin-email-input')?.value);
     const password = document.getElementById('admin-password-input')?.value || '';
     const submitBtn = document.getElementById('btn-admin-auth-submit');
 
     if (!isValidEmailAddress(email) || !password) {
-        alert("Vui lòng nhập đúng định dạng Email và Mật khẩu BTC.");
+        alert(isRef ? 'Vui lòng nhập mật khẩu Trọng tài.' : 'Vui lòng nhập đúng định dạng Email và Mật khẩu BTC.');
         return;
     }
 
@@ -3325,11 +3348,11 @@ function handleAdminAuthLogin(event) {
     auth.signInWithEmailAndPassword(email, password)
         .then(() => {
             closeAdminModal();
-            showToast("Đăng nhập BTC thành công!");
+            showToast(isRef ? '⚖️ Đăng nhập Trọng tài thành công!' : 'Đăng nhập BTC thành công!');
         })
         .catch((err) => {
             console.error("Firebase Auth signIn error:", err);
-            alert("Đăng nhập thất bại: vui lòng kiểm tra lại Email và Mật khẩu BTC.");
+            alert(isRef ? 'Sai mật khẩu Trọng tài. Vui lòng liên hệ BTC.' : 'Đăng nhập thất bại: vui lòng kiểm tra lại Email và Mật khẩu BTC.');
         })
         .finally(() => {
             if (submitBtn) submitBtn.disabled = false;
@@ -6290,7 +6313,7 @@ let honorSlideMode = '5 năm';
 function buildHonorSlideSequence(mode) {
     if (mode !== 'ALL') return getHonorFilteredList(mode, 'ALL', '');
     const seq = [];
-    [...HONOR_MILESTONES].reverse().forEach(m => {
+    HONOR_MILESTONES.forEach(m => {   // chiếu từ 5 năm lên 30 năm
         const list = getHonorFilteredList(m, 'ALL', '');
         if (!list.length) return;
         seq.push({ __intro: true, milestone: m, count: list.length });
@@ -6951,7 +6974,7 @@ function switchSportTourneyTab(tabName) {
 function toggleSportRefereeMode() {
     if (!sportRefereeMode && !(isAdminLoggedIn || isRefereeLoggedIn)) {
         showToast('Vui lòng đăng nhập tài khoản Trọng tài hoặc BTC để chấm điểm.');
-        openAdminModal();
+        openAdminModal('referee');
         return;
     }
     sportRefereeMode = !sportRefereeMode;
