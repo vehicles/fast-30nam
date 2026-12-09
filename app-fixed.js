@@ -6877,6 +6877,7 @@ db.ref('f30nSportTournaments').on('value', (snap) => {
     if (currentPageView === 'sportTourney') {
         renderSportTournamentView();
     }
+    if (typeof renderRefereeConsole === 'function') renderRefereeConsole(true);
     seedSportTournamentsIfMissing();
 }, () => {});
 
