@@ -166,7 +166,9 @@ async function renderBadgeCanvas(d) {
     try { await document.fonts?.ready; } catch (_) {}
 
     let avatarSrc = d.avatarSrc;
-    if (d.avatarKey && typeof avatarCache !== 'undefined' && avatarCache.has(d.avatarKey)) avatarSrc = avatarCache.get(d.avatarKey);
+    // Ảnh gốc người dùng chọn từ máy (nét hơn ảnh đã nén trên web) -> ưu tiên dùng
+    if (d.localAvatarSrc) avatarSrc = d.localAvatarSrc;
+    else if (d.avatarKey && typeof avatarCache !== 'undefined' && avatarCache.has(d.avatarKey)) avatarSrc = avatarCache.get(d.avatarKey);
     else if (d.hasRemoteAvatar && typeof loadAvatarByKey === 'function') {
         try { await loadAvatarByKey(d.avatarKey); if (avatarCache.has(d.avatarKey)) avatarSrc = avatarCache.get(d.avatarKey); } catch (_) {}
     }
@@ -331,7 +333,7 @@ async function renderBadgeCanvas(d) {
     return out;
 }
 
-async function downloadBadgeCard(btn) {
+async function downloadBadgeCard(btn, overrides = null) {
     // Thẻ = phần tử tổ tiên gần nhất có con trực tiếp [data-badge-marker]
     let card = btn?.parentElement || null;
     while (card && !card.querySelector(':scope > [data-badge-marker]')) card = card.parentElement;
@@ -340,7 +342,7 @@ async function downloadBadgeCard(btn) {
     btn.disabled = true;
     btn.textContent = '⏳ Đang tạo ảnh…';
     try {
-        const data = readBadgeDataFromCard(card);
+        const data = { ...readBadgeDataFromCard(card), ...(overrides || {}) };
         const canvas = await renderBadgeCanvas(data);
         const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
         if (!blob) throw new Error('Trình duyệt không xuất được ảnh');
@@ -359,6 +361,39 @@ async function downloadBadgeCard(btn) {
         btn.disabled = false;
         btn.textContent = oldText;
     }
+}
+
+// Tải thẻ với ẢNH GỐC chọn từ máy: ảnh chỉ đọc trong trình duyệt để vẽ thẻ, KHÔNG tải lên web/Firebase
+function downloadBadgeCardWithLocalPhoto(btn) {
+    let input = document.getElementById('badge-local-photo-input');
+    if (!input) {
+        input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.id = 'badge-local-photo-input';
+        input.className = 'hidden';
+        input.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(input);   // iOS cần input nằm trong trang mới mở được bộ chọn ảnh
+    }
+    input.value = '';
+    input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!/^image\//i.test(file.type || 'image/')) { showToast('Vui lòng chọn một tệp ảnh.'); return; }
+        if (file.size > 25 * 1024 * 1024) { showToast('Ảnh quá lớn (tối đa 25MB). Hãy chọn ảnh khác.'); return; }
+        const url = URL.createObjectURL(file);
+        try {
+            const ok = await badgeLoadImage(url);
+            if (!ok) {
+                showToast('Máy không đọc được ảnh này (có thể là HEIC). Hãy chọn ảnh JPG/PNG hoặc chụp màn hình ảnh rồi chọn lại.');
+                return;
+            }
+            await downloadBadgeCard(btn, { localAvatarSrc: url });
+        } finally {
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    };
+    input.click();
 }
 
 function isMobileDevice() {

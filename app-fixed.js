@@ -1790,7 +1790,11 @@ function buildDelegateBadgeCardHtml(item) {
                     <div class="flex-1 min-w-0 space-y-2 text-left">
                         <p class="text-xs sm:text-sm text-amber-100/95 italic">“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
                         ${item.code ? '<p class="text-[11px] sm:text-xs text-teal-100/80">Quét mã QR để mở thẻ trên điện thoại</p>' : ''}
-                        <button type="button" data-no-capture onclick="downloadBadgeCard(this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDE047] hover:bg-amber-300 text-[#00282A] text-xs sm:text-sm font-extrabold shadow">📥 Tải thẻ (PNG)</button>
+                        <div data-no-capture class="flex flex-wrap items-center gap-2">
+                            <button type="button" data-no-capture onclick="downloadBadgeCard(this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDE047] hover:bg-amber-300 text-[#00282A] text-xs sm:text-sm font-extrabold shadow">📥 Tải thẻ (PNG)</button>
+                            <button type="button" data-no-capture onclick="downloadBadgeCardWithLocalPhoto(this)" title="Chọn ảnh gốc trong máy để thẻ nét hơn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-bold">📷 Chọn ảnh nét từ máy</button>
+                        </div>
+                        <p data-no-capture class="text-[10px] sm:text-[11px] leading-snug text-teal-100/70">Ảnh đại diện trên web đã nén nhỏ nên thẻ có thể mờ. Chọn ảnh gốc trong máy để thẻ nét hơn khi đăng Facebook/Zalo (ảnh chỉ dùng để tạo thẻ, không tải lên web).</p>
                     </div>
                 </div>
             </div>
