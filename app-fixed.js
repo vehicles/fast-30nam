@@ -6902,6 +6902,7 @@ db.ref('f30nSportTournaments').on('value', (snap) => {
         renderSportTournamentView();
     }
     if (typeof renderRefereeConsole === 'function') renderRefereeConsole(true);
+    if (typeof refreshStreamViewerInfo === 'function') refreshStreamViewerInfo();
     seedSportTournamentsIfMissing();
 }, () => {});
 
@@ -7571,6 +7572,7 @@ function renderSportTournamentView() {
                         ${stateBadge}
                     </div>
                     ${infoBanner}
+                    ${typeof buildStreamButtonsHtml === 'function' ? buildStreamButtonsHtml(m, finished) : ''}
                     <div class="grid grid-cols-1 sm:grid-cols-11 gap-3 items-stretch pt-1">
                         <div class="sm:col-span-5 p-3.5 rounded-2xl bg-fast-body border border-fast-border flex flex-col justify-between space-y-3 items-center text-center">
                             <div class="font-display font-extrabold text-sm text-fast-dark">${escapeHTML(teamA.name)}</div>

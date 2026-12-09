@@ -206,6 +206,9 @@
             "finished": {
               ".validate": "newData.isBoolean()"
             },
+            "streamUrl": {
+              ".validate": "auth != null && auth.token.admin === true && newData.isString() && newData.val().length <= 300 && newData.val().beginsWith('https://')"
+            },
             "$other": {
               ".validate": "auth != null && auth.token.admin === true"
             }
