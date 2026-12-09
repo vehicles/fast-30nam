@@ -3,7 +3,7 @@
 //  - Mã QR trên thẻ đại biểu (mở thẻ qua link ?the=MÃ)
 //  - Tải thẻ đại biểu thành ảnh PNG (html2canvas nạp khi cần)
 //  - Bảng vàng trúng thưởng dạng trình chiếu
-//  - Màn chờ trước giờ khai mạc
+//  - Clip trình chiếu: slide bìa (màn chờ) + đồng hồ đếm ngược
 //  - Hiệu ứng ảnh đang tải (shimmer + hiện dần)
 
 // ---------- Tiện ích chung ----------
@@ -136,19 +136,12 @@ async function downloadBadgeCard(btn) {
         const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
         if (!blob) throw new Error('Trình duyệt không xuất được ảnh');
         const fileName = `The-dai-bieu-${code}.png`;
-        const file = new File([blob], fileName, { type: 'image/png' });
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: 'Thẻ đại biểu FAST 30 Năm' }).catch(() => {});
+        if (isMobileDevice()) {
+            // Điện thoại: KHÔNG gọi share/tải ngay (trình duyệt chặn vì đã quá thời gian của lần bấm,
+            // trình duyệt trong Zalo/Facebook còn chặn tải file) -> hiện ảnh để nhấn giữ lưu hoặc bấm Chia sẻ.
+            showBadgePreview(canvas.toDataURL('image/png'), blob, fileName);
         } else {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            triggerBlobDownload(blob, fileName);
             showToast('Đã tải thẻ đại biểu về máy!');
         }
     } catch (err) {
@@ -158,6 +151,79 @@ async function downloadBadgeCard(btn) {
         btn.disabled = false;
         btn.textContent = oldText;
     }
+}
+
+function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));   // iPad đời mới báo là Mac
+}
+
+function isInAppBrowser() {
+    return /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|Messenger/i.test(navigator.userAgent);
+}
+
+function triggerBlobDownload(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+let badgePreviewData = null;
+function showBadgePreview(dataUrl, blob, fileName) {
+    closeBadgePreview();
+    badgePreviewData = { blob, fileName };
+    const file = new File([blob], fileName, { type: 'image/png' });
+    const canShareFile = Boolean(navigator.canShare && navigator.canShare({ files: [file] }));
+    const inApp = isInAppBrowser();
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+
+    const wrap = document.createElement('div');
+    wrap.id = 'badge-preview-overlay';
+    wrap.className = 'fixed inset-0 z-[96] bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-3 text-white';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML = `
+        <div class="w-full max-w-md flex items-center justify-between gap-2">
+            <span class="font-display font-extrabold text-[#FDE047]">Ảnh thẻ của bạn</span>
+            <button type="button" onclick="closeBadgePreview()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-2xl leading-none" aria-label="Đóng">×</button>
+        </div>
+        <img src="${dataUrl}" alt="Thẻ đại biểu FAST 30 Năm" class="max-w-full max-h-[62vh] w-auto rounded-2xl shadow-2xl" style="-webkit-touch-callout: default; user-select: auto;">
+        <div class="w-full max-w-md px-4 py-3 rounded-2xl bg-[#FDE047]/15 border border-[#FDE047]/40 text-sm text-center leading-relaxed">
+            👆 <strong>Nhấn giữ vào ảnh</strong> rồi chọn <strong>${isIOS ? '“Lưu vào Ảnh”' : '“Tải xuống ảnh” / “Lưu hình ảnh”'}</strong>
+            ${inApp ? '<div class="mt-1.5 text-xs text-amber-200">Đang mở trong Zalo/Facebook: nếu không lưu được, bấm <strong>⋯</strong> → <strong>Mở bằng trình duyệt</strong> rồi thử lại.</div>' : ''}
+        </div>
+        <div class="w-full max-w-md grid ${canShareFile ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            ${canShareFile ? '<button type="button" onclick="shareBadgePreview()" class="py-3 rounded-2xl bg-[#FDE047] text-[#00282A] font-extrabold">📤 Chia sẻ / Lưu</button>' : ''}
+            <button type="button" onclick="downloadBadgePreview()" class="py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 font-bold">⬇️ Tải về</button>
+        </div>`;
+    wrap.addEventListener('click', e => { if (e.target === wrap) closeBadgePreview(); });
+    document.body.appendChild(wrap);
+}
+
+// Gọi trực tiếp trong lần bấm của người dùng -> trình duyệt cho phép mở bảng chia sẻ
+function shareBadgePreview() {
+    if (!badgePreviewData) return;
+    const { blob, fileName } = badgePreviewData;
+    const file = new File([blob], fileName, { type: 'image/png' });
+    navigator.share({ files: [file], title: 'Thẻ đại biểu FAST 30 Năm' }).catch(err => {
+        if (err?.name !== 'AbortError') showToast('Không mở được chia sẻ. Hãy nhấn giữ vào ảnh để lưu.');
+    });
+}
+
+function downloadBadgePreview() {
+    if (!badgePreviewData) return;
+    triggerBlobDownload(badgePreviewData.blob, badgePreviewData.fileName);
+    showToast(isInAppBrowser() ? 'Nếu không thấy file, hãy nhấn giữ vào ảnh để lưu.' : 'Đang tải ảnh về máy…');
+}
+
+function closeBadgePreview() {
+    document.getElementById('badge-preview-overlay')?.remove();
+    badgePreviewData = null;
 }
 
 // ---------- 3. Bảng vàng trúng thưởng (trình chiếu) ----------
@@ -276,13 +342,12 @@ function toggleWinnersWallFullscreen() {
     else el.requestFullscreen?.().catch(() => {});
 }
 
-// ---------- 4. Màn chờ trước giờ khai mạc ----------
+// ---------- 4. Clip trình chiếu: slide bìa (màn chờ) + đồng hồ đếm ngược ----------
+// Giờ bắt đầu mặc định = giờ khai mạc (eventTargetDate); BTC chỉnh được trên thanh điều khiển của clip
+// (chỉ lưu trên máy đang chiếu).
 const PRESHOW_TARGET_KEY = 'f30-preshow-target';
-let preshowFx = null;
-let preshowTimer = null;
-let preshowTickerTimer = null;
-let preshowTickerIndex = 0;
-let preshowCelebrated = false;
+let reelCountdownTimer = null;
+let reelCountdownCelebrated = false;
 
 function getPreshowTarget() {
     try {
@@ -297,165 +362,120 @@ function toLocalInputValue(d) {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-function isPreshowOpen() { return f30xIsOpen('preshow-modal'); }
-
-function ensurePreshowModal() {
-    let modal = document.getElementById('preshow-modal');
-    if (modal) return modal;
-    modal = document.createElement('div');
-    modal.id = 'preshow-modal';
-    modal.className = 'fixed inset-0 z-[70] hidden text-white overflow-hidden select-none';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.style.background = 'radial-gradient(circle at 18% 15%, rgba(253,224,71,0.18), transparent 42%), radial-gradient(circle at 85% 80%, rgba(255,107,53,0.2), transparent 45%), linear-gradient(135deg, #002B2D 0%, #00585B 52%, #003638 100%)';
-    modal.innerHTML = `
-        <canvas id="preshow-canvas" class="pointer-events-none absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
-
-        <div class="group fixed top-0 inset-x-0 z-30 pt-2 px-3 pb-6">
-            <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 bg-[#00282A]/90 border border-[#E5C158]/35 rounded-2xl px-3 py-2 backdrop-blur-md shadow-xl transition-all duration-300 opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0">
-                <label class="flex items-center gap-2 text-xs font-bold text-amber-200">
-                    Giờ bắt đầu
-                    <input id="preshow-target-input" type="datetime-local" onchange="setPreshowTarget(this.value)" class="px-2 py-1 rounded-lg bg-white/10 border border-white/25 text-white text-xs [color-scheme:dark]">
-                </label>
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="resetPreshowTarget()" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">Mặc định</button>
-                    <button type="button" onclick="togglePreshowFullscreen()" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">⛶ Toàn màn hình</button>
-                    <button type="button" onclick="closePreshow()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-[#FF6B35] text-lg leading-none" aria-label="Đóng">×</button>
-                </div>
-            </div>
-        </div>
-
-        <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-5 z-40 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] shadow-xl backdrop-blur-md hover:bg-[#00282A] transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
-            <span class="snd-on inline-flex text-lg leading-none">🔊</span>
-            <span class="snd-off hidden inline-flex text-lg leading-none">🔇</span>
-            <span class="snd-hint text-xs font-bold">Âm thanh: Bật</span>
-        </button>
-
-        <div class="relative h-full flex flex-col items-center justify-center text-center px-4 gap-5 sm:gap-8">
-            <div class="f30-enter">
-                <div class="text-xs sm:text-base font-extrabold uppercase tracking-[0.35em] text-amber-200/90">Kỷ niệm 30 năm thành lập · 1997 – 2027</div>
-                <h1 class="font-display font-black text-5xl sm:text-8xl lg:text-9xl leading-[1.15] pt-2 mt-1 f30-shine">FAST 30 NĂM</h1>
-                <p class="mt-3 text-base sm:text-2xl text-teal-100 font-semibold">Dấu Ấn Hành Trình – Tỏa Sáng Tương Lai</p>
-            </div>
-
-            <div id="preshow-countdown" class="f30-enter" style="animation-delay:.25s">
-                <div id="preshow-cd-label" class="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-amber-200 mb-3">Chương trình sẽ bắt đầu sau</div>
-                <div id="preshow-cd" class="flex items-end justify-center gap-2 sm:gap-4 font-display font-black tabular-nums"></div>
-            </div>
-
-            <div class="f30-enter flex flex-wrap items-center justify-center gap-2 sm:gap-3" style="animation-delay:.45s">
-                <span id="preshow-stat-people" class="px-4 py-1.5 rounded-2xl bg-[#00282A]/70 border border-[#FDE047]/40 text-[#FDE047] font-display font-extrabold text-base sm:text-2xl"></span>
-                <span id="preshow-stat-rel" class="px-4 py-1.5 rounded-2xl bg-white/10 border border-white/20 font-semibold text-sm sm:text-xl"></span>
-                <span class="px-4 py-1.5 rounded-2xl bg-white/10 border border-white/20 font-semibold text-sm sm:text-xl">3 miền · FHN · FDN · FSG</span>
-            </div>
-
-            <div class="h-16 sm:h-20 flex items-center justify-center">
-                <div id="preshow-ticker" class="text-lg sm:text-3xl font-semibold text-white/95"></div>
-            </div>
-        </div>`;
-    document.body.appendChild(modal);
-    return modal;
+function setPreshowTarget(value) {
+    const d = new Date(value);
+    if (isNaN(d)) return;
+    try { localStorage.setItem(PRESHOW_TARGET_KEY, d.toISOString()); } catch (_) {}
+    reelCountdownCelebrated = d.getTime() <= Date.now();
+    updateReelCountdowns();
+    showToast('Đã đặt giờ bắt đầu: ' + d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }));
 }
 
-function renderPreshowTick() {
-    const cdEl = document.getElementById('preshow-cd');
-    const labelEl = document.getElementById('preshow-cd-label');
-    if (!cdEl) return;
+function resetPreshowTarget() {
+    try { localStorage.removeItem(PRESHOW_TARGET_KEY); } catch (_) {}
+    const input = document.getElementById('reel-target-input');
+    if (input) input.value = toLocalInputValue(eventTargetDate);
+    reelCountdownCelebrated = eventTargetDate.getTime() <= Date.now();
+    updateReelCountdowns();
+}
+
+function getCountdownParts() {
     const diff = getPreshowTarget().getTime() - Date.now();
-    if (diff <= 0) {
-        if (labelEl) labelEl.textContent = 'Xin mời quý vị ổn định chỗ ngồi';
-        cdEl.innerHTML = `<span class="text-4xl sm:text-7xl f30-shine f30-pulse">🎉 Chương trình bắt đầu!</span>`;
-        if (!preshowCelebrated) { preshowCelebrated = true; window.F30Fx?.celebrate('grand'); }
-        return;
-    }
-    preshowCelebrated = false;
-    if (labelEl) labelEl.textContent = 'Chương trình sẽ bắt đầu sau';
+    if (diff <= 0) return null;
     const s = Math.floor(diff / 1000);
     const parts = [];
     const days = Math.floor(s / 86400);
     if (days > 0) parts.push([days, 'Ngày']);
     parts.push([Math.floor((s % 86400) / 3600), 'Giờ'], [Math.floor((s % 3600) / 60), 'Phút'], [s % 60, 'Giây']);
-    cdEl.innerHTML = parts.map(([v, l], i) => `
-        ${i ? '<span class="text-4xl sm:text-7xl lg:text-8xl text-[#FDE047]/60 pb-6 sm:pb-9">:</span>' : ''}
-        <div class="flex flex-col items-center">
-            <span class="min-w-[2ch] px-3 sm:px-5 py-1 sm:py-2 rounded-2xl sm:rounded-3xl bg-[#00282A]/75 border border-[#FDE047]/40 text-5xl sm:text-8xl lg:text-9xl ${l === 'Giây' ? 'text-[#FF8A5B]' : 'text-white'}">${String(v).padStart(2, '0')}</span>
-            <span class="mt-2 text-[11px] sm:text-sm uppercase tracking-widest text-teal-100 font-bold">${l}</span>
-        </div>`).join('');
+    return parts;
 }
 
-function renderPreshowStats() {
+function buildReelCoverSlideHtml() {
     const people = allDelegatesData.length;
     const rel = allDelegatesData.reduce((s, d) => s + (getRelativesCount(d) || 0), 0);
-    const a = document.getElementById('preshow-stat-people');
-    const b = document.getElementById('preshow-stat-rel');
-    if (a) a.textContent = `${people} FASTer`;
-    if (b) { b.textContent = rel ? `cùng ${rel} người thân` : ''; b.classList.toggle('hidden', !rel); }
+    return `
+        <div class="f30-enter text-center space-y-2 sm:space-y-4 px-2">
+            <div>
+                <div class="text-[10px] sm:text-sm font-extrabold uppercase tracking-[0.3em] text-amber-200/90">Kỷ niệm 30 năm thành lập · 1997 – 2027</div>
+                <h2 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-[1.25] pt-3 f30-shine">FAST 30 NĂM</h2>
+                <p class="text-sm sm:text-2xl text-teal-100 font-semibold">Dấu Ấn Hành Trình – Tỏa Sáng Tương Lai</p>
+            </div>
+            <div>
+                <div data-reel-cd-label class="text-[10px] sm:text-sm font-bold uppercase tracking-[0.3em] text-amber-200 mb-2 sm:mb-3">Chương trình sẽ bắt đầu sau</div>
+                <div data-reel-cd class="flex items-end justify-center gap-1.5 sm:gap-4 font-display font-black tabular-nums"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-[#00282A]/70 border border-[#FDE047]/40 text-[#FDE047] font-display font-extrabold text-sm sm:text-2xl">${people} FASTer</span>
+                ${rel ? `<span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-white/10 border border-white/20 font-semibold text-xs sm:text-xl">cùng ${rel} người thân</span>` : ''}
+                <span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-white/10 border border-white/20 font-semibold text-xs sm:text-xl">3 miền · FHN · FDN · FSG</span>
+            </div>
+        </div>`;
 }
 
-function nextPreshowTicker() {
-    const el = document.getElementById('preshow-ticker');
-    if (!el || !allDelegatesData.length) return;
-    preshowTickerIndex = (preshowTickerIndex + 1 + Math.floor(Math.random() * 7)) % allDelegatesData.length;
-    const d = allDelegatesData[preshowTickerIndex];
-    el.innerHTML = `<span class="f30-enter inline-block">✨ Chào mừng <strong class="text-[#FDE047]">${escapeHTML(d.name || '')}</strong> <span class="text-teal-100/90">· ${escapeHTML(getMemberBranch(d))}</span></span>`;
+// Cập nhật mỗi giây: đồng hồ lớn trên slide bìa + ô đếm ngược nhỏ ở góc
+function updateReelCountdowns() {
+    const parts = getCountdownParts();
+    document.querySelectorAll('[data-reel-cd]').forEach(el => {
+        const label = el.parentElement?.querySelector('[data-reel-cd-label]');
+        if (!parts) {
+            if (label) label.textContent = 'Xin mời quý vị ổn định chỗ ngồi';
+            el.innerHTML = '<span class="text-3xl sm:text-7xl f30-shine f30-pulse">🎉 Chương trình bắt đầu!</span>';
+            return;
+        }
+        if (label) label.textContent = 'Chương trình sẽ bắt đầu sau';
+        el.innerHTML = parts.map(([v, l], i) => `
+            ${i ? '<span class="text-3xl sm:text-6xl lg:text-7xl text-[#FDE047]/60 pb-5 sm:pb-8">:</span>' : ''}
+            <div class="flex flex-col items-center">
+                <span class="px-2 sm:px-5 py-0.5 sm:py-2 rounded-2xl sm:rounded-3xl bg-[#00282A]/75 border border-[#FDE047]/40 text-4xl sm:text-7xl lg:text-8xl ${l === 'Giây' ? 'text-[#FF8A5B]' : 'text-white'}">${String(v).padStart(2, '0')}</span>
+                <span class="mt-1 sm:mt-2 text-[10px] sm:text-sm uppercase tracking-widest text-teal-100 font-bold">${l}</span>
+            </div>`).join('');
+    });
+
+    const pill = document.getElementById('reel-cd-pill');
+    const coverShowing = Boolean(document.querySelector('#welcome-reel-slide [data-reel-cd]'));
+    if (pill && coverShowing) pill.classList.add('hidden');
+    else if (pill) {
+        if (parts) {
+            const txt = parts.map(([v, l]) => l === 'Ngày' ? `${v} ngày ` : String(v).padStart(2, '0')).join(':').replace(' :', ' ');
+            pill.textContent = `⏳ Bắt đầu sau ${txt}`;
+            pill.classList.remove('hidden');
+        } else {
+            pill.textContent = '🎉 Chương trình đang diễn ra';
+            pill.classList.remove('hidden');
+        }
+    }
+
+    // Vừa chạm giờ khi đang trình chiếu -> pháo hoa lớn (1 lần)
+    if (!parts && !reelCountdownCelebrated && f30xIsOpen('welcome-reel-modal')) {
+        reelCountdownCelebrated = true;
+        window.F30Fx?.celebrate('grand');
+    }
 }
 
-function setPreshowTarget(value) {
-    const d = new Date(value);
-    if (isNaN(d)) return;
-    try { localStorage.setItem(PRESHOW_TARGET_KEY, d.toISOString()); } catch (_) {}
-    preshowCelebrated = false;
-    renderPreshowTick();
-}
-
-function resetPreshowTarget() {
-    try { localStorage.removeItem(PRESHOW_TARGET_KEY); } catch (_) {}
-    const input = document.getElementById('preshow-target-input');
-    if (input) input.value = toLocalInputValue(eventTargetDate);
-    preshowCelebrated = false;
-    renderPreshowTick();
-}
-
-function openPreshow() {
-    const modal = ensurePreshowModal();
-    const input = document.getElementById('preshow-target-input');
-    if (input) input.value = toLocalInputValue(getPreshowTarget());
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-    if (!preshowFx && window.F30Fx) preshowFx = F30Fx.ambient('preshow-canvas', { palette: 'gala', every: [1600, 3400] });
-    preshowFx?.start();
-    preshowCelebrated = getPreshowTarget().getTime() <= Date.now();   // không bắn pháo nếu mở khi đã qua giờ
-    renderPreshowTick();
-    renderPreshowStats();
-    nextPreshowTicker();
-    clearInterval(preshowTimer);
-    clearInterval(preshowTickerTimer);
-    preshowTimer = setInterval(renderPreshowTick, 1000);
-    preshowTickerTimer = setInterval(() => { nextPreshowTicker(); renderPreshowStats(); }, 3500);
-    if (typeof startHonorMusic === 'function') startHonorMusic();
-    if (typeof updateSlideSoundButtons === 'function') updateSlideSoundButtons();
-}
-
-function closePreshow() {
-    clearInterval(preshowTimer);
-    clearInterval(preshowTickerTimer);
-    preshowFx?.stop();
-    if (typeof stopReelMusic === 'function') stopReelMusic();
-    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-    document.getElementById('preshow-modal')?.classList.add('hidden');
-    document.body.style.overflow = '';
-}
-
-function togglePreshowFullscreen() {
-    const el = document.getElementById('preshow-modal');
-    if (!el) return;
-    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-    else el.requestFullscreen?.().catch(() => {});
-}
+// Bật/tắt bộ đếm theo trạng thái mở của clip (không sửa hàm mở/đóng gốc)
+(function watchReelModal() {
+    const modal = document.getElementById('welcome-reel-modal');
+    if (!modal) return;
+    const sync = () => {
+        const open = !modal.classList.contains('hidden');
+        if (open && !reelCountdownTimer) {
+            const input = document.getElementById('reel-target-input');
+            if (input) input.value = toLocalInputValue(getPreshowTarget());
+            reelCountdownCelebrated = getPreshowTarget().getTime() <= Date.now();
+            updateReelCountdowns();
+            reelCountdownTimer = setInterval(updateReelCountdowns, 1000);
+        } else if (!open && reelCountdownTimer) {
+            clearInterval(reelCountdownTimer);
+            reelCountdownTimer = null;
+        }
+    };
+    new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    sync();
+})();
 
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (isPreshowOpen()) closePreshow();
+    if (document.getElementById('badge-preview-overlay')) closeBadgePreview();
     else if (f30xIsOpen('winners-wall-modal')) closeWinnersWall();
 });
 

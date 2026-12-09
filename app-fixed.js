@@ -3748,14 +3748,14 @@ function startHonorMusic() {
 }
 
 function resumeSlideMusic() {
-    if (isHonorSlideOpen() || (typeof isPreshowOpen === 'function' && isPreshowOpen())) startHonorMusic();
+    if (isHonorSlideOpen()) startHonorMusic();
     else startReelMusic();
 }
 
 document.addEventListener('keydown', (e) => {
     if ((e.key === 'm' || e.key === 'M') && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) {
         const reelOpen = !document.getElementById('welcome-reel-modal')?.classList.contains('hidden');
-        if (reelOpen || isHonorSlideOpen() || (typeof isPreshowOpen === 'function' && isPreshowOpen())) { e.preventDefault(); toggleReelMusic(); }
+        if (reelOpen || isHonorSlideOpen()) { e.preventDefault(); toggleReelMusic(); }
     }
 });
 
@@ -3920,7 +3920,8 @@ let reelRenderedKey = '';
 
 function getReelEligibleDelegates() {
     const branches = reelBranchFilter === 'ALL' ? ['FHN', 'FDN', 'FSG'] : [reelBranchFilter];
-    const seq = [];
+    // Slide bìa (màn chờ): FAST 30 NĂM + đếm ngược + số FASTer, mở đầu mỗi vòng clip
+    const seq = allDelegatesData.length && typeof buildReelCoverSlideHtml === 'function' ? [{ __cover: true }] : [];
     branches.forEach(b => {
         const members = allDelegatesData
             .filter(d => getMemberBranch(d) === b)
@@ -3988,14 +3989,27 @@ function renderCurrentReelSlide(restartTimer = true) {
     if (reelIndex < 0) reelIndex = reelList.length - 1;
 
     const person = reelList[reelIndex];
-    const totalPeople = reelList.filter(x => !x.__intro).length;
-    const personNo = reelList.slice(0, reelIndex + 1).filter(x => !x.__intro).length;
-    if (counterEl) counterEl.textContent = `${personNo} / ${totalPeople}`;
+    const isPersonSlide = x => !x.__intro && !x.__cover;
+    const totalPeople = reelList.filter(isPersonSlide).length;
+    const personNo = reelList.slice(0, reelIndex + 1).filter(isPersonSlide).length;
+    if (counterEl) counterEl.textContent = person.__cover ? `Màn chờ · ${totalPeople} FASTer` : `${personNo} / ${totalPeople}`;
+    // Slide bìa đã có tiêu đề riêng -> ẩn dòng "ĐÓN CHÀO…" cho thoáng
+    const reelHeading = slideEl.previousElementSibling;
+    if (reelHeading && reelHeading.tagName === 'H1') reelHeading.classList.toggle('hidden', Boolean(person.__cover));
 
     // Dữ liệu đổi (listener) mà vẫn là slide đang chiếu -> không vẽ lại để khỏi chạy lại hiệu ứng
-    const slideKey = person.__intro ? `intro-${person.branch}` : (person.firebaseKey || person.id);
+    const slideKey = person.__cover ? 'cover' : (person.__intro ? `intro-${person.branch}` : (person.firebaseKey || person.id));
     if (!restartTimer && slideKey === reelRenderedKey) return;
     reelRenderedKey = slideKey;
+
+    // Slide bìa: màn chờ có đồng hồ đếm ngược
+    if (person.__cover) {
+        slideEl.innerHTML = buildReelCoverSlideHtml();
+        if (typeof updateReelCountdowns === 'function') updateReelCountdowns();
+        if (reelFx) reelFx.burst(5, true);
+        if (restartTimer && reelPlaying) startReelCycle();
+        return;
+    }
 
     // Slide giới thiệu đoàn: chữ lớn + bắn pháo hoa
     if (person.__intro) {
@@ -4067,13 +4081,15 @@ function startReelCycle() {
 
     reelSlideStartTime = performance.now();
     const progEl = document.getElementById('welcome-reel-progress');
+    // Slide bìa đứng lâu hơn để khán giả kịp xem đồng hồ
+    const slideMs = reelList[reelIndex]?.__cover ? Math.max(10000, reelDurationMs) : reelDurationMs;
 
     const stepProgress = (now) => {
         if (!reelPlaying) return;
         const elapsed = now - reelSlideStartTime;
-        const pct = Math.min(100, (elapsed / reelDurationMs) * 100);
+        const pct = Math.min(100, (elapsed / slideMs) * 100);
         if (progEl) progEl.style.width = `${pct}%`;
-        if (elapsed < reelDurationMs) {
+        if (elapsed < slideMs) {
             reelProgressRafId = requestAnimationFrame(stepProgress);
         }
     };
@@ -4085,7 +4101,7 @@ function startReelCycle() {
         if (!reelPlaying) return;
         reelIndex = (reelIndex + 1) % reelList.length;
         renderCurrentReelSlide(true);
-    }, reelDurationMs);
+    }, slideMs);
 }
 
 function toggleReelPlayPause() {

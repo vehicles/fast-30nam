@@ -118,7 +118,7 @@
                             </div>
                         </div>
                     </div>
-                    <a href="#welcome-reel" onclick="openWelcomeReelModal(); return false;" class="inline-flex items-center gap-1.5 text-fast-primary hover:text-fast-dark transition-colors py-2" title="Clip chào mừng">
+                    <a href="#welcome-reel" onclick="openWelcomeReelModal(); return false;" class="inline-flex items-center gap-1.5 text-fast-primary hover:text-fast-dark transition-colors py-2" title="Clip trình chiếu (màn chờ + chào mừng)">
                         <i data-lucide="clapperboard" class="w-4 h-4"></i>
                     </a>
                     <a href="#luckydraw" id="nav-link-luckydraw" onclick="switchPageView('luckydraw'); return false;" class="inline-flex items-center gap-1.5 text-fast-orange hover:text-fast-dark transition-colors py-2" title="Lucky Draw">
@@ -167,7 +167,7 @@
                         <a href="#danh-sach" onclick="selectExploreChildAndCollapse('delegates'); return false;" class="block px-3 py-2 rounded-lg hover:bg-white hover:text-fast-primary">📋 Danh sách</a>
                     </div>
                 </div>
-                <a href="#welcome-reel" onclick="closeMobileMenu(); openWelcomeReelModal(); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-primary hover:bg-fast-body">🎬 Clip chào mừng</a>
+                <a href="#welcome-reel" onclick="closeMobileMenu(); openWelcomeReelModal(); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-primary hover:bg-fast-body">🎬 Clip trình chiếu</a>
                 <a href="#luckydraw" onclick="closeMobileMenu(); switchPageView('luckydraw'); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-orange hover:bg-fast-body">✨ Lucky Draw</a>
                 <a href="#quan-tri" onclick="closeMobileMenu(); openAdminModal(); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-textMuted hover:bg-fast-body">Quản trị BTC</a>
             </nav>
@@ -1267,7 +1267,7 @@
                                 Đăng ký thêm người
                             </button>
                             <button type="button" onclick="openWelcomeReelModal()" class="px-5 py-2.5 rounded-2xl btn-fast-orange text-sm font-bold shadow-md">
-                                🎬 Xem Clip chào mừng
+                                🎬 Xem Clip trình chiếu
                             </button>
                             <button type="button" onclick="switchPageView('tournament')" class="px-5 py-2.5 rounded-2xl btn-fast-primary text-sm font-bold">
                                 Xem Hội thao →
@@ -1387,7 +1387,7 @@
                         <h3 class="font-display font-bold text-[#FDE047] text-base uppercase tracking-wider">🏆 Bảng vàng trúng thưởng</h3>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="openWinnersWall()" class="px-3.5 py-1.5 rounded-full bg-[#FDE047] hover:bg-amber-300 text-[#00282A] text-xs font-extrabold shadow">🖼️ Trình chiếu bảng vàng</button>
-                            <button type="button" onclick="openPreshow()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold">📺 Màn chờ</button>
+                            <button type="button" onclick="openWelcomeReelModal()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold">🎬 Clip trình chiếu</button>
                         </div>
                         <span id="overall-winner-count" class="text-xs font-extrabold px-4 py-1.5 rounded-full bg-white/15 text-white border border-white/20">Tổng đã trao: 0 / 28 giải</span>
                     </div>
@@ -2218,8 +2218,8 @@
                         Đóng đăng ký
                     </button>
                 </div>
-                <button type="button" onclick="openPreshow()" class="w-full py-2.5 rounded-xl bg-[#FDE047]/30 hover:bg-[#FDE047]/50 text-fast-dark text-xs font-bold">
-                    📺 Mở màn chờ trước giờ khai mạc
+                <button type="button" onclick="openWelcomeReelModal()" class="w-full py-2.5 rounded-xl bg-[#FDE047]/30 hover:bg-[#FDE047]/50 text-fast-dark text-xs font-bold">
+                    🎬 Mở Clip trình chiếu (màn chờ + chào mừng)
                 </button>
                 <button type="button" id="btn-db-backup" onclick="downloadDatabaseBackup()" class="w-full py-2.5 rounded-xl bg-fast-primary/10 hover:bg-fast-primary/20 text-fast-dark text-xs font-bold">
                     Tải bản sao lưu dữ liệu (JSON)
@@ -2375,6 +2375,7 @@
             <div class="pointer-events-none absolute -bottom-28 -left-28 w-96 h-96 rounded-full bg-[#00B5BC]/20 blur-3xl z-0"></div>
 
             <canvas id="welcome-reel-fireworks-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0 opacity-80"></canvas>
+            <div id="reel-cd-pill" class="hidden fixed left-4 bottom-16 sm:bottom-20 z-40 px-3.5 py-2 rounded-full bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] shadow-xl backdrop-blur-md text-xs sm:text-sm font-bold tabular-nums"></div>
         <!-- Nút loa: luôn hiện khi vào màn trình chiếu (phím M) -->
         <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-16 sm:bottom-20 z-40 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] shadow-xl backdrop-blur-md hover:bg-[#00282A] hover:border-[#FDE047] transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
             <span class="snd-on inline-flex"><i data-lucide="volume-2" class="w-5 h-5"></i></span>
@@ -2393,6 +2394,11 @@
                     </div>
 
                     <div class="flex items-center gap-1.5">
+                        <label class="hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] font-bold text-amber-200" title="Giờ bắt đầu chương trình (đồng hồ đếm ngược trên clip)">
+                            ⏳
+                            <input id="reel-target-input" type="datetime-local" onchange="setPreshowTarget(this.value)" class="bg-transparent text-white text-[11px] [color-scheme:dark] w-[150px]">
+                            <button type="button" onclick="resetPreshowTarget()" class="px-1.5 rounded-md bg-white/15 hover:bg-white/25 text-[10px]" title="Về giờ khai mạc mặc định">↺</button>
+                        </label>
                         <button type="button" onclick="toggleReelMusic()" id="btn-reel-music" class="px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 inline-flex items-center gap-1" title="Bật/Tắt nhạc nền">
                             <i data-lucide="music" class="w-3.5 h-3.5"></i>
                             <span id="reel-music-label" class="hidden sm:inline">Nhạc nền: Bật</span>
