@@ -48,8 +48,10 @@
     </script>
     <link rel="stylesheet" href="style.css">
 
-    <!-- Firebase SDK (App, Auth, Realtime Database) -->
+    <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <!-- App Check (reCAPTCHA v3): phải nạp trước khi gọi firebase.database()/auth() -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-check-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 </head>
@@ -194,7 +196,8 @@
         <main id="home-view">
 
             <!-- A1. HERO SECTION -->
-            <section class="relative pt-28 pb-20 lg:pt-36 lg:pb-28 fast-hero-gradient text-white overflow-hidden">
+            <section id="home-hero" class="relative pt-28 pb-20 lg:pt-36 lg:pb-28 fast-hero-gradient text-white overflow-hidden">
+                <canvas id="home-hero-fireworks-canvas" class="pointer-events-none absolute inset-0 w-full h-full opacity-70" aria-hidden="true"></canvas>
                 <div class="absolute top-16 right-10 w-80 h-80 bg-fast-gold/20 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="absolute bottom-10 left-10 w-96 h-96 bg-fast-orange/20 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -347,18 +350,17 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-fast-primary/10 text-fast-dark text-xs font-extrabold uppercase tracking-wider">
                                 <i data-lucide="heart-handshake" class="w-4 h-4 text-fast-primary"></i>
-                                <span>Lời Nhắn Gửi Đại Gia Đình FAST Ba Miền</span>
-                            </span>
-                            <span class="text-xs font-semibold text-fast-textMuted">Dành riêng cho CBNV FAST (FHN · FDN · FSG)</span>
+                                <span>Lời Nhắn Gửi Đại Gia Đình FAST 3 Miền</span>
+                            </span>                            
                         </div>
                         <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-fast-dark">
-                            Ba Mươi Năm Đồng Hành — Một Kỳ Nghỉ Đáng Nhớ Cho Người FAST
+                            Ba Mươi Năm Đồng Hành — Một Kỳ Nghỉ Đáng Nhớ Cho FASTer
                         </h2>
                         <p class="text-sm sm:text-base text-fast-textMain leading-relaxed">
                             Kỷ niệm 30 năm thành lập FAST (1997–2027) là dịp đặc biệt để anh chị em ở Hà Nội, Đà Nẵng và TP.HCM gác lại nhịp bận rộn thường ngày, cùng hội tụ tại FLC Quảng Bình. Không chỉ là cột mốc nhìn lại chặng đường đã qua, đây còn là khoảng thời gian để mỗi FASTer nghỉ ngơi, sẻ chia, thi đấu hết mình trên sân thể thao và lưu giữ thêm nhiều kỷ niệm gắn bó cùng mái nhà chung.
                         </p>
                         <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 text-xs sm:text-sm">
-                            <span class="font-bold text-fast-dark">Ban Chỉ Đạo F30N · “Am hiểu nghiệp vụ, Tận tâm đồng hành”</span>
+                            <span class="font-bold text-fast-dark">Ban Chỉ Đạo F30N</span>
                             <button type="button" onclick="navigateToHomeSection('btc')" class="font-bold text-fast-primary hover:text-fast-orange">
                                 Xem thành phần Ban Chỉ Đạo →
                             </button>
@@ -546,7 +548,7 @@
                         <div class="bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm flex flex-col justify-between group">
                             <div>
                                 <div onclick="openMockupLightbox('polo')" class="cursor-pointer h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
-                                    <img loading="lazy" decoding="async" src="assets/polo-30.png" alt="Áo Polo Kỷ Niệm 30 Năm" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <img loading="lazy" decoding="async" src="assets/polo-30.webp" alt="Áo Polo Kỷ Niệm 30 Năm" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
                                     <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[10px] font-bold">ÁO POLO ĐỒNG PHỤC</span>
                                 </div>
@@ -559,7 +561,7 @@
                         <div class="bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm flex flex-col justify-between group">
                             <div>
                                 <div onclick="openMockupLightbox('badge')" class="cursor-pointer h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
-                                    <img loading="lazy" decoding="async" src="assets/badge-30.png" alt="Thẻ Đại Biểu & Dây Đeo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <img loading="lazy" decoding="async" src="assets/badge-30.webp" alt="Thẻ Đại Biểu & Dây Đeo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
                                     <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-primary text-white text-[10px] font-bold">THẺ ĐEO QR</span>
                                 </div>
@@ -572,7 +574,7 @@
                         <div class="bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm flex flex-col justify-between group">
                             <div>
                                 <div onclick="openMockupLightbox('stage')" class="cursor-pointer h-52 rounded-2xl bg-fast-dark border border-fast-border relative overflow-hidden mb-5">
-                                    <img loading="lazy" decoding="async" src="assets/stage-30.png" alt="Backdrop Sân Khấu Chính" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <img loading="lazy" decoding="async" src="assets/stage-30.webp" alt="Backdrop Sân Khấu Chính" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
                                     <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-orange text-white text-[10px] font-bold">SÂN KHẤU LED GALA</span>
                                 </div>
@@ -585,7 +587,7 @@
                         <div class="bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm flex flex-col justify-between group">
                             <div>
                                 <div onclick="openMockupLightbox('flag')" class="cursor-pointer h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
-                                    <img loading="lazy" decoding="async" src="assets/flag-30.png" alt="Banner & Cờ Phướn Đón Khách" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <img loading="lazy" decoding="async" src="assets/flag-30.webp" alt="Banner & Cờ Phướn Đón Khách" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
                                     <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[10px] font-bold">STANDEE & CỜ PHƯỚN</span>
                                 </div>
@@ -603,17 +605,17 @@
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
                     <div class="text-center max-w-3xl mx-auto">
                         <span class="inline-block px-4 py-1.5 rounded-full bg-fast-card text-fast-dark text-xs font-bold uppercase tracking-wider mb-3 border border-fast-gold/60">
-                            VINH DANH GẮN BÓ · 5 – 30 NĂM
+                            Con Người FAST
                         </span>
                         <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-fast-dark mb-3">
-                            Con Người FAST · Vinh Danh & E-Magazine
+                            Vinh danh gắn bó · E-Magazine
                         </h2>
                         <div class="mt-4 inline-flex rounded-2xl bg-fast-card p-1 border border-fast-border shadow-2xs gap-1">
                             <button type="button" id="cnfast-subtab-honor" onclick="switchConNguoiFastSection('honor')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-fast-dark text-white transition">🏅 Vinh danh</button>
                             <button type="button" id="cnfast-subtab-emag" onclick="switchConNguoiFastSection('emag')" class="px-4 py-2 rounded-xl text-xs font-extrabold text-fast-textMain hover:bg-fast-body transition">📖 E-Magazine</button>
                         </div>
                         <p class="text-fast-textMain text-base">
-                            Tôn vinh các FASTer đồng hành cùng chặng đường 30 năm. Nhấn vào từng mốc thâm niên để trình chiếu vinh danh theo thứ tự tên.
+                            Tôn vinh các FASTer đồng hành cùng chặng đường 30 năm.
                         </p>
 
                         <!-- Thanh công cụ chỉ hiện với chế độ BTC -->
@@ -735,7 +737,7 @@
                         <div class="grid lg:grid-cols-12 gap-6 items-center p-6 sm:p-8 lg:p-10">
                             <div class="lg:col-span-5">
                                 <div onclick="openStoryReader('ba-thap-ky-xoay-van')" class="cursor-pointer rounded-2xl overflow-hidden border-2 border-[#FDE047]/60 relative group shadow-lg bg-[#00282A]">
-                                    <img loading="lazy" decoding="async" src="assets/phongnd.jpg" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80';" alt="Ba thập kỷ xoay vần - Con người FAST" class="w-full h-56 sm:h-64 object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <img loading="lazy" decoding="async" src="assets/phongnd.webp" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80';" alt="Ba thập kỷ xoay vần - Con người FAST" class="w-full h-56 sm:h-64 object-cover group-hover:scale-105 transition-transform duration-500">
                                     <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#00282A]/85 border border-[#FDE047]/60 text-[#FDE047] text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
                                         E-MAGAZINE · 10 ẢNH
                                     </span>
@@ -854,7 +856,7 @@
                             <div class="p-4 rounded-2xl bg-fast-body border border-fast-border space-y-1.5">
                                 <h4 class="font-display font-bold text-fast-dark">1. Làm sao đăng ký và tra cứu lại mã của mình?</h4>
                                 <p class="text-xs sm:text-sm text-fast-textMuted leading-relaxed">
-                                    Vào mục <strong>Đăng ký</strong> để điền thông tin và nhận mã <code class="font-mono text-fast-dark">FAST30-XXXX</code>. Khi cần xem lại thẻ đại biểu, bấm <strong>Tra cứu</strong> và nhập mã hoặc số điện thoại đã đăng ký.
+                                    Vào mục <strong>Đăng ký</strong> để điền thông tin và nhận mã <code class="font-mono text-fast-dark">FAST30-XXXXXX</code>. Khi cần xem lại thẻ đại biểu, bấm <strong>Tra cứu</strong> và nhập mã đã nhận khi đăng ký (quên mã thì liên hệ đầu mối chi nhánh hoặc Ban Chỉ Đạo F30N).
                                 </p>
                             </div>
                             <div class="p-4 rounded-2xl bg-fast-body border border-fast-border space-y-1.5">
@@ -1106,6 +1108,12 @@
                             Chọn Chi nhánh để tự động hiển thị danh sách Phòng ban chuẩn; hệ thống sẽ đề xuất xe 45 chỗ dự kiến ngay khi xác nhận.
                         </p>
 
+                        <!-- Hiện khi BTC đóng cổng đăng ký (config/registrationOpen = false) -->
+                        <div id="registration-closed-notice" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-1.5">
+                            <div class="font-display font-extrabold text-lg text-amber-800">Cổng đăng ký đang tạm đóng</div>
+                            <p class="text-sm text-amber-900/80">Nếu bạn cần đăng ký hoặc bổ sung thông tin, vui lòng liên hệ đầu mối chi nhánh hoặc Ban Chỉ Đạo F30N.</p>
+                        </div>
+
                         <form id="page-registration-form" onsubmit="handlePageRegistrationSubmit(event)" class="space-y-4">
                             <div class="grid sm:grid-cols-2 gap-4">
                                 <div>
@@ -1249,6 +1257,8 @@
                         <p class="text-xs sm:text-sm text-fast-textMuted mb-4">
                             Chào mừng <strong id="p-succ-name" class="text-fast-textMain"></strong> · Mã: <strong id="p-succ-code" class="font-mono text-fast-primary">FAST30-0000</strong>
                         </p>
+
+                        <p class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 max-w-md mx-auto mb-4">Hãy lưu lại mã này (chụp màn hình hoặc sao chép). Mã là cách duy nhất để tra cứu lại thẻ đại biểu.</p>
 
                         <!-- Khung Thẻ Đại Biểu gắn ảnh & số xe dự kiến -->
                         <div id="p-succ-badge-card" class="max-w-md mx-auto mb-6 text-left"></div>
@@ -1516,7 +1526,7 @@
                             <span class="text-[#FDE047] font-bold">Danh sách</span>
                         </div>
                         <div class="flex items-center gap-2 text-xs font-bold">
-                            <button type="button" onclick="switchPageView('tournament')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">🏆 Giải đấu</button>
+                            <button type="button" onclick="switchPageView('tournament')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">🏆 Hội thao</button>
                         </div>
                     </nav>
 
@@ -2090,11 +2100,31 @@
                 <button type="button" onclick="closeLookupModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted hover:bg-fast-body"><i data-lucide="x" class="w-5 h-5"></i></button>
                 <h3 class="font-display font-extrabold text-2xl text-fast-dark mb-2">Tra Cứu Đăng Ký</h3>
                 <form onsubmit="handleLookupSubmit(event)" class="flex gap-2 mb-4">
-                    <input type="text" id="lookup-query" required placeholder="Nhập mã FAST30-XXXX hoặc SĐT..." class="flex-1 px-4 py-3 rounded-2xl border border-fast-border outline-none text-sm">
+                    <input type="text" id="lookup-query" required placeholder="Nhập họ tên hoặc mã FAST30-…" class="flex-1 px-4 py-3 rounded-2xl border border-fast-border outline-none text-sm">
                     <button type="submit" class="px-5 py-3 rounded-2xl btn-fast-primary font-bold text-sm shrink-0">Tra cứu</button>
                 </form>
                 <div id="lookup-result" class="hidden"></div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal: Xác minh SĐT để người đăng ký tự sửa thông tin -->
+    <div id="self-edit-verify-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div class="bg-fast-card rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-fast-border space-y-4">
+            <div>
+                <h3 class="font-display font-extrabold text-lg text-fast-dark">Xác minh để sửa đăng ký</h3>
+                <p class="text-xs text-fast-textMuted mt-1">Nhập số điện thoại bạn đã dùng khi đăng ký cho <strong id="self-edit-name" class="text-fast-dark"></strong>.</p>
+            </div>
+            <form onsubmit="handleSelfEditVerifySubmit(event)" class="space-y-3">
+                <input type="hidden" id="self-edit-key">
+                <input type="tel" id="self-edit-phone" required inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="Số điện thoại đã đăng ký" class="w-full px-4 py-2.5 rounded-2xl border border-fast-border outline-none text-sm">
+                <p id="self-edit-error" class="hidden text-xs font-semibold text-rose-600"></p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeSelfEditVerify()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Hủy</button>
+                    <button type="submit" id="btn-self-edit-verify" class="flex-1 py-2.5 rounded-xl btn-fast-primary text-xs font-bold shadow-md">Xác minh &amp; sửa</button>
+                </div>
+            </form>
+            <p class="text-[11px] text-fast-textMuted">Không sửa được số điện thoại, chi nhánh và số xe. Cần đổi các mục này, vui lòng liên hệ đầu mối chi nhánh / BTC.</p>
         </div>
     </div>
 
@@ -2163,6 +2193,24 @@
                     Đăng xuất
                 </button>
             </div>
+
+            <!-- Công cụ BTC (chỉ hiện với claim admin) -->
+            <div id="admin-tools-panel" class="hidden pt-3 border-t border-fast-border space-y-2.5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-fast-textMuted">Công cụ BTC</div>
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-fast-body border border-fast-border">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-fast-dark">Cổng đăng ký tham dự</div>
+                        <div id="reg-status-label" class="text-[11px] font-bold text-emerald-600">Đang MỞ</div>
+                    </div>
+                    <button type="button" id="btn-toggle-registration" onclick="toggleRegistrationOpen()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold shrink-0">
+                        Đóng đăng ký
+                    </button>
+                </div>
+                <button type="button" id="btn-db-backup" onclick="downloadDatabaseBackup()" class="w-full py-2.5 rounded-xl bg-fast-primary/10 hover:bg-fast-primary/20 text-fast-dark text-xs font-bold">
+                    Tải bản sao lưu dữ liệu (JSON)
+                </button>
+                <p class="text-[11px] text-fast-textMuted leading-relaxed">Nên tải hằng tuần và trước ngày sự kiện. File chứa SĐT, email của đại biểu: lưu ở nơi an toàn, không gửi qua nhóm chat.</p>
+            </div>
         </div>
     </div>
 
@@ -2174,8 +2222,8 @@
                 <button type="button" onclick="closeEditModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted hover:bg-fast-body">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
-                <h3 class="font-display font-extrabold text-xl text-fast-dark mb-1">Cập Nhật Thông Tin Đại Biểu</h3>
-                <p class="text-xs text-fast-textMuted mb-5">Chỉnh sửa thông tin đăng ký, phòng ban, số xe hoặc danh sách người thân đi kèm.</p>
+                <h3 id="edit-modal-title" class="font-display font-extrabold text-xl text-fast-dark mb-1">Cập Nhật Thông Tin Đại Biểu</h3>
+                <p id="edit-modal-subtitle" class="text-xs text-fast-textMuted mb-5">Chỉnh sửa thông tin đăng ký, phòng ban, số xe hoặc danh sách người thân đi kèm.</p>
 
                 <form onsubmit="handleEditSubmit(event)" class="space-y-4">
                     <input type="hidden" id="edit-firebase-key">
@@ -2264,6 +2312,12 @@
                             </button>
                         </div>
                         <div id="edit-relatives-container" class="space-y-2.5 max-h-48 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Lịch sử người đăng ký tự sửa (chỉ BTC thấy) -->
+                    <div id="edit-history-box" class="hidden p-3 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+                        <div class="text-xs font-bold text-amber-800">Lịch sử người đăng ký tự sửa</div>
+                        <div id="edit-history-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
                     </div>
 
                     <div class="pt-3 flex justify-end gap-3">
@@ -2435,6 +2489,7 @@
         <div id="honor-slide-top-zone" class="group fixed top-0 inset-x-0 z-30 pt-2 px-3 sm:px-6 pb-5 pointer-events-auto">
             <div class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 bg-[#00282A]/90 border border-[#E5C158]/35 rounded-2xl px-3.5 py-2.5 backdrop-blur-md shadow-xl transition-all duration-300 opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0">
                 <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setHonorSlideMilestone('ALL')" id="hs-mile-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25">Tất cả</button>
                     <button type="button" onclick="setHonorSlideMilestone('5 năm')" id="hs-mile-5 năm" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FDE047] text-fast-dark">5 năm</button>
                     <button type="button" onclick="setHonorSlideMilestone('10 năm')" id="hs-mile-10 năm" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25">10 năm</button>
                     <button type="button" onclick="setHonorSlideMilestone('15 năm')" id="hs-mile-15 năm" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25">15 năm</button>
@@ -2451,8 +2506,9 @@
             </div>
         </div>
 
-        <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
-            <div id="honor-slide-card-stage" class="w-full max-w-2xl mx-auto transition-all duration-500"></div>
+        <canvas id="honor-slide-fireworks-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
+        <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden z-10">
+            <div id="honor-slide-card-stage" class="w-full max-w-4xl mx-auto transition-all duration-500"></div>
         </div>
 
         <!-- Vùng kích hoạt dưới cùng: Mặc định ẩn, đưa chuột vào mới hiện -->
@@ -2463,7 +2519,7 @@
                     <button type="button" onclick="toggleHonorSlidePlay()" id="btn-honor-slide-toggle" class="px-4 py-2 rounded-xl btn-fast-orange font-extrabold shadow">⏸ Tạm dừng</button>
                     <button type="button" onclick="nextHonorSlide()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold">Sau →</button>
                 </div>
-                <span class="text-amber-200/90 font-semibold hidden sm:inline">Slide Vinh danh · Xếp theo tên</span>
+                <span class="text-amber-200/90 font-semibold hidden sm:inline">Slide Vinh danh · 30 → 5 năm</span>
             </div>
         </div>
     </div>
@@ -2499,6 +2555,13 @@
         </div>
     </div>
 
+    <!-- Trạng thái đồng bộ dữ liệu cho khách xem (BTC/Trọng tài luôn trực tiếp nên ẩn) -->
+    <button type="button" id="db-sync-indicator" onclick="syncDbNow()" title="Bấm để cập nhật dữ liệu mới nhất"
+            class="hidden fixed bottom-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border border-fast-border shadow text-[11px] font-semibold text-fast-textMuted backdrop-blur">
+        <span aria-hidden="true">⟳</span>
+        <span id="db-sync-label">Đang cập nhật…</span>
+    </button>
+
         <!-- Toast Notification -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-fast-dark text-white shadow-2xl border border-fast-gold text-sm font-medium">
@@ -2508,6 +2571,7 @@
     </div>
 
     <!-- External Script JS -->
-    <script src="app-debug.js"></script>
+    <script src="fx.js"></script>
+    <script src="app-fixed.js"></script>
 </body>
 </html>

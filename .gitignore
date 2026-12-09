@@ -13,3 +13,22 @@ Thumbs.db
 *.orig
 .env
 .env.local
+# Khóa service account Firebase Admin (bí mật)
+service-account*.json
+*-firebase-adminsdk-*.json
+tools/node_modules/
+# Bản sao lưu dữ liệu (chứa SĐT, email)
+tools/backup-*.json
+f30n-backup-*.json
+# Ảnh/nhạc gốc chưa nén (chỉ để nén lại khi cần)
+assets-original/
+# Bản sao rules cũ (chỉ tham khảo)
+f30n-firebase-json.txt
+# Bản cũ chỉ giữ trên máy, không đẩy lên repo
+app.js
+app-2.js
+app-debug.js
+source.html
+index-2.html
+style-debug.css
+encrypt.js

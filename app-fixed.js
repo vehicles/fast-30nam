@@ -17,6 +17,49 @@ const firebaseConfig = {
 if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
 }
+
+// ==================== 1b. FIREBASE APP CHECK (reCAPTCHA v3) ====================
+// Hiện CHƯA Enforce: App Check chạy ngầm trên web thật để thống kê. Khi bị spam -> bật Enforce trên Console.
+// Trên localhost / file:// App Check được TẮT để chạy thử không cần debug token.
+// Nếu sau này đã Enforce mà vẫn muốn chạy thử ở localhost: mở http://localhost:5500/?appcheck=1
+// (console in ra "App Check debug token" -> thêm vào Console > App Check > Apps > Manage debug tokens).
+// Site key lấy tại: Firebase Console > App Check > Apps > (Web app) > reCAPTCHA v3
+// (tạo key tại https://www.google.com/recaptcha/admin, loại "Score based (v3)",
+//  khai báo đúng các domain chạy web). Site key là khóa CÔNG KHAI, được phép để ở client;
+//  tuyệt đối KHÔNG đặt "secret key" vào file này.
+const RECAPTCHA_V3_SITE_KEY = '6LeM_EIuAAAAADCMahEfdekoawXGzX8LjhZb1pvz';
+
+const IS_LOCAL_DEV = ['localhost', '127.0.0.1'].includes(location.hostname);
+const FORCE_APPCHECK_LOCAL = /[?&]appcheck=1\b/.test(location.search);
+if (location.protocol === 'file:') {
+    console.error('[F30N] Đang mở trang bằng file:// — Firebase, reCAPTCHA và App Check KHÔNG chạy được. ' +
+        'Hãy chạy "node tools/serve.js" trong thư mục dự án rồi mở http://localhost:5500/');
+}
+if (IS_LOCAL_DEV && FORCE_APPCHECK_LOCAL) {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+}
+
+try {
+    if ((IS_LOCAL_DEV && !FORCE_APPCHECK_LOCAL) || location.protocol === 'file:') {
+        console.info('[App Check] Bỏ qua khi chạy thử trên máy (thêm ?appcheck=1 để bật với debug token).');
+    } else if (!RECAPTCHA_V3_SITE_KEY || RECAPTCHA_V3_SITE_KEY.startsWith('REPLACE_')) {
+        console.error('[App Check] Chưa cấu hình RECAPTCHA_V3_SITE_KEY. Khi App Check đang Enforce, mọi truy cập Realtime Database sẽ bị từ chối.');
+    } else if (typeof firebase.appCheck !== 'function') {
+        console.error('[App Check] Chưa nạp firebase-app-check-compat.js trong HTML.');
+    } else {
+        const appCheck = firebase.appCheck();
+        // true = tự động làm mới token trước khi hết hạn
+        appCheck.activate(new firebase.appCheck.ReCaptchaV3Provider(RECAPTCHA_V3_SITE_KEY), true);
+        appCheck.onTokenChanged(
+            () => {},
+            // Chưa Enforce thì lỗi token không ảnh hưởng người dùng -> chỉ ghi console, không hiện toast
+            (err) => { console.warn('[App Check] Không lấy được token:', err?.code || err); }
+        );
+    }
+} catch (e) {
+    console.error('[App Check] Lỗi khởi tạo:', e);
+}
+
 const db = firebase.database();
 const auth = firebase.auth();
 
@@ -26,7 +69,10 @@ const AVATAR_TARGET_SIZE = 240;                // Nén vuông 240x240px để nh
 const AVATAR_TARGET_QUALITY = 0.68;            // Chất lượng nén ~12-20KB/ảnh
 const MAX_AVATAR_DATAURL_CHARS = 120000;       // Giới hạn an toàn ~88KB sau nén
 const ENABLE_DEV_TOOLS = false;                // Tắt nút Tạo mẫu & Xóa toàn bộ khi chạy thật
-const PHONE_HASH_SALT = 'FAST30-2027:';        // Salt cố định để tra cứu SĐT không lộ số gốc
+// Mã đăng ký: FAST30- + 6 ký tự ngẫu nhiên (crypto), bỏ ký tự dễ nhầm 0/O, 1/I/L
+const REG_CODE_PREFIX = 'FAST30-';
+const REG_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const REG_CODE_LENGTH = 6;
 const SAFE_AVATAR_DATAURL_REGEX = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
 
 // Cây phòng ban theo từng chi nhánh (có thể cập nhật lại danh sách chuẩn sau)
@@ -82,7 +128,8 @@ let currentDepartmentFilter = 'ALL';
 let currentTravelFilter = 'ALL';
 let currentBusFilter = 'ALL';
 let currentSearchQuery = '';
-let isAdminLoggedIn = false;
+let isAdminLoggedIn = false;   // custom claim admin === true
+let isRefereeLoggedIn = false; // custom claim referee === true
 let currentAdminUser = null;
 let currentPageView = 'home';
 let currentDetailedDay = 1;
@@ -148,6 +195,256 @@ let reelProgressRafId = null;
 let reelSlideStartTime = 0;
 let reelDurationMs = 3500;
 
+// ==================== 2b. QUẢN LÝ KẾT NỐI REALTIME DATABASE (gói Spark: tối đa 100 kết nối đồng thời) ====================
+// - BTC / Trọng tài: luôn giữ kết nối (dữ liệu trực tiếp).
+// - Khách xem: tải dữ liệu xong thì NGẮT kết nối; các listener vẫn giữ dữ liệu đã tải.
+//   Ở trang trực tiếp (Quay số, Thi đấu) tự đồng bộ lại mỗi LIVE_REFRESH_MS; khi quay lại tab cũng đồng bộ lại.
+// - Mọi thao tác cần server (đăng ký, tải ảnh đại diện) phải bọc trong withDbOnline().
+const LIVE_REFRESH_MS = 30000;      // chu kỳ đồng bộ ở trang trực tiếp
+const IDLE_DISCONNECT_MS = 8000;    // ngắt sau bao lâu khi không còn việc
+const SYNC_SETTLE_MS = 2500;        // chờ dữ liệu mới về sau khi kết nối lại
+const LIVE_PAGE_VIEWS = ['luckydraw', 'sportTourney', 'tournament'];
+
+let dbWantOnline = true;            // SDK mặc định đang online
+let dbConnected = false;
+let dbHoldCount = 0;
+let dbIdleTimer = null;
+let dbLiveTimer = null;
+let dbSyncing = false;
+let dbLastSyncAt = 0;
+let markInitialDelegatesLoaded = () => {};
+const initialDelegatesLoaded = new Promise(r => { markInitialDelegatesLoaded = r; });
+
+function needsPersistentDbConnection() {
+    return isAdminLoggedIn || isRefereeLoggedIn;
+}
+
+function setDbOnline(on) {
+    if (on === dbWantOnline) return;
+    dbWantOnline = on;
+    if (on) db.goOnline(); else db.goOffline();
+    updateSyncIndicator();
+}
+
+function waitDbConnected(timeoutMs = 10000) {
+    if (dbConnected) return Promise.resolve(true);
+    return new Promise(resolve => {
+        const ref = db.ref('.info/connected');
+        const handler = (snap) => {
+            if (snap.val() === true) { clearTimeout(timer); ref.off('value', handler); resolve(true); }
+        };
+        const timer = setTimeout(() => { ref.off('value', handler); resolve(false); }, timeoutMs);
+        ref.on('value', handler);
+    });
+}
+
+function scheduleDbIdleDisconnect(delay = IDLE_DISCONNECT_MS) {
+    clearTimeout(dbIdleTimer);
+    if (needsPersistentDbConnection()) { setDbOnline(true); return; }
+    if (dbHoldCount > 0 || dbSyncing) return;
+    dbIdleTimer = setTimeout(() => {
+        if (!needsPersistentDbConnection() && dbHoldCount === 0 && !dbSyncing) setDbOnline(false);
+    }, delay);
+}
+
+// Giữ kết nối trong lúc chạy fn (ghi dữ liệu / đọc dữ liệu chưa có trong cache)
+async function withDbOnline(fn) {
+    dbHoldCount++;
+    clearTimeout(dbIdleTimer);
+    setDbOnline(true);
+    try {
+        await waitDbConnected();
+        return await fn();
+    } finally {
+        dbHoldCount--;
+        scheduleDbIdleDisconnect();
+    }
+}
+
+// Kết nối lại, chờ dữ liệu mới đổ về các listener, rồi hẹn ngắt
+async function syncDbNow() {
+    if (dbSyncing) return;
+    dbSyncing = true;
+    clearTimeout(dbIdleTimer);
+    setDbOnline(true);
+    try {
+        const ok = await waitDbConnected();
+        if (ok) {
+            // Lần đầu: chờ danh sách đại biểu về hẳn (mạng chậm) rồi mới tính thời gian chờ
+            await Promise.race([initialDelegatesLoaded, new Promise(r => setTimeout(r, 15000))]);
+            await new Promise(r => setTimeout(r, SYNC_SETTLE_MS));
+            dbLastSyncAt = Date.now();
+        }
+    } finally {
+        dbSyncing = false;
+        updateSyncIndicator();
+        scheduleDbIdleDisconnect(LIVE_PAGE_VIEWS.includes(currentPageView) ? 0 : IDLE_DISCONNECT_MS);
+    }
+}
+
+function refreshLiveSyncLoop() {
+    clearInterval(dbLiveTimer);
+    dbLiveTimer = null;
+    if (needsPersistentDbConnection()) return;
+    if (LIVE_PAGE_VIEWS.includes(currentPageView) && document.visibilityState === 'visible') {
+        dbLiveTimer = setInterval(syncDbNow, LIVE_REFRESH_MS);
+    }
+}
+
+function onPageViewChangedForDb() {
+    if (needsPersistentDbConnection()) return;
+    if (LIVE_PAGE_VIEWS.includes(currentPageView) && Date.now() - dbLastSyncAt > 5000) syncDbNow();
+    refreshLiveSyncLoop();
+}
+
+function onAuthRoleChangedForDb() {
+    if (needsPersistentDbConnection()) {
+        clearTimeout(dbIdleTimer);
+        setDbOnline(true);
+    } else {
+        scheduleDbIdleDisconnect();
+    }
+    refreshLiveSyncLoop();
+    updateSyncIndicator();
+}
+
+function updateSyncIndicator() {
+    const box = document.getElementById('db-sync-indicator');
+    const label = document.getElementById('db-sync-label');
+    if (!box || !label) return;
+    if (needsPersistentDbConnection()) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    if (dbSyncing) { label.textContent = 'Đang cập nhật…'; return; }
+    const t = dbLastSyncAt ? new Date(dbLastSyncAt) : null;
+    const hhmm = t ? `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}` : '--:--';
+    label.textContent = LIVE_PAGE_VIEWS.includes(currentPageView)
+        ? `Tự cập nhật mỗi ${LIVE_REFRESH_MS / 1000}s · ${hhmm}`
+        : `Cập nhật lúc ${hhmm}`;
+}
+
+db.ref('.info/connected').on('value', (snap) => { dbConnected = snap.val() === true; });
+
+document.addEventListener('visibilitychange', () => {
+    if (needsPersistentDbConnection()) return;
+    if (document.visibilityState === 'visible') {
+        if (Date.now() - dbLastSyncAt > 15000) syncDbNow();
+    } else {
+        scheduleDbIdleDisconnect(0);
+    }
+    refreshLiveSyncLoop();
+});
+
+// Lần tải đầu tiên
+setTimeout(() => { syncDbNow(); }, 0);
+
+// ==================== 2c. CÔNG TẮC MỞ / ĐÓNG ĐĂNG KÝ (config/registrationOpen) ====================
+// Mặc định MỞ khi chưa có cấu hình. Rules cũng chặn tạo mới khi registrationOpen === false.
+let registrationOpen = true;
+
+function applyRegistrationOpenUI() {
+    const form = document.getElementById('page-registration-form');
+    const notice = document.getElementById('registration-closed-notice');
+    if (form) form.classList.toggle('hidden', !registrationOpen);
+    if (notice) notice.classList.toggle('hidden', registrationOpen);
+
+    const label = document.getElementById('reg-status-label');
+    const btn = document.getElementById('btn-toggle-registration');
+    if (label) {
+        label.textContent = registrationOpen ? 'Đang MỞ' : 'Đang ĐÓNG';
+        label.className = registrationOpen ? 'text-[11px] font-bold text-emerald-600' : 'text-[11px] font-bold text-rose-600';
+    }
+    if (btn) {
+        btn.textContent = registrationOpen ? 'Đóng đăng ký' : 'Mở đăng ký';
+        btn.className = registrationOpen
+            ? 'px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold shrink-0'
+            : 'px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold shrink-0';
+    }
+}
+
+db.ref('config/registrationOpen').on('value', (snap) => {
+    registrationOpen = snap.val() !== false;
+    applyRegistrationOpenUI();
+}, () => {});
+
+async function toggleRegistrationOpen() {
+    if (!requireAdminAuth('mở/đóng đăng ký')) return;
+    const next = !registrationOpen;
+    const msg = next
+        ? 'MỞ lại đăng ký tham dự cho mọi người?'
+        : 'ĐÓNG đăng ký? Người dùng sẽ không gửi được đăng ký mới (BTC vẫn sửa/xóa được).';
+    if (!confirm(msg)) return;
+    try {
+        await db.ref('config/registrationOpen').set(next);
+        showToast(next ? 'Đã MỞ đăng ký.' : 'Đã ĐÓNG đăng ký.');
+    } catch (e) {
+        console.error(e);
+        alert('Không đổi được trạng thái đăng ký. Kiểm tra Rules node "config".');
+    }
+}
+
+// ==================== 2d. SAO LƯU DỮ LIỆU (BTC) ====================
+// Gói Spark không có backup tự động -> BTC tải file JSON định kỳ.
+// Khôi phục: Firebase Console > Realtime Database > (chọn node) > ⋮ > Import JSON (ghi đè node đó!).
+const BACKUP_NODES = [
+    'delegates', 'delegates_private', 'phoneIndex', 'codeIndex', 'avatars',
+    'honorList', 'luckyDrawWinners', 'f30nSportTournaments', 'config', 'delegates_history', 'editClaims'
+];
+
+async function downloadDatabaseBackup() {
+    if (!requireAdminAuth('sao lưu dữ liệu')) return;
+    const btn = document.getElementById('btn-db-backup');
+    const oldText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang tải dữ liệu…'; }
+    try {
+        const backup = {
+            _meta: {
+                project: firebaseConfig.projectId,
+                exportedAt: new Date().toISOString(),
+                exportedBy: auth.currentUser?.email || '',
+                nodes: BACKUP_NODES
+            }
+        };
+        const errors = {};
+        await withDbOnline(async () => {
+            for (const node of BACKUP_NODES) {
+                try {
+                    backup[node] = (await db.ref(node).once('value')).val();
+                } catch (e) {
+                    errors[node] = e?.code || String(e);
+                }
+            }
+        });
+        if (Object.keys(errors).length) backup._meta.errors = errors;
+
+        const json = JSON.stringify(backup, null, 1);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `f30n-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+        const count = backup.delegates ? Object.keys(backup.delegates).length : 0;
+        const sizeKb = Math.round(json.length / 1024);
+        if (Object.keys(errors).length) {
+            console.warn('[Backup] Một số node không đọc được:', errors);
+            alert(`Đã tải bản sao lưu (${count} đại biểu, ${sizeKb} KB) nhưng THIẾU: ${Object.keys(errors).join(', ')}. Kiểm tra quyền đọc của BTC trong Rules.`);
+        } else {
+            showToast(`Đã tải bản sao lưu: ${count} đại biểu · ${sizeKb} KB`);
+        }
+    } catch (e) {
+        console.error('[Backup] Lỗi:', e);
+        alert('Không tạo được bản sao lưu. Xem Console để biết chi tiết.');
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldText; }
+    }
+}
+
 // ==================== 3. LẮNG NGHE FIREBASE AUTH & DATABASE ====================
 function attachPrivateDelegatesListener() {
     if (privateDbRefAttached) return;
@@ -180,9 +477,29 @@ function getDelegatePrivateData(item) {
     };
 }
 
-auth.onAuthStateChanged((user) => {
+auth.onAuthStateChanged(async (user) => {
     currentAdminUser = user || null;
-    isAdminLoggedIn = Boolean(user);
+    isAdminLoggedIn = false;
+    isRefereeLoggedIn = false;
+    if (user) {
+        try {
+            const tokenResult = await user.getIdTokenResult(true);
+            isAdminLoggedIn = tokenResult.claims.admin === true;
+            isRefereeLoggedIn = tokenResult.claims.referee === true;
+        } catch (e) {
+            console.warn('Không đọc được custom claims:', e);
+        }
+        // Phiên ẩn danh = người dùng tự sửa đăng ký của mình (xem mục SELF-EDIT) -> coi như khách, không đăng xuất
+        if (!isAdminLoggedIn && !isRefereeLoggedIn && !user.isAnonymous) {
+            showToast('Tài khoản này chưa được cấp quyền BTC hoặc Trọng tài.');
+            auth.signOut();
+            return;
+        }
+    }
+    if (!isAdminLoggedIn && !isRefereeLoggedIn) sportRefereeMode = false;
+    onAuthRoleChangedForDb();
+    document.getElementById('admin-tools-panel')?.classList.toggle('hidden', !isAdminLoggedIn);
+    applyRegistrationOpenUI();
 
     const statusBadge = document.getElementById('ld-auth-status-badge');
     const authIndicator = document.getElementById('admin-auth-indicator');
@@ -190,10 +507,11 @@ auth.onAuthStateChanged((user) => {
     const currentEmailEl = document.getElementById('admin-current-email');
     const headerAdminBtn = document.getElementById('header-admin-btn');
 
-    if (isAdminLoggedIn) {
-        attachPrivateDelegatesListener();
+    if (isAdminLoggedIn || isRefereeLoggedIn) {
+        if (isAdminLoggedIn) attachPrivateDelegatesListener();
+        else detachPrivateDelegatesListener();
         if (statusBadge) {
-            statusBadge.textContent = `🔓 BTC: ${user.email || 'Đã xác thực'}`;
+            statusBadge.textContent = `🔓 ${isAdminLoggedIn ? 'BTC' : 'Trọng tài'}: ${user.email || 'Đã xác thực'}`;
             statusBadge.className = 'px-3.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/60 text-[11px] font-bold text-emerald-100';
         }
         if (authIndicator) {
@@ -245,6 +563,7 @@ db.ref('delegates').on('value', (snapshot) => {
         });
         allDelegatesData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
+    markInitialDelegatesLoaded();
 
     updateDelegatesUI();
     syncHonorAdminControls();
@@ -299,7 +618,24 @@ db.ref('luckyDrawWinners').on('value', (snapshot) => {
     prizeCounts = counts;
     updatePrizeCardsUI();
     updateWinnerHistoryUI();
+    celebrateRemoteLuckyWinners(list);
 }, () => {});
+
+// Người xem (không phải máy BTC đang quay) cũng thấy thẻ trúng giải + pháo hoa khi có kết quả mới
+let luckyWinnersInitialized = false;
+let seenLuckyWinnerKeys = new Set();
+function celebrateRemoteLuckyWinners(list) {
+    const fresh = luckyWinnersInitialized ? list.filter(w => !seenLuckyWinnerKeys.has(w.firebaseKey)) : [];
+    seenLuckyWinnerKeys = new Set(list.map(w => w.firebaseKey));
+    luckyWinnersInitialized = true;
+    if (currentPageView !== 'luckydraw' || isDrawing) return;
+    const w = fresh.find(x => !localDrawCelebratedKeys.has(x.code) && Math.abs(Date.now() - (Number(x.drawnAt) || 0)) < 180000);
+    if (!w) return;
+    localDrawCelebratedKeys.add(w.code);
+    const person = allDelegatesData.find(d => (d.firebaseKey || d.id) === w.delegateKey) || w;
+    renderLuckyDrawCardInSlot(person, w.prizeWon, `Suất ${w.slotNumber || 1}/${w.quota || prizeConfig[w.prizeWon]?.max || 1}`, true);
+    celebrateLuckyWinner(person, w.prizeWon);
+}
 
 // ==================== 4. CÂY PHÒNG BAN, CHUẨN HÓA & KIỂM TRA DỮ LIỆU ĐẦU VÀO ====================
 const ALLOWED_BRANCH_CODES = new Set(['FHN', 'FDN', 'FSG']);
@@ -788,21 +1124,21 @@ function renderTournamentView() {
         'Pickleball': {
             icon: '🏓',
             schedule: 'Sáng 10/07 · Sân Pickleball FLC',
-            desc: 'Danh sách & Điều hành giải MLP cuộn sóng chạm 45 điểm.',
+            desc: 'Danh sách 3 đội FHN – FDN – FSG & Điều hành giải MLP cuộn sóng chạm 45 điểm.',
             actionLabel: 'Mở trang Pickleball',
             extraBtn: ''
         },
         'Bóng đá': {
             icon: '⚽',
             schedule: '10–11/07 · Sân bóng FLC Quảng Bình',
-            desc: 'Danh sách & Điều hành giải đấu Bóng đá vòng tròn 3 miền.',
+            desc: 'Danh sách 3 đội FHN – FDN – FSG & Điều hành giải đấu Bóng đá vòng tròn 3 miền.',
             actionLabel: 'Mở trang Bóng đá',
             extraBtn: ''
         },
         'Cầu lông': {
             icon: '🏸',
             schedule: 'Sáng 10/07 · Sân Cầu lông FLC',
-            desc: 'Danh sách & Điều hành giải đấu Cầu lông đồng đội 3 miền.',
+            desc: 'Danh sách 3 đội FHN – FDN – FSG & Điều hành giải đấu Cầu lông đồng đội 3 miền.',
             actionLabel: 'Mở trang Cầu lông',
             extraBtn: ''
         }
@@ -833,7 +1169,7 @@ function renderTournamentView() {
                     </div>
                 </div>
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <button type="button" onclick="event.stopPropagation(); openSportDisciplinePage('${escapeHTML(sport)}', false);" class="flex-1 px-4 py-2.5 rounded-2xl bg-fast-dark hover:bg-fast-primary text-white text-xs font-extrabold transition">
+                    <button type="button" onclick="event.stopPropagation(); openSportDisciplinePage(${jsArg(sport)}, false);" class="flex-1 px-4 py-2.5 rounded-2xl bg-fast-dark hover:bg-fast-primary text-white text-xs font-extrabold transition">
                         ${escapeHTML(meta.actionLabel)} →
                     </button>
                     ${meta.extraBtn}
@@ -901,6 +1237,9 @@ function switchPageView(view, subTab = null) {
         updateWinnerHistoryUI();
     }
 
+    onPageViewChangedForDb();
+    syncHomeHeroFx();
+    updateSyncIndicator();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
@@ -1148,22 +1487,31 @@ function compressAvatarToSquareDataUrl(file, maxSize = AVATAR_TARGET_SIZE, quali
     });
 }
 
-async function hashPhoneForLookup(normalizedPhone) {
-    const clean = normalizeVietnamPhone(normalizedPhone);
-    if (!clean) return '';
-    const input = PHONE_HASH_SALT + clean;
-    if (window.crypto && window.crypto.subtle) {
-        const encoded = new TextEncoder().encode(input);
-        const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
-        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+// Sinh mã đăng ký bằng crypto.getRandomValues (không dùng Math.random).
+// Loại bỏ sai lệch modulo bằng rejection sampling. Tính duy nhất được Rules đảm bảo qua codeIndex/{code}.
+function generateRegCode(usedCodes = new Set()) {
+    const n = REG_CODE_ALPHABET.length;
+    const limit = 256 - (256 % n);
+    for (let attempt = 0; attempt < 50; attempt++) {
+        let out = '';
+        while (out.length < REG_CODE_LENGTH) {
+            const buf = new Uint8Array(REG_CODE_LENGTH * 2);
+            window.crypto.getRandomValues(buf);
+            for (const b of buf) {
+                if (b < limit && out.length < REG_CODE_LENGTH) out += REG_CODE_ALPHABET[b % n];
+            }
+        }
+        const code = REG_CODE_PREFIX + out;
+        if (!usedCodes.has(code)) return code;
     }
-    // Fallback nhẹ nếu trình duyệt chạy trên HTTP không có crypto.subtle
-    let h = 2166136261;
-    for (let i = 0; i < input.length; i++) {
-        h ^= input.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-    }
-    return 'fnv-' + (h >>> 0).toString(16);
+    throw new Error('Không sinh được mã đăng ký duy nhất.');
+}
+
+// Khóa phoneIndex = SĐT đã chuẩn hóa (0xxxxxxxxx). Nhánh phoneIndex KHÔNG ai đọc được ngoài BTC,
+// nên không cần băm (băm với salt nằm ở client không bảo vệ được gì vì không gian SĐT rất nhỏ).
+function phoneIndexKey(rawPhone) {
+    const clean = normalizeVietnamPhone(rawPhone);
+    return isValidVietnamPhone(clean) ? clean : '';
 }
 
 function isSafeAvatarDataUrl(val) {
@@ -1264,7 +1612,8 @@ function loadAvatarByKey(key) {
         return avatarPendingFetches.get(cleanKey);
     }
 
-    const req = db.ref('avatars/' + cleanKey).once('value')
+    // Ảnh chưa có trong cache -> cần kết nối (khách xem có thể đang ngắt kết nối để tiết kiệm)
+    const req = withDbOnline(() => db.ref('avatars/' + cleanKey).once('value'))
         .then((snap) => {
             const raw = snap.val();
             const safeUrl = isSafeAvatarDataUrl(raw) ? raw : null;
@@ -1431,7 +1780,7 @@ function openDelegateCardModal(codeOrId) {
         || winningHistory.find(w => w.code === codeOrId || w.id === codeOrId);
     if (!found) return;
     const bodyEl = document.getElementById('delegate-card-modal-body');
-    if (bodyEl) bodyEl.innerHTML = buildDelegateBadgeCardHtml(found);
+    if (bodyEl) bodyEl.innerHTML = buildDelegateBadgeCardHtml(found) + buildSelfEditButtonHtml(found);
     document.getElementById('delegate-card-modal')?.classList.remove('hidden');
     if (delegateHasRemoteAvatar(found)) loadAvatarByKey(getDelegateAvatarKey(found));
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1514,6 +1863,11 @@ function addPageRelativeRow(name = '', relation = 'Vợ/Chồng', type = 'Ngư�
 async function handlePageRegistrationSubmit(event) {
     event.preventDefault();
 
+    if (!registrationOpen && !isAdminLoggedIn) {
+        alert('Cổng đăng ký hiện đang đóng. Vui lòng liên hệ đầu mối chi nhánh / Ban Chỉ Đạo F30N.');
+        return;
+    }
+
     const selectedSports = Array.from(
         document.querySelectorAll('input[name="p-reg-sports"]:checked')
     ).map(cb => cb.value);
@@ -1549,16 +1903,26 @@ async function handlePageRegistrationSubmit(event) {
     const note = normalizeShortText(document.getElementById('p-reg-note')?.value || '', 300);
     const clean = validation.data;
 
-    const phoneHash = await hashPhoneForLookup(clean.phone);
-    const duplicate = allDelegatesData.find(d =>
-        (phoneHash && d.phoneHash === phoneHash) ||
-        (d.phone && normalizeVietnamPhone(d.phone) === clean.phone)
-    );
-    if (duplicate) {
-        const proceed = confirm(
-            `SĐT này đã tồn tại trong danh sách (${duplicate.name} - ${duplicate.code}). Bạn vẫn muốn tạo đăng ký mới chứ?`
-        );
-        if (!proceed) return;
+    // Chống trùng SĐT do Firebase Rules đảm nhiệm (phoneIndex/{sđt} chỉ tạo mới được, chỉ BTC đọc được)
+    const phoneKey = phoneIndexKey(clean.phone);
+    if (!phoneKey) {
+        alert('Số điện thoại không hợp lệ.');
+        return;
+    }
+    // BTC có quyền ghi đè phoneIndex nên Rules KHÔNG chặn trùng khi BTC đăng ký hộ -> tự kiểm tra trước
+    if (isAdminLoggedIn) {
+        try {
+            const owner = (await withDbOnline(() => db.ref('phoneIndex/' + phoneKey).once('value'))).val();
+            if (owner) {
+                const who = allDelegatesData.find(d => (d.firebaseKey || d.id) === owner);
+                alert(`Số điện thoại này đã được đăng ký${who ? ` cho "${who.name}" (${who.code})` : ''}. Hãy sửa đăng ký đó thay vì tạo mới.`);
+                return;
+            }
+        } catch (e) {
+            console.warn('Không kiểm tra được trùng SĐT:', e?.code || e);
+            alert('Không kiểm tra được trùng số điện thoại. Vui lòng thử lại.');
+            return;
+        }
     }
 
     const submitBtn = document.getElementById('btn-p-reg-submit');
@@ -1569,14 +1933,7 @@ async function handlePageRegistrationSubmit(event) {
 
     try {
         const usedCodes = new Set(allDelegatesData.map(d => String(d.code || '').toUpperCase()));
-        let regCode = '';
-        let guard = 0;
-        do {
-            regCode = `FAST30-${Math.floor(1000 + Math.random() * 9000)}`;
-            guard++;
-        } while (usedCodes.has(regCode) && guard < 10000);
-
-        lastCreatedCode = regCode;
+        const regCode = generateRegCode(usedCodes);
         const resolvedAvatar = resolveAvatarForDatabase(pendingAvatarData['p-reg']);
 
         const relCount = Array.isArray(clean.relatives) ? clean.relatives.length : 0;
@@ -1592,7 +1949,6 @@ async function handlePageRegistrationSubmit(event) {
             group: clean.group,
             branch: clean.branch,
             role: clean.role,
-            phoneHash,
             travel: clean.travel,
             activity: clean.activity,
             bus: suggestedBus,
@@ -1605,22 +1961,25 @@ async function handlePageRegistrationSubmit(event) {
         // 2. Nhánh bảo mật PII (chỉ BTC có quyền đọc)
         const privateRecord = {
             code: regCode,
-            phone: clean.phone,
+            phone: phoneKey,   // phải trùng khóa phoneIndex (Rules kiểm tra)
             email: clean.email || null,
             note: note || null,
             relatives: clean.relatives,
             createdAt: firebase.database.ServerValue.TIMESTAMP
         };
 
-        const writes = [
-            db.ref('delegates/' + newKey).set(publicRecord),
-            db.ref('delegates_private/' + newKey).set(privateRecord)
-        ];
-        if (resolvedAvatar) {
-            writes.push(db.ref('avatars/' + newKey).set(resolvedAvatar));
-            avatarCache.set(newKey, resolvedAvatar);
-        }
-        await Promise.all(writes);
+        // Ghi ATOMIC một lệnh: nếu phoneIndex/{sđt} hoặc codeIndex/{mã} đã tồn tại thì CẢ lệnh bị Rules từ chối
+        const multiUpdate = {
+            ['delegates/' + newKey]: publicRecord,
+            ['delegates_private/' + newKey]: privateRecord,
+            ['phoneIndex/' + phoneKey]: newKey,
+            ['codeIndex/' + regCode]: newKey
+        };
+        if (resolvedAvatar) multiUpdate['avatars/' + newKey] = resolvedAvatar;
+        // Khách có thể đang ngắt kết nối: bật lại trong lúc ghi, nếu không lệnh ghi sẽ treo trong hàng đợi
+        await withDbOnline(() => db.ref().update(multiUpdate));
+        lastCreatedCode = regCode;
+        if (resolvedAvatar) avatarCache.set(newKey, resolvedAvatar);
 
         document.getElementById('p-succ-name').textContent = clean.name;
         document.getElementById('p-succ-code').textContent = regCode;
@@ -1632,7 +1991,11 @@ async function handlePageRegistrationSubmit(event) {
         showToast(`Đăng ký thành công! Mã: ${regCode} · Dự kiến: ${suggestedBus}`);
     } catch (error) {
         console.error("Lỗi lưu đăng ký trang riêng:", error);
-        alert("Có lỗi xảy ra khi lưu thông tin lên Firebase, vui lòng kiểm tra lại.");
+        if (error && error.code === 'PERMISSION_DENIED') {
+            alert("Số điện thoại này đã được đăng ký (hoặc yêu cầu bị từ chối). Nếu bạn chưa đăng ký, vui lòng liên hệ đầu mối chi nhánh / Ban Chỉ Đạo F30N.");
+        } else {
+            alert("Có lỗi xảy ra khi lưu thông tin lên Firebase, vui lòng kiểm tra lại.");
+        }
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -1785,13 +2148,13 @@ function buildPortraitMemberCardHtml(item, badgeLabel, badgeClass = 'bg-[#00686B
     const busLabel = normalizeBusLabel(item.bus);
     const adminBtns = (isAdminLoggedIn && currentPageView === 'delegates') ? `
         <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[11px]">
-            <button type="button" onclick="event.stopPropagation(); openEditModal('${item.firebaseKey || item.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold">Sửa</button>
-            <button type="button" onclick="event.stopPropagation(); deleteDelegateRecord('${item.firebaseKey || item.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-bold">Xóa</button>
+            <button type="button" onclick="event.stopPropagation(); openEditModal(${jsArg(item.firebaseKey || item.id)})" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold">Sửa</button>
+            <button type="button" onclick="event.stopPropagation(); deleteDelegateRecord(${jsArg(item.firebaseKey || item.id)})" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-bold">Xóa</button>
         </div>
     ` : '';
 
     return `
-        <div onclick="openDelegateCardModal('${escapeHTML(item.code || item.id)}')" class="cursor-pointer bg-fast-card rounded-2xl overflow-hidden border border-fast-border hover:border-fast-primary shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
+        <div onclick="openDelegateCardModal(${jsArg(item.code || item.id)})" class="cursor-pointer bg-fast-card rounded-2xl overflow-hidden border border-fast-border hover:border-fast-primary shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
                 <div class="aspect-square w-full bg-slate-100 relative overflow-hidden">
                     <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || '')}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
@@ -2563,27 +2926,340 @@ function handleLookupSubmit(event) {
 
 async function performLookup(query) {
     const resultDiv = document.getElementById('lookup-result');
-    const cleanQuery = query.trim().toUpperCase();
-    const digitsQuery = normalizeVietnamPhone(query);
-    const queryPhoneHash = isValidVietnamPhone(digitsQuery) ? await hashPhoneForLookup(digitsQuery) : '';
+    const cleanQuery = String(query || '').trim().toUpperCase();
+    // Tra bằng SĐT chỉ dành cho BTC (SĐT nằm ở nhánh riêng tư)
+    const digitsQuery = isAdminLoggedIn ? normalizeVietnamPhone(query) : '';
     resultDiv.classList.remove('hidden');
 
+    // 1. Khớp chính xác mã (hoặc SĐT nếu là BTC) -> hiện thẻ ngay
     const found = allDelegatesData.find(item => {
         const code = (item.code || '').trim().toUpperCase();
-        if (code === cleanQuery) return true;
-        if (queryPhoneHash && item.phoneHash === queryPhoneHash) return true;
-        const priv = getDelegatePrivateData(item);
-        const phone = normalizeVietnamPhone(priv.phone);
-        return Boolean(digitsQuery.length >= 4 && phone && phone.includes(digitsQuery));
+        if (code && code === cleanQuery) return true;
+        if (digitsQuery.length >= 4) {
+            const phone = normalizeVietnamPhone(getDelegatePrivateData(item).phone);
+            return Boolean(phone && phone.includes(digitsQuery));
+        }
+        return false;
+    });
+    if (found) {
+        showLookupCard(found);
+        return;
+    }
+
+    // 2. Tìm theo tên: không phân biệt dấu / hoa thường; mỗi từ gõ vào phải khớp ĐẦU một từ trong tên
+    //    ("tuan" -> "Nguyễn Văn Tuấn"; "ha" -> "Thu Hà", "Hải" nhưng không khớp "Thanh")
+    const tokens = normalizeSearchText(query).split(' ').filter(Boolean);
+    const nameMatches = normalizeSearchText(query).length >= 2
+        ? allDelegatesData.filter(item => {
+            const words = normalizeSearchText(item.name).split(' ').filter(Boolean);
+            return words.length > 0 && tokens.every(t => words.some(w => w.startsWith(t)));
+        })
+        : [];
+
+    if (nameMatches.length === 1) {
+        showLookupCard(nameMatches[0]);
+    } else if (nameMatches.length > 1) {
+        const MAX_ROWS = 30;
+        const rows = nameMatches.slice(0, MAX_ROWS).map(item => `
+            <button type="button" onclick="showLookupCardById(${jsArg(item.firebaseKey || item.id)})"
+                    class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-fast-body hover:bg-fast-primary/10 border border-fast-border text-left transition">
+                <span class="min-w-0">
+                    <span class="block font-bold text-sm text-fast-dark truncate">${escapeHTML(item.name || '')}</span>
+                    <span class="block text-[11px] text-fast-textMuted truncate">${escapeHTML(getMemberBranch(item))} · ${escapeHTML(item.role || item.group || '')}</span>
+                </span>
+                <span class="font-mono text-[11px] font-bold text-fast-primary shrink-0">${escapeHTML(item.code || '')}</span>
+            </button>
+        `).join('');
+        const more = nameMatches.length > MAX_ROWS
+            ? `<p class="text-[11px] text-center text-fast-textMuted pt-1">Còn ${nameMatches.length - MAX_ROWS} kết quả khác, hãy nhập đầy đủ họ tên hơn.</p>`
+            : '';
+        resultDiv.innerHTML = `
+            <p class="text-xs text-fast-textMuted mb-2">Tìm thấy <strong>${nameMatches.length}</strong> người. Chọn để xem thẻ:</p>
+            <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">${rows}</div>${more}`;
+    } else {
+        resultDiv.innerHTML = `<div class="p-4 rounded-2xl bg-fast-body border border-fast-border text-center text-xs text-slate-600">Không tìm thấy thông tin đăng ký. Hãy thử nhập họ tên (có hoặc không dấu) hoặc mã FAST30-… bạn đã nhận khi đăng ký. Nếu vẫn không thấy, liên hệ đầu mối chi nhánh hoặc Ban Chỉ Đạo F30N.</div>`;
+    }
+}
+
+function showLookupCard(item) {
+    const resultDiv = document.getElementById('lookup-result');
+    if (!resultDiv || !item) return;
+    resultDiv.classList.remove('hidden');
+    resultDiv.innerHTML = buildDelegateBadgeCardHtml(item) + buildSelfEditButtonHtml(item);
+    if (delegateHasRemoteAvatar(item)) loadAvatarByKey(getDelegateAvatarKey(item));
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function showLookupCardById(key) {
+    showLookupCard(allDelegatesData.find(d => (d.firebaseKey || d.id) === key));
+}
+
+// ==================== SELF-EDIT: NGƯỜI ĐĂNG KÝ TỰ SỬA THÔNG TIN (xác minh bằng SĐT) ====================
+// Luồng: bấm "Sửa thông tin của tôi" -> nhập SĐT đã đăng ký -> đăng nhập ẩn danh (Firebase Anonymous Auth)
+//        -> ghi editClaims/{id}/{uid} = SĐT (Rules chỉ cho ghi nếu phoneIndex/{SĐT} === id)
+//        -> được đọc delegates_private/{id} của mình và sửa các trường cho phép.
+// KHÔNG được tự sửa: SĐT, chi nhánh, mã, xe (liên hệ BTC). Bị khóa khi BTC đóng cổng đăng ký.
+// Mỗi lần sửa lưu bản cũ vào delegates_history/{id} để BTC khôi phục nếu cần.
+let selfEditSession = null;   // { key, uid, phone, priv: { email, relatives, note } }
+
+function buildSelfEditButtonHtml(item) {
+    const key = item?.firebaseKey || item?.id;
+    if (!key || !allDelegatesData.some(d => (d.firebaseKey || d.id) === key)) return '';
+    if (!registrationOpen && !isAdminLoggedIn) return '';
+    const action = isAdminLoggedIn
+        ? `closeLookupModal(); closeDelegateCardModal(); openEditModal(${jsArg(key)})`
+        : `openSelfEditVerify(${jsArg(key)})`;
+    return `
+        <div class="pt-3 text-center">
+            <button type="button" onclick="${action}"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-fast-primary/10 hover:bg-fast-primary/20 text-fast-dark text-xs font-bold transition">
+                ✏️ ${isAdminLoggedIn ? 'Sửa (BTC)' : 'Đây là tôi – Sửa thông tin đăng ký'}
+            </button>
+        </div>`;
+}
+
+function openSelfEditVerify(key) {
+    const delegate = allDelegatesData.find(d => (d.firebaseKey || d.id) === key);
+    if (!delegate) return;
+    document.getElementById('self-edit-key').value = key;
+    document.getElementById('self-edit-name').textContent = delegate.name || '';
+    document.getElementById('self-edit-phone').value = '';
+    document.getElementById('self-edit-error').classList.add('hidden');
+    document.getElementById('self-edit-verify-modal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('self-edit-phone')?.focus(), 50);
+}
+
+function closeSelfEditVerify() {
+    document.getElementById('self-edit-verify-modal')?.classList.add('hidden');
+}
+
+function showSelfEditError(msg) {
+    const el = document.getElementById('self-edit-error');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+}
+
+async function handleSelfEditVerifySubmit(event) {
+    event.preventDefault();
+    const key = document.getElementById('self-edit-key').value;
+    const phoneKey = phoneIndexKey(document.getElementById('self-edit-phone').value);
+    if (!phoneKey) { showSelfEditError('Số điện thoại không hợp lệ.'); return; }
+    if (!registrationOpen) { showSelfEditError('Cổng đăng ký đang đóng nên không tự sửa được. Vui lòng liên hệ BTC.'); return; }
+
+    const btn = document.getElementById('btn-self-edit-verify');
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang xác minh…'; }
+    try {
+        // Tài khoản BTC/Trọng tài đang đăng nhập không được thay bằng phiên ẩn danh
+        if (auth.currentUser && !auth.currentUser.isAnonymous) {
+            if (isAdminLoggedIn) { closeSelfEditVerify(); openEditModal(key); return; }
+            showSelfEditError('Bạn đang đăng nhập tài khoản Trọng tài. Vui lòng đăng xuất trước khi tự sửa đăng ký.');
+            return;
+        }
+        if (!auth.currentUser) await auth.signInAnonymously();
+        const uid = auth.currentUser.uid;
+
+        const priv = await withDbOnline(async () => {
+            await db.ref(`editClaims/${key}/${uid}`).set(phoneKey);   // Rules: chỉ thành công nếu SĐT khớp
+            return (await db.ref('delegates_private/' + key).once('value')).val() || {};
+        });
+
+        selfEditSession = { key, uid, phone: phoneKey, priv };
+        closeSelfEditVerify();
+        closeLookupModal();
+        closeDelegateCardModal();
+        openEditModal(key, 'self');
+    } catch (e) {
+        console.warn('[Self-edit] Xác minh thất bại:', e?.code || e);
+        if (e?.code === 'auth/operation-not-allowed' || e?.code === 'auth/admin-restricted-operation') {
+            showSelfEditError('Chức năng tự sửa chưa được bật (BTC cần bật Anonymous sign-in). Vui lòng liên hệ BTC.');
+        } else if (String(e?.code || e).toUpperCase().includes('PERMISSION_DENIED')) {
+            showSelfEditError('Số điện thoại không khớp với đăng ký này. Nếu bạn đã đổi số, vui lòng liên hệ BTC.');
+        } else {
+            showSelfEditError('Không xác minh được. Vui lòng kiểm tra mạng và thử lại.');
+        }
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Xác minh & sửa'; }
+    }
+}
+
+// Bật/tắt các trường không được tự sửa + đổi tiêu đề modal
+function applyEditModalMode(mode) {
+    const isSelf = mode === 'self';
+    ['edit-group', 'edit-company', 'edit-phone', 'edit-bus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = isSelf;
+        el.classList.toggle('bg-slate-100', isSelf);
+        el.classList.toggle('cursor-not-allowed', isSelf);
+    });
+    const title = document.getElementById('edit-modal-title');
+    const sub = document.getElementById('edit-modal-subtitle');
+    if (title) title.textContent = isSelf ? 'Sửa Thông Tin Đăng Ký Của Bạn' : 'Cập Nhật Thông Tin Đại Biểu';
+    if (sub) sub.textContent = isSelf
+        ? 'Số điện thoại, chi nhánh và số xe không tự sửa được. Cần thay đổi các mục này, vui lòng liên hệ đầu mối chi nhánh / BTC.'
+        : 'Chỉnh sửa thông tin đăng ký, phòng ban, số xe hoặc danh sách người thân đi kèm.';
+}
+
+// BTC: xem lịch sử tự sửa của một đại biểu và khôi phục bản trước
+async function renderSelfEditHistory(key) {
+    const box = document.getElementById('edit-history-box');
+    const list = document.getElementById('edit-history-list');
+    if (!box || !list) return;
+    box.classList.add('hidden');
+    list.innerHTML = '';
+    if (!key || !isAdminLoggedIn) return;
+    try {
+        const snap = await db.ref('delegates_history/' + key).once('value');
+        const entries = Object.entries(snap.val() || {}).sort((a, b) => (b[1]?.at || 0) - (a[1]?.at || 0));
+        if (!entries.length || document.getElementById('edit-firebase-key')?.value !== key) return;
+        list.innerHTML = entries.map(([hid, h]) => {
+            const t = h?.at ? new Date(h.at).toLocaleString('vi-VN') : '?';
+            const b = h?.before?.public || {};
+            const summary = [b.name, b.role, b.travel].filter(Boolean).join(' · ');
+            return `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-amber-100">
+                    <span class="min-w-0"><strong>${escapeHTML(t)}</strong> · bản trước: <span class="text-fast-textMuted">${escapeHTML(summary)}</span>${h?.before?.avatarChanged ? ' · <em>có đổi ảnh</em>' : ''}</span>
+                    <button type="button" onclick="restoreSelfEditVersion(${jsArg(key)}, ${jsArg(hid)})" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold">Khôi phục</button>
+                </div>`;
+        }).join('');
+        box.classList.remove('hidden');
+    } catch (e) {
+        console.warn('Không đọc được lịch sử tự sửa:', e?.code || e);
+    }
+}
+
+async function restoreSelfEditVersion(key, hid) {
+    if (!requireAdminAuth('khôi phục thông tin')) return;
+    try {
+        const h = (await db.ref(`delegates_history/${key}/${hid}`).once('value')).val();
+        if (!h || !h.before) return;
+        const pub = h.before.public || {};
+        const priv = h.before.private || {};
+        if (!confirm(`Khôi phục thông tin về bản lúc ${new Date(h.at).toLocaleString('vi-VN')}?\n(Ảnh đại diện không khôi phục được, cần BTC tự tải lại nếu đã bị đổi.)`)) return;
+        const TS = firebase.database.ServerValue.TIMESTAMP;
+        const by = auth.currentUser?.email || 'admin';
+        const upd = {};
+        ['name', 'role', 'travel', 'activity', 'sports', 'relativesCount'].forEach(f => {
+            upd[`delegates/${key}/${f}`] = pub[f] ?? null;
+        });
+        upd[`delegates/${key}/updatedAt`] = TS;
+        upd[`delegates/${key}/updatedBy`] = by;
+        upd[`delegates_private/${key}/email`] = priv.email ?? null;
+        upd[`delegates_private/${key}/relatives`] = priv.relatives ?? null;
+        upd[`delegates_private/${key}/updatedAt`] = TS;
+        upd[`delegates_private/${key}/updatedBy`] = by;
+        await db.ref().update(upd);
+        showToast('Đã khôi phục bản trước.');
+        closeEditModal();
+    } catch (e) {
+        console.error(e);
+        alert('Không khôi phục được. Xem Console để biết chi tiết.');
+    }
+}
+
+async function handleSelfEditSubmit() {
+    const key = document.getElementById('edit-firebase-key').value;
+    if (!selfEditSession || selfEditSession.key !== key) {
+        alert('Phiên sửa đã hết hạn. Vui lòng xác minh lại bằng số điện thoại.');
+        closeEditModal();
+        return;
+    }
+    const existing = allDelegatesData.find(d => (d.firebaseKey || d.id) === key);
+    if (!existing) return;
+
+    const selectedSports = Array.from(document.querySelectorAll('input[name="edit-sports"]:checked')).map(cb => cb.value);
+    const rawRelatives = [];
+    document.querySelectorAll('#edit-relatives-container > div').forEach(row => {
+        rawRelatives.push({
+            name: row.querySelector('.edit-rel-name')?.value || '',
+            relation: row.querySelector('.edit-rel-relation')?.value,
+            type: row.querySelector('.edit-rel-type')?.value,
+            dob: row.querySelector('.edit-rel-dob')?.value || ''
+        });
     });
 
-    if (found) {
-        resultDiv.innerHTML = buildDelegateBadgeCardHtml(found);
-        if (delegateHasRemoteAvatar(found)) {
-            loadAvatarByKey(getDelegateAvatarKey(found));
+    // Các trường khóa lấy từ dữ liệu hiện có, không lấy từ form
+    const validation = normalizeAndValidateDelegateInput({
+        name: document.getElementById('edit-name').value,
+        group: existing.group,
+        company: existing.company || existing.group,
+        role: document.getElementById('edit-role').value,
+        phone: selfEditSession.phone,
+        email: document.getElementById('edit-email').value,
+        travel: document.getElementById('edit-travel').value,
+        activity: document.getElementById('edit-activity').value,
+        bus: existing.bus,
+        sports: selectedSports,
+        relatives: rawRelatives
+    });
+    if (validation.error) { alert(validation.error); return; }
+    const clean = validation.data;
+
+    const submitBtn = document.getElementById('btn-edit-submit');
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Đang lưu...'; }
+    try {
+        const TS = firebase.database.ServerValue.TIMESTAMP;
+        const P = `delegates/${key}/`;
+        const Q = `delegates_private/${key}/`;
+        const relCount = Array.isArray(clean.relatives) ? clean.relatives.length : 0;
+        // Ảnh cũ có thể chưa tải xong lúc bấm Lưu: chờ tải xong (openEditModal sẽ đổ vào preview) rồi mới so sánh,
+        // tránh hiểu nhầm là người dùng đã xóa ảnh
+        if (existing.hasAvatar && !avatarCache.has(key)) await loadAvatarByKey(key);
+        const oldAvatar = avatarCache.get(key) || null;
+        const newAvatar = resolveAvatarForDatabase(pendingAvatarData['edit']);
+        const avatarChanged = (newAvatar || null) !== (oldAvatar || null);
+
+        const historyKey = db.ref('delegates_history/' + key).push().key;
+        const upd = {
+            [P + 'name']: clean.name,
+            [P + 'role']: clean.role,
+            [P + 'travel']: clean.travel,
+            [P + 'activity']: clean.activity,
+            [P + 'sports']: clean.sports.length > 0 ? clean.sports : null,
+            [P + 'relativesCount']: relCount,
+            [P + 'hasAvatar']: Boolean(newAvatar),
+            [P + 'updatedAt']: TS,
+            [P + 'updatedBy']: 'self',
+            [Q + 'email']: clean.email || null,
+            [Q + 'relatives']: clean.relatives,
+            [Q + 'updatedAt']: TS,
+            [Q + 'updatedBy']: 'self',
+            // Bản cũ để BTC khôi phục khi bị sửa nhầm / sửa nghịch
+            [`delegates_history/${key}/${historyKey}`]: {
+                at: TS,
+                by: 'self',
+                uid: selfEditSession.uid,
+                before: JSON.parse(JSON.stringify({
+                    public: {
+                        name: existing.name || null, role: existing.role || null, travel: existing.travel || null,
+                        activity: existing.activity || null, sports: existing.sports || null,
+                        relativesCount: existing.relativesCount ?? null, hasAvatar: Boolean(existing.hasAvatar)
+                    },
+                    private: {
+                        email: selfEditSession.priv.email || null,
+                        relatives: selfEditSession.priv.relatives || null
+                    },
+                    avatarChanged
+                }))
+            }
+        };
+        if (avatarChanged) upd['avatars/' + key] = newAvatar;
+
+        await withDbOnline(() => db.ref().update(upd));
+        avatarCache.set(key, newAvatar);
+        selfEditSession.priv = { ...selfEditSession.priv, email: clean.email || null, relatives: clean.relatives };
+        closeEditModal();
+        showToast('Đã lưu thông tin của bạn. Cảm ơn!');
+    } catch (e) {
+        console.error('[Self-edit] Lỗi lưu:', e);
+        if (String(e?.code || e).toUpperCase().includes('PERMISSION_DENIED')) {
+            alert('Không lưu được: cổng đăng ký có thể vừa đóng hoặc phiên xác minh không còn hợp lệ. Vui lòng xác minh lại hoặc liên hệ BTC.');
+        } else {
+            alert('Không lưu được thay đổi. Vui lòng kiểm tra mạng và thử lại.');
         }
-    } else {
-        resultDiv.innerHTML = `<div class="p-4 rounded-2xl bg-fast-body border border-fast-border text-center text-xs text-slate-600">Không tìm thấy thông tin đăng ký. Vui lòng nhập chính xác mã FAST30-XXXX hoặc đủ 10 số điện thoại đã đăng ký.</div>`;
+    } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Lưu thay đổi'; }
     }
 }
 
@@ -2648,13 +3324,36 @@ function handleAdminAuthLogout() {
         });
 }
 
+// Xóa phoneIndex/{sđt} và codeIndex/{mã} của đại biểu (chỉ xóa nếu đúng là đang trỏ về key này)
+async function removeIndexesForDelegate(key) {
+    const item = allDelegatesData.find(d => (d.firebaseKey || d.id) === key);
+    const phKey = phoneIndexKey(getDelegatePrivateData(item).phone);
+    const code = String(item?.code || '').trim().toUpperCase();
+    const tasks = [];
+    if (phKey) tasks.push(removeIndexEntryIfOwned('phoneIndex/' + phKey, key));
+    if (code) tasks.push(removeIndexEntryIfOwned('codeIndex/' + code, key));
+    await Promise.all(tasks);
+}
+
+async function removeIndexEntryIfOwned(path, key) {
+    try {
+        const snap = await db.ref(path).once('value');
+        if (snap.val() === key) await db.ref(path).remove();
+    } catch (e) {
+        console.warn('Không xóa được ' + path + ':', e?.code || e);
+    }
+}
+
 function deleteDelegateRecord(firebaseKey) {
     if (!requireAdminAuth('xóa đại biểu')) return;
     if (confirm("Bạn có chắc chắn muốn xóa đại biểu này không?")) {
         Promise.all([
+            removeIndexesForDelegate(firebaseKey),
             db.ref('delegates/' + firebaseKey).remove(),
             db.ref('delegates_private/' + firebaseKey).remove().catch(() => {}),
-            db.ref('avatars/' + firebaseKey).remove().catch(() => {})
+            db.ref('avatars/' + firebaseKey).remove().catch(() => {}),
+            db.ref('delegates_history/' + firebaseKey).remove().catch(() => {}),
+            db.ref('editClaims/' + firebaseKey).remove().catch(() => {})
         ])
             .then(() => {
                 avatarCache.delete(firebaseKey);
@@ -2667,10 +3366,18 @@ function deleteDelegateRecord(firebaseKey) {
     }
 }
 
-function openEditModal(firebaseKey) {
-    if (!requireAdminAuth('chỉnh sửa thông tin đại biểu')) return;
+// mode: 'admin' (BTC sửa mọi trường) | 'self' (người đăng ký tự sửa, đã xác minh SĐT - xem mục SELF-EDIT)
+let editModalMode = 'admin';
+
+function openEditModal(firebaseKey, mode = 'admin') {
+    if (mode === 'self') {
+        if (!selfEditSession || selfEditSession.key !== firebaseKey) return;
+    } else if (!requireAdminAuth('chỉnh sửa thông tin đại biểu')) {
+        return;
+    }
     const delegate = allDelegatesData.find(item => (item.firebaseKey === firebaseKey || item.id === firebaseKey));
     if (!delegate) return;
+    editModalMode = mode;
 
     const groupVal = delegate.group || 'CBNV FAST Hà Nội (FHN)';
     document.getElementById('edit-firebase-key').value = firebaseKey;
@@ -2679,7 +3386,9 @@ function openEditModal(firebaseKey) {
     if (editCompEl) editCompEl.value = delegate.company || '';
     document.getElementById('edit-group').value = groupVal;
     populateDepartmentDropdownForForm('edit', groupVal, delegate.role || '');
-    const privData = getDelegatePrivateData(delegate);
+    const privData = mode === 'self'
+        ? { phone: selfEditSession.phone, email: selfEditSession.priv.email || '', relatives: selfEditSession.priv.relatives || [] }
+        : getDelegatePrivateData(delegate);
     document.getElementById('edit-phone').value = privData.phone || '';
     document.getElementById('edit-email').value = privData.email || '';
     document.getElementById('edit-travel').value = normalizeTravelMethod(delegate.travel);
@@ -2720,8 +3429,12 @@ function openEditModal(firebaseKey) {
 
     const container = document.getElementById('edit-relatives-container');
     container.innerHTML = '';
-    const rels = getRelativesArray(delegate);
+    const rels = mode === 'self'
+        ? (Array.isArray(privData.relatives) ? privData.relatives.filter(r => r && r.name) : [])
+        : getRelativesArray(delegate);
     rels.forEach(r => addEditRelativeRow(r.name, r.relation, r.type, r.dob || ''));
+    applyEditModalMode(mode);
+    renderSelfEditHistory(mode === 'admin' ? firebaseKey : null);
 
     const modal = document.getElementById('edit-modal');
     const content = document.getElementById('edit-modal-content');
@@ -2775,6 +3488,10 @@ function closeEditModal() {
 
 async function handleEditSubmit(event) {
     event.preventDefault();
+    if (editModalMode === 'self') {
+        await handleSelfEditSubmit();
+        return;
+    }
     if (!requireAdminAuth('lưu chỉnh sửa')) return;
 
     const firebaseKey = document.getElementById('edit-firebase-key').value;
@@ -2827,7 +3544,14 @@ async function handleEditSubmit(event) {
 
     try {
         const resolvedAvatar = resolveAvatarForDatabase(pendingAvatarData['edit']);
-        const phoneHash = await hashPhoneForLookup(clean.phone);
+        const phoneKey = phoneIndexKey(clean.phone);
+        if (!phoneKey) throw new Error('INVALID_PHONE');
+        // BTC có quyền ghi đè index nên phải tự kiểm tra trùng SĐT với người khác
+        const phoneOwner = (await db.ref('phoneIndex/' + phoneKey).once('value')).val();
+        if (phoneOwner && phoneOwner !== firebaseKey) {
+            alert('Số điện thoại này đã thuộc về một đại biểu khác. Vui lòng kiểm tra lại.');
+            return;
+        }
         const relCount = Array.isArray(clean.relatives) ? clean.relatives.length : 0;
 
         const updatedPublicFields = {
@@ -2836,7 +3560,8 @@ async function handleEditSubmit(event) {
             group: clean.group,
             branch: clean.branch,
             role: clean.role,
-            phoneHash,
+            phoneHash: null,   // dọn trường cũ (Rules mới không cho lưu ở nhánh công khai)
+            isMockData: null,
             phone: null,
             email: null,
             avatar: null,
@@ -2871,6 +3596,15 @@ async function handleEditSubmit(event) {
             ops.push(db.ref('avatars/' + firebaseKey).remove().catch(() => {}));
             avatarCache.set(firebaseKey, null);
         }
+
+        // Đồng bộ phoneIndex (chống trùng SĐT) khi BTC đổi số điện thoại
+        const oldPhoneKey = phoneIndexKey(getDelegatePrivateData(existingDelegate).phone);
+        if (oldPhoneKey && oldPhoneKey !== phoneKey) {
+            ops.push(removeIndexEntryIfOwned('phoneIndex/' + oldPhoneKey, firebaseKey));
+        }
+        ops.push(db.ref('phoneIndex/' + phoneKey).set(firebaseKey));
+        const existingCode = String(existingDelegate?.code || '').trim().toUpperCase();
+        if (existingCode) ops.push(db.ref('codeIndex/' + existingCode).set(firebaseKey));
 
         await Promise.all(ops);
         closeEditModal();
@@ -3094,13 +3828,47 @@ function toggleReelFullscreen() {
 
 document.addEventListener('fullscreenchange', syncReelFullscreenLabel);
 
+// Danh sách trình chiếu: xếp theo đoàn (FHN → FDN → FSG) rồi theo tên; mỗi đoàn mở đầu bằng 1 slide giới thiệu
+const REEL_BRANCH_META = {
+    FHN: { title: 'Đoàn Hà Nội', city: 'FAST Hà Nội' },
+    FDN: { title: 'Đoàn Đà Nẵng', city: 'FAST Đà Nẵng' },
+    FSG: { title: 'Đoàn Sài Gòn', city: 'FAST TP. Hồ Chí Minh' }
+};
+let reelFx = null;
+let reelRenderedKey = '';
+
 function getReelEligibleDelegates() {
-    return allDelegatesData.filter(d => {
-        if (reelBranchFilter !== 'ALL' && getMemberBranch(d) !== reelBranchFilter) {
-            return false;
-        }
-        return true;
+    const branches = reelBranchFilter === 'ALL' ? ['FHN', 'FDN', 'FSG'] : [reelBranchFilter];
+    const seq = [];
+    branches.forEach(b => {
+        const members = allDelegatesData
+            .filter(d => getMemberBranch(d) === b)
+            .sort((x, y) => String(x.name || '').localeCompare(String(y.name || ''), 'vi', { sensitivity: 'base' }));
+        if (!members.length) return;
+        const seats = members.reduce((s, d) => s + getDelegateSeatCount(d), 0);
+        seq.push({ __intro: true, branch: b, count: members.length, seats });
+        seq.push(...members);
     });
+    return seq;
+}
+
+function buildReelIntroSlideHtml(intro) {
+    const meta = REEL_BRANCH_META[intro.branch] || { title: intro.branch, city: '' };
+    return `
+        <div class="f30-enter text-center space-y-3 sm:space-y-5 px-4">
+            <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-[#FDE047]/50 text-[#FDE047] text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.25em]">
+                Chào mừng
+            </span>
+            <h2 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-none f30-shine drop-shadow-[0_6px_30px_rgba(253,224,71,0.25)]">
+                ${F30Fx.lettersHtml(meta.title.toUpperCase(), escapeHTML, 100, 45)}
+            </h2>
+            <p class="text-base sm:text-2xl text-teal-100 font-semibold">${escapeHTML(meta.city)}</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
+                <span class="px-4 py-1.5 rounded-2xl bg-[#00282A]/80 border border-[#FDE047]/50 text-[#FDE047] font-display font-extrabold text-lg sm:text-3xl">${intro.count} FASTer</span>
+                ${intro.seats > intro.count ? `<span class="px-4 py-1.5 rounded-2xl bg-white/10 border border-white/20 text-white/90 font-semibold text-sm sm:text-xl">cùng ${intro.seats - intro.count} người thân</span>` : ''}
+            </div>
+        </div>
+    `;
 }
 
 function setReelBranch(branch) {
@@ -3139,22 +3907,38 @@ function renderCurrentReelSlide(restartTimer = true) {
     if (reelIndex < 0) reelIndex = reelList.length - 1;
 
     const person = reelList[reelIndex];
+    const totalPeople = reelList.filter(x => !x.__intro).length;
+    const personNo = reelList.slice(0, reelIndex + 1).filter(x => !x.__intro).length;
+    if (counterEl) counterEl.textContent = `${personNo} / ${totalPeople}`;
+
+    // Dữ liệu đổi (listener) mà vẫn là slide đang chiếu -> không vẽ lại để khỏi chạy lại hiệu ứng
+    const slideKey = person.__intro ? `intro-${person.branch}` : (person.firebaseKey || person.id);
+    if (!restartTimer && slideKey === reelRenderedKey) return;
+    reelRenderedKey = slideKey;
+
+    // Slide giới thiệu đoàn: chữ lớn + bắn pháo hoa
+    if (person.__intro) {
+        slideEl.innerHTML = buildReelIntroSlideHtml(person);
+        if (reelFx) reelFx.burst(4);
+        if (restartTimer && reelPlaying) startReelCycle();
+        return;
+    }
+
     const avatarSrc = getDelegateAvatarSrc(person);
     const branch = getMemberBranch(person);
     const sportsText = Array.isArray(person.sports) && person.sports.length ? person.sports.join(' · ') : '';
-
-    if (counterEl) {
-        counterEl.textContent = `${reelIndex + 1} / ${reelList.length}`;
-    }
+    const relCount = getRelativesCount(person);
 
     slideEl.innerHTML = `
-        <div class="flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-8 md:gap-12 transition-all duration-500 max-h-full">
-            <div class="relative shrink-0 flex items-center justify-center">
+        <div class="f30-enter flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-8 md:gap-12 max-h-full">
+            <div class="relative shrink-0 flex items-center justify-center f30-float">
                 <div class="pointer-events-none absolute -inset-6 sm:-inset-9 rounded-full blur-2xl opacity-90 animate-pulse"
                      style="background: radial-gradient(circle, rgba(253, 224, 71, 0.58) 0%, rgba(0, 181, 188, 0.30) 48%, rgba(255, 107, 53, 0.16) 70%, transparent 82%);"></div>
                 <div class="pointer-events-none absolute -inset-2.5 sm:-inset-3.5 rounded-[30px] sm:rounded-[40px] border border-[#FDE047]/50 shadow-[0_0_40px_rgba(253,224,71,0.38)]"></div>
                 <div class="relative z-10 w-44 h-44 sm:w-64 sm:h-64 lg:w-80 lg:h-80 rounded-[26px] sm:rounded-[34px] p-1.5 sm:p-2 bg-gradient-to-br from-[#FDE047] via-amber-300 to-[#FF6B35] shadow-[0_18px_48px_rgba(0,0,0,0.6)]">
-                    <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="w-full h-full object-cover rounded-[20px] sm:rounded-[26px] bg-white">
+                    <div class="w-full h-full overflow-hidden rounded-[20px] sm:rounded-[26px] bg-white">
+                        <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="w-full h-full object-cover f30-ken">
+                    </div>
                 </div>
                 <span class="z-20 absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-[#00282A] border border-[#FDE047] text-[#FDE047] font-mono text-[11px] sm:text-sm font-extrabold shadow-lg whitespace-nowrap">
                     ${escapeHTML(person.code || 'FAST30-XXXX')}
@@ -3166,12 +3950,15 @@ function renderCurrentReelSlide(restartTimer = true) {
                     CHÀO MỪNG FASTer · CHI NHÁNH ${escapeHTML(branch)}
                 </span>
                 <h2 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-6xl text-white leading-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
-                    ${escapeHTML(person.name || '')}
+                    ${F30Fx.lettersHtml(person.name || '', escapeHTML, 250, 32)}
                 </h2>
                 <p class="text-xs sm:text-lg text-teal-100 font-medium truncate">
                     ${escapeHTML(person.role || person.group || 'CBNV FAST')}
                 </p>
-                ${sportsText ? `<div class="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-black/30 border border-white/15 text-[11px] sm:text-sm font-bold text-[#FDE047]">🏅 Tham gia: ${escapeHTML(sportsText)}</div>` : ''}
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                    ${sportsText ? `<span class="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-black/30 border border-white/15 text-[11px] sm:text-sm font-bold text-[#FDE047]">🏅 ${escapeHTML(sportsText)}</span>` : ''}
+                    ${relCount > 0 ? `<span class="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-black/30 border border-white/15 text-[11px] sm:text-sm font-bold text-teal-100">👨‍👩‍👧 cùng ${relCount} người thân</span>` : ''}
+                </div>
             </div>
         </div>
     `;
@@ -3261,6 +4048,9 @@ function openWelcomeReelModal() {
 
     document.getElementById('welcome-reel-modal')?.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    // Pháo hoa nền nhẹ (tự tắt khi đóng slide / ẩn tab)
+    if (!reelFx && window.F30Fx) reelFx = F30Fx.ambient('welcome-reel-fireworks-canvas', { palette: 'gala', every: [1400, 3200] });
+    reelFx?.start();
     setReelBranch('ALL');
     updateReelMusicUI();
     startReelMusic();
@@ -3272,6 +4062,7 @@ function closeWelcomeReelModal() {
     reelPlaying = false;
     stopReelTimers();
     stopReelMusic();
+    reelFx?.stop();
     if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
     }
@@ -3375,10 +4166,10 @@ const resortGallery = [
 ];
 
 const mockupGallery = [
-    { key: 'polo', src: 'assets/polo-30.png', title: 'Áo Polo Đồng Phục FAST 30 Năm', desc: 'Áo polo xanh Teal (#00979C) phối viền cam (#FF6B35), logo FAST 30 Năm thêu ngực trái.' },
-    { key: 'badge', src: 'assets/badge-30.png', title: 'Thẻ Đại Biểu & Dây Đeo QR', desc: 'Thẻ định danh FAST 30 Năm tông Teal – Vàng kim kèm ảnh chân dung và mã QR.' },
-    { key: 'stage', src: 'assets/stage-30.png', title: 'Backdrop Sân Khấu Chính Gala Dinner', desc: 'Màn hình LED sân khấu Gala với logo FAST 30 Năm và thông điệp "Am hiểu nghiệp vụ, Tận tâm đồng hành".' },
-    { key: 'flag', src: 'assets/flag-30.png', title: 'Banner & Cờ Phướn Đón Khách', desc: 'Hệ thống cờ phướn và standee chào đón các đoàn 3 miền tại Quảng Bình.' }
+    { key: 'polo', src: 'assets/polo-30.webp', title: 'Áo Polo Đồng Phục FAST 30 Năm', desc: 'Áo polo xanh Teal (#00979C) phối viền cam (#FF6B35), logo FAST 30 Năm thêu ngực trái.' },
+    { key: 'badge', src: 'assets/badge-30.webp', title: 'Thẻ Đại Biểu & Dây Đeo QR', desc: 'Thẻ định danh FAST 30 Năm tông Teal – Vàng kim kèm ảnh chân dung và mã QR.' },
+    { key: 'stage', src: 'assets/stage-30.webp', title: 'Backdrop Sân Khấu Chính Gala Dinner', desc: 'Màn hình LED sân khấu Gala với logo FAST 30 Năm và thông điệp "Am hiểu nghiệp vụ, Tận tâm đồng hành".' },
+    { key: 'flag', src: 'assets/flag-30.webp', title: 'Banner & Cờ Phướn Đón Khách', desc: 'Hệ thống cờ phướn và standee chào đón các đoàn 3 miền tại Quảng Bình.' }
 ];
 
 let activeLightboxItems = resortGallery;
@@ -3561,7 +4352,101 @@ function selectPrizeCard(prizeName) {
 function renderLuckyDrawCardInSlot(person, prizeName, slotText, isWinner = false) {
     const slot = document.getElementById('draw-winner-card-slot');
     if (!slot) return;
-    slot.innerHTML = buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner);
+    slot.innerHTML = isWinner
+        ? `<div class="f30-pop"><div class="rounded-[34px] f30-glow">${buildLuckyDrawCardHtml(person, prizeName, slotText, true)}</div></div>`
+        : buildLuckyDrawCardHtml(person, prizeName, slotText, false);
+    if (delegateHasRemoteAvatar(person)) loadAvatarByKey(getDelegateAvatarKey(person));
+}
+
+// Thẻ nhẹ khi đang quay: không tải ảnh, chỉ đổi chữ => mượt trên máy chiếu
+function renderLuckyDrawRollingFrame(person, prizeName, slotText, phase) {
+    const slot = document.getElementById('draw-winner-card-slot');
+    if (!slot) return;
+    let frame = document.getElementById('ld-roll-frame');
+    if (!frame) {
+        slot.innerHTML = `
+            <div id="ld-roll-frame" class="relative rounded-[32px] overflow-hidden border-2 border-[#E5C158] shadow-[0_20px_55px_rgba(0,40,42,0.45)] text-white text-center"
+                 style="background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.25), transparent 55%), linear-gradient(145deg, #003639 0%, #00686B 55%, #00898E 100%);">
+                <div class="px-6 py-4 bg-[#00282A]/85 border-b border-[#E5C158]/40 flex items-center justify-between gap-3">
+                    <span class="font-display font-extrabold uppercase tracking-wider text-[#FDE047] text-sm sm:text-xl">🎰 Đang quay ${escapeHTML(prizeName)}</span>
+                    <span class="font-mono font-extrabold text-amber-200 text-sm sm:text-xl">${escapeHTML(slotText)}</span>
+                </div>
+                <div class="px-6 py-10 sm:py-14 space-y-5">
+                    <div class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-[#FDE047] via-amber-300 to-[#FF6B35] p-1.5">
+                        <div id="ld-roll-initials" class="w-full h-full rounded-full bg-[#00282A] flex items-center justify-center font-display font-black text-4xl sm:text-5xl text-[#FDE047]"></div>
+                    </div>
+                    <div id="ld-roll-code" class="font-mono font-black text-3xl sm:text-5xl lg:text-6xl tracking-wider text-[#FF8A5B]"></div>
+                    <div id="ld-roll-name" class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl leading-tight"></div>
+                    <div id="ld-roll-branch" class="text-sm sm:text-lg text-teal-100 font-semibold"></div>
+                </div>
+                <div id="ld-roll-suspense" class="hidden absolute inset-0 flex items-center justify-center bg-[#00282A]/80 backdrop-blur-sm">
+                    <span class="font-display font-black text-4xl sm:text-6xl text-[#FDE047] f30-pulse">Và người may mắn là…</span>
+                </div>
+            </div>`;
+        frame = document.getElementById('ld-roll-frame');
+    }
+    const name = String(person?.name || '');
+    const initials = name.trim().split(/\s+/).slice(-2).map(w => w[0] || '').join('').toUpperCase();
+    document.getElementById('ld-roll-initials').textContent = initials || 'F';
+    document.getElementById('ld-roll-code').textContent = person?.code || '';
+    document.getElementById('ld-roll-name').textContent = name;
+    document.getElementById('ld-roll-branch').textContent = `Chi nhánh ${getMemberBranch(person)}`;
+    const blur = phase < 0.75 ? 'blur(1.5px)' : 'none';
+    ['ld-roll-code', 'ld-roll-name'].forEach(id => { const el = document.getElementById(id); if (el) el.style.filter = blur; });
+}
+
+// Chọn ngẫu nhiên an toàn (crypto), không lệch phân phối
+function secureRandomIndex(n) {
+    if (!(n > 0)) return 0;
+    if (!window.crypto?.getRandomValues) return Math.floor(Math.random() * n);
+    const limit = Math.floor(0x100000000 / n) * n;
+    const buf = new Uint32Array(1);
+    do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % n;
+}
+
+const LUCKY_DRAW_TIMING = {
+    'Giải Nhất': { duration: 9000, suspense: 1800, fx: 'grand' },
+    'Giải Nhì': { duration: 6500, suspense: 900, fx: 'medium' },
+    'Giải Ba': { duration: 5500, suspense: 600, fx: 'medium' }
+};
+const LUCKY_DRAW_DEFAULT_TIMING = { duration: 4200, suspense: 0, fx: 'small' };
+let localDrawCelebratedKeys = new Set();   // tránh ăn mừng 2 lần ở máy BTC vừa quay
+
+function celebrateLuckyWinner(person, prizeName) {
+    if (!window.F30Fx) return;
+    const t = LUCKY_DRAW_TIMING[prizeName] || LUCKY_DRAW_DEFAULT_TIMING;
+    F30Fx.celebrate(t.fx);
+    if (prizeName === 'Giải Nhất') showGrandPrizeOverlay(person, prizeName);
+}
+
+function showGrandPrizeOverlay(person, prizeName) {
+    document.getElementById('grand-prize-overlay')?.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'grand-prize-overlay';
+    wrap.className = 'fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/30';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    const avatarSrc = getDelegateAvatarSrc(person);
+    wrap.innerHTML = `
+        <div class="f30-pop relative w-full max-w-3xl text-center text-white rounded-[40px] border-4 border-[#FDE047] shadow-[0_0_120px_rgba(253,224,71,0.55)] overflow-hidden"
+             style="background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.35), transparent 60%), linear-gradient(160deg, #00282A 0%, #00686B 60%, #00898E 100%);">
+            <button type="button" onclick="document.getElementById('grand-prize-overlay')?.remove()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-2xl leading-none" aria-label="Đóng">×</button>
+            <div class="px-6 sm:px-12 py-10 sm:py-14 space-y-5">
+                <div class="font-display font-black text-xl sm:text-3xl tracking-[0.3em] text-[#FDE047]">🏆 ${escapeHTML(prizeName.toUpperCase())} 🏆</div>
+                <div class="mx-auto w-44 h-44 sm:w-60 sm:h-60 rounded-full p-2 bg-gradient-to-br from-[#FDE047] via-[#D4AF37] to-[#FF6B35] f30-glow">
+                    <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="w-full h-full rounded-full object-cover bg-white">
+                </div>
+                <h2 class="font-display font-black text-4xl sm:text-7xl leading-tight f30-shine">${F30Fx.lettersHtml(person.name || '', escapeHTML, 300, 55)}</h2>
+                <div class="flex flex-wrap items-center justify-center gap-3 text-base sm:text-2xl">
+                    <span class="px-4 py-1.5 rounded-2xl bg-[#FF6B35] font-mono font-black">${escapeHTML(person.code || '')}</span>
+                    <span class="px-4 py-1.5 rounded-2xl bg-white/15 font-bold">Chi nhánh ${escapeHTML(getMemberBranch(person))}</span>
+                </div>
+                <p class="text-lg sm:text-2xl text-amber-100 font-semibold">Xin chúc mừng!</p>
+            </div>
+        </div>`;
+    wrap.addEventListener('click', e => { if (e.target === wrap) wrap.remove(); });
+    document.body.appendChild(wrap);
     if (delegateHasRemoteAvatar(person)) loadAvatarByKey(getDelegateAvatarKey(person));
 }
 
@@ -3597,63 +4482,70 @@ function startLuckyDraw() {
     const btnStart = document.getElementById('btn-start-draw');
     if (btnStart) btnStart.disabled = true;
 
-    let counter = 0;
-    const nextSlotNumber = currentDrawn + 1;
+    const prizeName = currentPrize;
+    const slotNum = currentDrawn + 1;
+    const slotText = `Suất ${slotNum}/${maxAllowed}`;
+    const timing = LUCKY_DRAW_TIMING[prizeName] || LUCKY_DRAW_DEFAULT_TIMING;
+    const winner = eligibleList[secureRandomIndex(eligibleList.length)];   // chốt người trúng ngay từ đầu
+    if (winner.code) localDrawCelebratedKeys.add(winner.code);
+    const slotEl = document.getElementById('draw-winner-card-slot');
+    if (slotEl) slotEl.innerHTML = '';
 
-    const interval = setInterval(() => {
-        const rand = eligibleList[Math.floor(Math.random() * eligibleList.length)];
-        renderLuckyDrawCardInSlot(
-            rand,
-            currentPrize,
-            `Suất ${nextSlotNumber}/${maxAllowed}`,
-            false
-        );
-        counter++;
-        if (counter > 25) {
-            clearInterval(interval);
-            const winner = eligibleList[Math.floor(Math.random() * eligibleList.length)];
-            const slotNum = currentDrawn + 1;
+    // Quay chậm dần: khoảng cách giữa 2 khung hình tăng từ 50ms → ~420ms
+    const reducedMotion = Boolean(window.F30Fx?.reduced);
+    const suspenseMs = reducedMotion ? 0 : timing.suspense;
+    const rollMs = reducedMotion ? 1200 : Math.max(1000, timing.duration - timing.suspense);
+    const startAt = performance.now();
+    const tick = () => {
+        const p = Math.min(1, (performance.now() - startAt) / rollMs);
+        if (p >= 1) return finishRoll();
+        renderLuckyDrawRollingFrame(eligibleList[secureRandomIndex(eligibleList.length)], prizeName, slotText, p);
+        setTimeout(tick, 50 + 370 * p * p);
+    };
 
-            const wonRecord = {
-                code: winner.code || '',
-                name: winner.name || '',
-                group: winner.group || '',
-                company: winner.company || '',
-                role: winner.role || '',
-                branch: getMemberBranch(winner),
-                delegateKey: winner.firebaseKey || winner.id || '',
-                hasAvatar: Boolean(winner.hasAvatar || isSafeAvatarDataUrl(winner.avatar)),
-                prizeWon: currentPrize,
-                slotNumber: slotNum,
-                quota: maxAllowed,
-                drawnBy: auth.currentUser?.email || '',
-                drawnAt: firebase.database.ServerValue.TIMESTAMP
-            };
+    const finishRoll = () => {
+        renderLuckyDrawRollingFrame(winner, prizeName, slotText, 1);
+        if (suspenseMs) document.getElementById('ld-roll-suspense')?.classList.remove('hidden');
+        setTimeout(revealWinner, suspenseMs);
+    };
 
-            db.ref('luckyDrawWinners').push(wonRecord)
-                .then(() => {
-                    renderLuckyDrawCardInSlot(
-                        winner,
-                        currentPrize,
-                        `Suất ${slotNum}/${maxAllowed}`,
-                        true
-                    );
-                    showToast(`Chúc mừng ${winner.name} trúng ${currentPrize}!`);
-                })
-                .catch((err) => {
-                    console.error("Lỗi lưu kết quả Lucky Draw:", err);
-                    prizeCounts[currentPrize] = slotNum;
-                    winningHistory.unshift({ ...winner, prizeWon: currentPrize, slotNumber: slotNum, quota: maxAllowed });
-                    renderLuckyDrawCardInSlot(winner, currentPrize, `Suất ${slotNum}/${maxAllowed}`, true);
-                    updatePrizeCardsUI();
-                    updateWinnerHistoryUI();
-                })
-                .finally(() => {
-                    isDrawing = false;
-                    if (btnStart) btnStart.disabled = false;
-                });
-        }
-    }, 85);
+    const revealWinner = () => {
+        const wonRecord = {
+            code: winner.code || '',
+            name: winner.name || '',
+            group: winner.group || '',
+            company: winner.company || '',
+            role: winner.role || '',
+            branch: getMemberBranch(winner),
+            delegateKey: winner.firebaseKey || winner.id || '',
+            hasAvatar: Boolean(winner.hasAvatar || isSafeAvatarDataUrl(winner.avatar)),
+            prizeWon: prizeName,
+            slotNumber: slotNum,
+            quota: maxAllowed,
+            drawnBy: auth.currentUser?.email || '',
+            drawnAt: firebase.database.ServerValue.TIMESTAMP
+        };
+
+        renderLuckyDrawCardInSlot(winner, prizeName, slotText, true);
+        celebrateLuckyWinner(winner, prizeName);
+
+        withDbOnline(() => db.ref('luckyDrawWinners').push(wonRecord))
+            .then(() => showToast(`Chúc mừng ${winner.name} trúng ${prizeName}!`))
+            .catch((err) => {
+                console.error("Lỗi lưu kết quả Lucky Draw:", err);
+                showToast('⚠️ Chưa lưu được kết quả lên máy chủ – kiểm tra mạng rồi ghi lại!');
+                prizeCounts[prizeName] = slotNum;
+                winningHistory.unshift({ ...winner, prizeWon: prizeName, slotNumber: slotNum, quota: maxAllowed });
+                updatePrizeCardsUI();
+                updateWinnerHistoryUI();
+            })
+            .finally(() => {
+                isDrawing = false;
+                if (btnStart) btnStart.disabled = false;
+            });
+    };
+
+    tick();
 }
 
 async function deleteLuckyDrawWinner(identifier) {
@@ -3730,12 +4622,12 @@ function updateWinnerHistoryUI() {
             listEl.innerHTML = winners.length === 0
                 ? `<div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div>`
                 : winners.map(w => {
-                    const keyOrCode = escapeHTML(w.firebaseKey || w.id || w.code || '');
+                    const keyOrCode = String(w.firebaseKey || w.id || w.code || '');
                     const removeBtn = isAdminLoggedIn
-                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner('${keyOrCode}')" title="Xóa riêng kết quả này" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
+                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
                         : '';
                     return `
-                        <div onclick="openDelegateCardModal('${escapeHTML(w.code || w.id || '')}')" class="cursor-pointer p-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] border border-[#FDE047]/35 flex items-center justify-between gap-2 text-xs transition">
+                        <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="cursor-pointer p-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] border border-[#FDE047]/35 flex items-center justify-between gap-2 text-xs transition">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1">
                                 <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name)}" class="w-9 h-9 rounded-xl object-cover border border-[#FDE047]/60 bg-white shrink-0">
                                 <div class="min-w-0 flex-1">
@@ -3802,6 +4694,11 @@ function copyTextFallback(text) {
     document.body.removeChild(ta);
 }
 
+// Dùng cho tham số trong onclick="fn(...)": JSON.stringify (an toàn cho JS) rồi escapeHTML (an toàn cho thuộc tính HTML)
+function jsArg(val) {
+    return escapeHTML(JSON.stringify(String(val ?? '')));
+}
+
 function escapeHTML(str) {
     return String(str || '')
         .replace(/&/g, '&amp;')
@@ -3811,7 +4708,32 @@ function escapeHTML(str) {
         .replace(/'/g, '&#39;');
 }
 
+// Pháo hoa nhẹ ở hero trang chủ: thưa, ít hạt; chỉ chạy khi đang ở trang chủ VÀ hero đang hiện trên màn hình
+let homeHeroFx = null;
+let homeHeroVisible = true;
+function syncHomeHeroFx() {
+    if (!window.F30Fx) return;
+    if (!homeHeroFx) {
+        const small = window.innerWidth < 640;
+        homeHeroFx = F30Fx.ambient('home-hero-fireworks-canvas', {
+            palette: 'gala',
+            every: small ? [4500, 8000] : [2800, 5500],
+            maxParticles: small ? 300 : 600
+        });
+        const hero = document.getElementById('home-hero');
+        if (hero && 'IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                homeHeroVisible = entries.some(e => e.isIntersecting);
+                syncHomeHeroFx();
+            }, { threshold: 0.1 }).observe(hero);
+        }
+    }
+    if (currentPageView === 'home' && homeHeroVisible) homeHeroFx.start();
+    else homeHeroFx.stop();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(syncHomeHeroFx, 1200);
     renderBCD();
     renderHonorView();
     renderStoriesList();
@@ -4201,12 +5123,7 @@ async function generateMockDelegates(totalCount = 215) {
         );
 
         const generateUniqueCode = () => {
-            let code = '';
-            let guard = 0;
-            do {
-                code = `FAST30-${Math.floor(1000 + Math.random() * 9000)}`;
-                guard++;
-            } while (usedCodes.has(code) && guard < 20000);
+            const code = generateRegCode(usedCodes);
             usedCodes.add(code);
             return code;
         };
@@ -4620,7 +5537,7 @@ function renderHonorShowcaseCards() {
         const activeIdx = honorShowcaseIndices[milestone] || 0;
 
         return `
-            <div id="honor-card-${escapeHTML(milestone)}" onclick="openHonorSlideModal('${escapeHTML(milestone)}', ${activeIdx})" class="cursor-pointer bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm hover:border-fast-primary hover:shadow-md flex flex-col justify-between group transition-all duration-300" style="will-change: opacity, transform;">
+            <div id="honor-card-${escapeHTML(milestone)}" onclick="openHonorSlideModal(${jsArg(milestone)}, ${activeIdx})" class="cursor-pointer bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm hover:border-fast-primary hover:shadow-md flex flex-col justify-between group transition-all duration-300" style="will-change: opacity, transform;">
                 ${buildHonorCardContentHtml(milestone, activeIdx)}
             </div>
         `;
@@ -4650,95 +5567,105 @@ function isAttendingGala(delegate) {
     return true;
 }
 
+const HONOR_EVENT_YEAR = 2027;
+
+function getHonorYears(milestone) {
+    const n = parseInt(String(milestone || ''), 10);
+    return Number.isFinite(n) ? n : 0;
+}
+
+function buildHonorIntroSlideHtml(intro) {
+    const meta = HONOR_SHOWCASE_META[intro.milestone] || { title: intro.milestone, desc: '' };
+    const years = getHonorYears(intro.milestone);
+    return `
+        <div class="f30-enter text-center space-y-3 sm:space-y-5 px-4">
+            <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-[#FDE047]/50 text-[#FDE047] text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.25em]">
+                Dấu chân gắn bó
+            </span>
+            <div class="flex items-end justify-center gap-2 sm:gap-4 leading-none">
+                <span class="font-display font-black text-[7rem] sm:text-[11rem] lg:text-[13rem] f30-shine drop-shadow-[0_10px_40px_rgba(253,224,71,0.3)]">${years}</span>
+                <span class="font-display font-extrabold text-3xl sm:text-6xl text-[#FDE047] pb-4 sm:pb-8">NĂM</span>
+            </div>
+            <p class="text-base sm:text-2xl text-teal-100 font-semibold max-w-2xl mx-auto">${escapeHTML(meta.desc || '')}</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
+                <span class="px-4 py-1.5 rounded-2xl bg-[#00282A]/80 border border-[#FDE047]/50 text-[#FDE047] font-display font-extrabold text-lg sm:text-3xl">${intro.count} FASTer</span>
+                <span class="px-4 py-1.5 rounded-2xl bg-white/10 border border-white/20 text-white/90 font-semibold text-sm sm:text-xl">đồng hành từ ${HONOR_EVENT_YEAR - years}</span>
+            </div>
+        </div>
+    `;
+}
+
 function buildHonorSlideCardHtml(entry) {
     const item = entry?.matchedDelegate || entry || {};
+    const milestone = entry?.tenure || currentHonorTab || '';
+    const meta = HONOR_SHOWCASE_META[milestone] || HONOR_SHOWCASE_META['5 năm'];
+    const years = getHonorYears(milestone);
     const avatarSrc = getDelegateAvatarSrc(item);
     const branch = getMemberBranch(item);
-    const tenureLabel = escapeHTML(entry?.tenure || currentHonorTab || '');
 
     return `
-        <div class="relative rounded-[32px] overflow-hidden border-2 border-[#E5C158] shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
+        <div class="f30-enter relative rounded-[32px] overflow-hidden border-2 border-[#E5C158] shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 90% 12%, rgba(253, 224, 71, 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.22), transparent 45%), linear-gradient(145deg, #003E41 0%, #00686B 55%, #00898E 100%);">
 
-            <div class="px-4 sm:px-8 py-3 sm:py-3.5 bg-[#00282A]/80 border-b border-[#E5C158]/35 flex items-center justify-between gap-2">
+            <div class="px-4 sm:px-8 py-3 bg-[#00282A]/80 border-b border-[#E5C158]/35 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-[11px] sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-[#FDE047] truncate">
-                        FAST 30 NĂM<br>1997–2027
-                    </span>
+                    <span class="text-[11px] sm:text-sm font-extrabold uppercase tracking-wider text-[#FDE047] truncate">FAST 30 NĂM · 1997–2027</span>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-[#FF6B35] text-white font-mono text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">
-                    ${escapeHTML(item.code || 'FAST30-XXXX')}
-                </span>
+                <span class="px-3 py-1 rounded-full ${meta.badgeBg} text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">${escapeHTML(meta.badge)}</span>
             </div>
 
-            <div class="p-5 sm:p-8 space-y-5">
-                <div class="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#FDE047]/20 via-amber-400/20 to-[#FF6B35]/20 border border-[#FDE047]/60 text-center">
-                    <span class="font-display font-extrabold text-sm sm:text-lg uppercase tracking-wider text-[#FDE047]">
-                        🏅 Vinh danh FASTer thâm niên ${tenureLabel}
-                    </span>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
-                    <div class="relative shrink-0">
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1.5 bg-gradient-to-br from-[#FDE047] via-amber-300 to-[#FF6B35] shadow-xl">
-                            <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}" class="w-full h-full object-cover rounded-[20px] bg-white">
+            <div class="p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+                <div class="relative shrink-0 f30-float">
+                    <div class="w-36 h-36 sm:w-48 sm:h-48 rounded-full p-1.5 bg-gradient-to-br ${meta.ring} shadow-[0_0_45px_rgba(253,224,71,0.35)] f30-glow">
+                        <div class="w-full h-full rounded-full overflow-hidden bg-white">
+                            <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}" class="w-full h-full object-cover f30-ken">
                         </div>
                     </div>
-
-                    <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-1.5">
-                        <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-[#FDE047]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#FDE047]">
-                            CHI NHÁNH ${escapeHTML(branch)}
-                        </span>
-
-                        <h4 class="font-display font-extrabold text-2xl sm:text-3xl text-white leading-snug break-words">
-                            ${escapeHTML(item.name || '')}
-                        </h4>
-
-                        <p class="text-sm text-teal-100 font-semibold">
-                            ${escapeHTML(item.role || item.group || 'CBNV FAST')}
-                        </p>
-                        <p class="text-xs sm:text-sm text-amber-200/95 font-medium">
-                            FLC Quảng Bình · 09–12/07/2027
-                        </p>
-                    </div>
+                    <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#00282A] border-2 border-[#FDE047] text-[#FDE047] font-display font-black text-lg sm:text-xl whitespace-nowrap shadow-lg f30-pop" style="animation-delay:.5s">${years} NĂM</div>
                 </div>
 
-                <div class="pt-3 border-t border-white/15 text-center text-xs sm:text-sm text-amber-100/95 italic">
-                    “Am hiểu nghiệp vụ, Tận tâm đồng hành”
+                <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-2">
+                    <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-[#FDE047]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#FDE047]">
+                        Chi nhánh ${escapeHTML(branch)}
+                    </span>
+                    <h4 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight break-words">
+                        ${F30Fx.lettersHtml(item.name || '', escapeHTML, 250, 32)}
+                    </h4>
+                    <p class="text-sm sm:text-lg text-teal-100 font-semibold">${escapeHTML(item.role || item.group || 'CBNV FAST')}</p>
+                    <p class="text-sm sm:text-base text-amber-200 font-bold">Đồng hành cùng FAST từ ${HONOR_EVENT_YEAR - years}</p>
                 </div>
+
+                <div class="hidden lg:block shrink-0 font-display font-black text-[8rem] leading-none f30-shine opacity-90">${years}</div>
+            </div>
+
+            <div class="px-6 pb-5 pt-3 border-t border-white/15 text-center text-xs sm:text-sm text-amber-100/95 italic">
+                “Am hiểu nghiệp vụ, Tận tâm đồng hành”
             </div>
         </div>
     `;
 }
 
 function buildBlankNameHonorCardHtml(entry) {
-    const displayName = escapeHTML(entry?.name || 'CBNV FAST');
-    const milestoneLabel = escapeHTML(entry?.tenure || currentHonorTab || '');
+    const milestone = entry?.tenure || currentHonorTab || '';
+    const meta = HONOR_SHOWCASE_META[milestone] || HONOR_SHOWCASE_META['5 năm'];
+    const years = getHonorYears(milestone);
     return `
-        <div class="relative rounded-[32px] overflow-hidden border-2 border-[#E5C158]/80 shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
+        <div class="f30-enter relative rounded-[32px] overflow-hidden border-2 border-[#E5C158]/80 shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 85% 15%, rgba(253, 224, 71, 0.18), transparent 45%), linear-gradient(145deg, #003437 0%, #00585B 55%, #007276 100%);">
-            <div class="px-5 sm:px-7 py-3.5 bg-[#00282A]/85 border-b border-[#E5C158]/35 flex items-center justify-between gap-2">
+            <div class="px-5 sm:px-7 py-3 bg-[#00282A]/85 border-b border-[#E5C158]/35 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#FDE047]">
-                        FAST 30 NĂM · 1997–2027
-                    </span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#FDE047]">FAST 30 NĂM · 1997–2027</span>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-white/15 border border-[#FDE047]/40 text-xs font-extrabold text-[#FDE047]">
-                    ${milestoneLabel}
-                </span>
+                <span class="px-3 py-1 rounded-full ${meta.badgeBg} text-xs font-extrabold">${escapeHTML(meta.badge)}</span>
             </div>
-
-            <div class="px-6 py-14 sm:py-18 text-center space-y-4">
-                <div class="inline-block px-4 py-2 rounded-2xl bg-gradient-to-r from-[#FDE047]/20 via-amber-400/20 to-[#FF6B35]/20 border border-[#FDE047]/60">
-                    <span class="font-display font-extrabold text-sm sm:text-lg uppercase tracking-wider text-[#FDE047]">
-                        🏅 Vinh danh FASTer thâm niên ${milestoneLabel}
-                    </span>
-                </div>
+            <div class="px-6 py-12 sm:py-16 text-center space-y-4">
+                <div class="font-display font-black text-7xl sm:text-9xl leading-none f30-shine">${years}</div>
                 <h4 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight break-words">
-                    ${displayName}
+                    ${F30Fx.lettersHtml(entry?.name || 'CBNV FAST', escapeHTML, 250, 32)}
                 </h4>
+                <p class="text-sm sm:text-base text-amber-200 font-bold">Đồng hành cùng FAST từ ${HONOR_EVENT_YEAR - years}</p>
             </div>
         </div>
     `;
@@ -4985,11 +5912,11 @@ function renderHonorAdminTable() {
                 : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">◻ Thẻ trống (chỉ có tên)</span>`;
 
             const cardBtn = item.matchedDelegate
-                ? `<button type="button" onclick="openDelegateCardModal('${escapeHTML(item.code || item.id)}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs mr-1">Thẻ</button>`
+                ? `<button type="button" onclick="openDelegateCardModal(${jsArg(item.code || item.id)})" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs mr-1">Thẻ</button>`
                 : '';
 
             const deleteBtn = isAdminLoggedIn
-                ? `<button type="button" onclick="deleteHonorEntry('${encodedKey}')" title="Xóa khỏi danh sách dấu chân gắn bó" class="ml-1 px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs align-middle">Xóa</button>`
+                ? `<button type="button" onclick="deleteHonorEntry(${jsArg(encodedKey)})" title="Xóa khỏi danh sách dấu chân gắn bó" class="ml-1 px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs align-middle">Xóa</button>`
                 : '';
 
             return `
@@ -5004,7 +5931,7 @@ function renderHonorAdminTable() {
                     <td class="p-4"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900">🏅 ${escapeHTML(item.tenure)}</span></td>
                     <td class="p-4 pr-6 text-right whitespace-nowrap">
                         ${cardBtn}
-                        <button type="button" onclick="openHonorSlideModal('${escapeHTML(item.tenure)}', ${idx})" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2 rounded-xl bg-fast-primary/10 text-fast-dark hover:bg-fast-primary/20 inline-flex items-center justify-center align-middle">
+                        <button type="button" onclick="openHonorSlideModal(${jsArg(item.tenure)}, ${idx})" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2 rounded-xl bg-fast-primary/10 text-fast-dark hover:bg-fast-primary/20 inline-flex items-center justify-center align-middle">
                             <i data-lucide="presentation" class="w-4 h-4"></i>
                         </button>
                         ${deleteBtn}
@@ -5018,14 +5945,14 @@ function renderHonorAdminTable() {
         mobileList.innerHTML = list.map((item, idx) => {
             const encodedKey = encodeURIComponent(canonicalNameKey(item.name));
             const mobileDeleteBtn = isAdminLoggedIn
-                ? `<button type="button" onclick="deleteHonorEntry('${encodedKey}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs">Xóa</button>`
+                ? `<button type="button" onclick="deleteHonorEntry(${jsArg(encodedKey)})" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs">Xóa</button>`
                 : '';
             return `
                 <div class="bg-fast-card rounded-2xl p-4 border border-fast-border shadow-xs space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-sm text-fast-textMain">${idx + 1}. ${escapeHTML(item.name)}</span>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="openHonorSlideModal('${escapeHTML(item.tenure)}', ${idx})" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2 rounded-xl bg-amber-100 text-amber-900 inline-flex items-center justify-center">
+                            <button type="button" onclick="openHonorSlideModal(${jsArg(item.tenure)}, ${idx})" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2 rounded-xl bg-amber-100 text-amber-900 inline-flex items-center justify-center">
                                 <i data-lucide="presentation" class="w-4 h-4"></i>
                             </button>
                             ${mobileDeleteBtn}
@@ -5143,16 +6070,37 @@ async function clearAllHonorEntries() {
     }
 }
 
-function setHonorSlideMilestone(milestone) {
-    currentHonorTab = milestone;
-    HONOR_MILESTONES.forEach(m => {
+let honorFx = null;
+let honorSlideMode = '5 năm';
+
+// Chế độ 'ALL': chiếu lần lượt 30 → 5 năm, mỗi mốc mở đầu bằng 1 slide giới thiệu.
+function buildHonorSlideSequence(mode) {
+    if (mode !== 'ALL') return getHonorFilteredList(mode, 'ALL', '');
+    const seq = [];
+    [...HONOR_MILESTONES].reverse().forEach(m => {
+        const list = getHonorFilteredList(m, 'ALL', '');
+        if (!list.length) return;
+        seq.push({ __intro: true, milestone: m, count: list.length });
+        seq.push(...list);
+    });
+    return seq;
+}
+
+function syncHonorSlideButtons(mode) {
+    ['ALL', ...HONOR_MILESTONES].forEach(m => {
         const btn = document.getElementById(`hs-mile-${m}`);
         if (!btn) return;
-        btn.className = (m === milestone)
+        btn.className = (m === mode)
             ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FDE047] text-fast-dark'
             : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25';
     });
-    honorSlideList = getHonorFilteredList(milestone, 'ALL', '');
+}
+
+function setHonorSlideMilestone(milestone) {
+    honorSlideMode = milestone;
+    if (milestone !== 'ALL') currentHonorTab = milestone;
+    syncHonorSlideButtons(milestone);
+    honorSlideList = buildHonorSlideSequence(milestone);
     honorSlideIndex = 0;
     renderCurrentHonorSlide(true);
 }
@@ -5162,10 +6110,11 @@ function renderCurrentHonorSlide(restartTimer = true) {
     const counterEl = document.getElementById('honor-slide-counter');
     if (!stageEl) return;
 
-    if (!honorSlideList.length) {
+    const people = honorSlideList.filter(x => !x.__intro);
+    if (!people.length) {
         if (counterEl) counterEl.textContent = '0 / 0';
         stageEl.innerHTML = `
-            <div class="rounded-3xl bg-[#00282A]/85 border border-[#E5C158]/40 p-8 text-center space-y-2">
+            <div class="f30-enter rounded-3xl bg-[#00282A]/85 border border-[#E5C158]/40 p-8 text-center space-y-2">
                 <div class="text-xl font-extrabold text-[#FDE047]">Chưa có CBNV nào ở mốc thâm niên này</div>
                 <p class="text-xs text-teal-100/80">Chọn mốc thâm niên khác để tiếp tục trình chiếu.</p>
             </div>
@@ -5178,9 +6127,14 @@ function renderCurrentHonorSlide(restartTimer = true) {
     if (honorSlideIndex < 0) honorSlideIndex = honorSlideList.length - 1;
 
     const entry = honorSlideList[honorSlideIndex];
-    if (counterEl) counterEl.textContent = `${honorSlideIndex + 1} / ${honorSlideList.length}`;
+    const personPos = honorSlideList.slice(0, honorSlideIndex + 1).filter(x => !x.__intro).length;
+    if (counterEl) counterEl.textContent = `${Math.max(1, personPos)} / ${people.length}`;
 
-    if (entry.attendingGala && entry.matchedDelegate) {
+    if (entry.__intro) {
+        stageEl.innerHTML = buildHonorIntroSlideHtml(entry);
+        const years = getHonorYears(entry.milestone);
+        honorFx?.burst(years >= 20 ? 6 : 4, years >= 25);
+    } else if (entry.attendingGala && entry.matchedDelegate) {
         stageEl.innerHTML = buildHonorSlideCardHtml(entry);
         if (delegateHasRemoteAvatar(entry.matchedDelegate)) loadAvatarByKey(getDelegateAvatarKey(entry.matchedDelegate));
     } else {
@@ -5202,32 +6156,30 @@ function stopHonorSlideTimer() {
 function startHonorSlideTimer() {
     stopHonorSlideTimer();
     if (!honorSlidePlaying || !honorSlideList.length) return;
+    const cur = honorSlideList[honorSlideIndex];
+    const delay = cur?.__intro ? 4500 : 5000;
     honorSlideTimer = setTimeout(() => {
         if (!honorSlidePlaying) return;
         honorSlideIndex = (honorSlideIndex + 1) % honorSlideList.length;
         renderCurrentHonorSlide(true);
-    }, 3500);
+    }, delay);
 }
 
-function openHonorSlideModal(milestone = currentHonorTab, startIndex = 0) {
-    const targetMilestone = HONOR_MILESTONES.includes(milestone) ? milestone : '5 năm';
-    currentHonorTab = targetMilestone;
-    honorSlideList = getHonorFilteredList(targetMilestone, 'ALL', '');
+function openHonorSlideModal(milestone = 'ALL', startIndex = 0) {
+    const mode = (milestone === 'ALL' || HONOR_MILESTONES.includes(milestone)) ? milestone : 'ALL';
+    honorSlideMode = mode;
+    if (mode !== 'ALL') currentHonorTab = mode;
+    honorSlideList = buildHonorSlideSequence(mode);
     honorSlideIndex = Math.max(0, Math.min(startIndex, Math.max(0, honorSlideList.length - 1)));
     honorSlidePlaying = true;
     const toggleBtn = document.getElementById('btn-honor-slide-toggle');
     if (toggleBtn) toggleBtn.textContent = '⏸ Tạm dừng';
-
-    HONOR_MILESTONES.forEach(m => {
-        const btn = document.getElementById(`hs-mile-${m}`);
-        if (!btn) return;
-        btn.className = (m === targetMilestone)
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FDE047] text-fast-dark'
-            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25';
-    });
+    syncHonorSlideButtons(mode);
 
     document.getElementById('honor-slide-modal')?.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    if (!honorFx && window.F30Fx) honorFx = F30Fx.ambient('honor-slide-fireworks-canvas', { palette: 'gold', every: [1600, 3600] });
+    honorFx?.start();
     renderCurrentHonorSlide(true);
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
@@ -5235,6 +6187,7 @@ function openHonorSlideModal(milestone = currentHonorTab, startIndex = 0) {
 function closeHonorSlideModal() {
     honorSlidePlaying = false;
     stopHonorSlideTimer();
+    honorFx?.stop();
     document.getElementById('honor-slide-modal')?.classList.add('hidden');
     document.body.style.overflow = '';
 }
@@ -5270,7 +6223,7 @@ const FAST_STORIES = [
         category: 'CON NGƯỜI FAST · KỶ YẾU 30 NĂM',
         title: 'Ba Thập Kỷ Xoay Vần: Chuyện Về Những Mái Đầu Muối Tiêu Và Ngọn Lửa Bất Biến Tại FAST',
         excerpt: 'Từ những hạt mầm gian khó năm 1997, câu chuyện về anh Nguyễn Đông Phong (anh PhongNĐ) đến sự trưởng thành của "Tứ trụ" Kinh doanh – Lập trình – Triển khai – Bảo hành.',
-        coverImage: 'assets/FAST_001.jpg',
+        coverImage: 'assets/FAST_001.webp',
         date: 'Kỷ niệm 30 năm FAST (1997 – 2027)',
         readTime: '6 phút đọc',
         author: 'Ban Truyền thông F30N',
@@ -5293,7 +6246,7 @@ const FAST_STORIES = [
                 ],
                 images: [
                     {
-                        src: 'assets/phongnd.jpg',
+                        src: 'assets/phongnd.webp',
                         title: 'Anh Nguyễn Đông Phong (Anh PhongNĐ)',
                         caption: 'Anh Nguyễn Đông Phong – Phó Giám đốc văn phòng FAST tại TP.HCM (FSG) tại Lễ ký kết hợp tác chiến lược cùng đối tác.'
                     }
@@ -5307,32 +6260,32 @@ const FAST_STORIES = [
                         name: 'Khối Kinh doanh (Người mở đường)',
                         text: 'Họ mang bản lĩnh của những chiến binh, đón nhận áp lực thị trường để kết nối và mang về những cơ hội hợp tác chiến lược, biến nhu cầu của khách hàng thành tiếng nói của giải pháp.',
                         images: [
-                            { src: 'assets/kinh doanh 1.jpg', title: 'Khối Kinh doanh — Người mở đường', caption: 'Tập thể Khối Kinh doanh FAST đầy nhiệt huyết và bản lĩnh.' }                            
+                            { src: 'assets/kinh-doanh-1.webp', title: 'Khối Kinh doanh — Người mở đường', caption: 'Tập thể Khối Kinh doanh FAST đầy nhiệt huyết và bản lĩnh.' }                            
                         ]
                     },
                     {
                         name: 'Khối Lập trình (Kiến trúc sư số)',
                         text: 'Những con người trầm lặng bên bàn phím, số hóa tri thức quản trị phức tạp vào từng dòng code mượt mà, chịu áp lực từng giờ để kiến tạo nên hệ sinh thái sản phẩm thông minh, đón đầu xu hướng.',
                         images: [
-                            { src: 'assets/lt3.jpg', title: 'Khối Lập trình — Kiến trúc sư số', caption: 'Đội ngũ Lập trình đứng sau hệ sinh thái giải pháp công nghệ FAST.' },
-                            { src: 'assets/fsd.jpg', title: 'Khối Lập trình — Sẵn sàng bứt phá', caption: 'Tinh thần quyết tâm và sáng tạo không ngừng của đội ngũ kỹ sư.' }
+                            { src: 'assets/lt3.webp', title: 'Khối Lập trình — Kiến trúc sư số', caption: 'Đội ngũ Lập trình đứng sau hệ sinh thái giải pháp công nghệ FAST.' },
+                            { src: 'assets/fsd.webp', title: 'Khối Lập trình — Sẵn sàng bứt phá', caption: 'Tinh thần quyết tâm và sáng tạo không ngừng của đội ngũ kỹ sư.' }
                         ]
                     },
                     {
                         name: 'Khối Triển khai (Lực lượng thực chiến)',
                         text: 'Những người sẵn sàng "nằm vùng" tại các nhà máy, kho bãi, cùng ăn, cùng ngủ và sống cùng hơi thở của doanh nghiệp đối tác để đưa công nghệ thực sự sinh lời cho khách hàng.',
                         images: [
-                            { src: 'assets/tv1.jpg', title: 'Khối Triển khai — Lực lượng thực chiến', caption: 'Đội ngũ Triển khai luôn đồng hành sát cánh cùng từng doanh nghiệp.' },
-                            { src: 'assets/tv2.jpg', title: 'Khối Triển khai — Năng lượng tuổi trẻ', caption: 'Sức trẻ và sự bền bỉ trên mọi dự án triển khai toàn quốc.' },
-                            { src: 'assets/tv3.jpg', title: 'Khối Triển khai — Chung một nhịp đập', caption: 'Tập thể Triển khai gắn bó, sẻ chia sau những ngày dự án căng thẳng.' }
+                            { src: 'assets/tv1.webp', title: 'Khối Triển khai — Lực lượng thực chiến', caption: 'Đội ngũ Triển khai luôn đồng hành sát cánh cùng từng doanh nghiệp.' },
+                            { src: 'assets/tv2.webp', title: 'Khối Triển khai — Năng lượng tuổi trẻ', caption: 'Sức trẻ và sự bền bỉ trên mọi dự án triển khai toàn quốc.' },
+                            { src: 'assets/tv3.webp', title: 'Khối Triển khai — Chung một nhịp đập', caption: 'Tập thể Triển khai gắn bó, sẻ chia sau những ngày dự án căng thẳng.' }
                         ]
                     },
                     {
                         name: 'Khối Bảo hành (Hậu phương trọn chữ "Tâm")',
                         text: 'Điểm tựa bình yên đứng mũi chịu sào trước những lo âu của khách hàng, canh giữ sự ổn định của hệ thống bằng sự điềm tĩnh, giọng nói ân cần và lòng trắc ẩn sâu sắc.',
                         images: [
-                            { src: 'assets/bh1.jpg', title: 'Khối Bảo hành — Hậu phương trọn chữ "Tâm"', caption: 'Đội ngũ Bảo hành tận tụy đồng hành, chăm sóc khách hàng mỗi ngày.' },
-                            { src: 'assets/bh2.jpg', title: 'Khối Bảo hành — Đại gia đình gắn kết', caption: 'Nụ cười ấm áp và tinh thần tận tâm của tập thể Bảo hành FAST.' }
+                            { src: 'assets/bh1.webp', title: 'Khối Bảo hành — Hậu phương trọn chữ "Tâm"', caption: 'Đội ngũ Bảo hành tận tụy đồng hành, chăm sóc khách hàng mỗi ngày.' },
+                            { src: 'assets/bh2.webp', title: 'Khối Bảo hành — Đại gia đình gắn kết', caption: 'Nụ cười ấm áp và tinh thần tận tâm của tập thể Bảo hành FAST.' }
                         ]
                     }
                 ]
@@ -5412,7 +6365,7 @@ function renderStoriesList() {
     gridEl.innerHTML = list.map(st => {
         const imgCount = getStoryAllImages(st).length;
         return `
-            <article onclick="openStoryReader('${escapeHTML(st.id)}')" class="cursor-pointer bg-fast-card rounded-3xl overflow-hidden border border-fast-border shadow-sm hover:border-fast-primary hover:shadow-md transition-all flex flex-col justify-between group">
+            <article onclick="openStoryReader(${jsArg(st.id)})" class="cursor-pointer bg-fast-card rounded-3xl overflow-hidden border border-fast-border shadow-sm hover:border-fast-primary hover:shadow-md transition-all flex flex-col justify-between group">
                 <div>
                     <div class="h-52 bg-fast-body relative overflow-hidden border-b border-fast-border">
                         <img loading="lazy" decoding="async" src="${escapeHTML(st.coverImage)}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80';" alt="${escapeHTML(st.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -5470,7 +6423,7 @@ function openStoryReader(storyId) {
         const idx = runningImgIdx++;
         const heightCls = isSingle ? 'max-h-[460px]' : 'h-56 sm:h-64';
         return `
-            <figure onclick="openStoryLightbox('${escapeHTML(story.id)}', ${idx})" class="cursor-pointer group rounded-2xl overflow-hidden border border-fast-border bg-fast-body shadow-xs hover:border-fast-primary transition-all">
+            <figure onclick="openStoryLightbox(${jsArg(story.id)}, ${idx})" class="cursor-pointer group rounded-2xl overflow-hidden border border-fast-border bg-fast-body shadow-xs hover:border-fast-primary transition-all">
                 <div class="overflow-hidden relative bg-slate-100">
                     <img loading="lazy" decoding="async" src="${escapeHTML(img.src)}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80';" alt="${escapeHTML(img.title || story.title)}" class="w-full ${heightCls} object-cover group-hover:scale-[1.03] transition-transform duration-500">                    
                 </div>
@@ -5588,8 +6541,8 @@ const SPORT_DISCIPLINE_CONFIG = {
         icon: '🏓',
         eyebrow: '🏓 F30N · PICKLEBALL CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Pickleball F30N',
-        desc: 'Danh sách & Điều hành giải MLP cuộn sóng chạm 45 điểm.',
-        opsRule: 'Thể thức MLP cuộn sóng mỗi 5 điểm · Chạm 45 điểm · Vòng tròn 1 lượt.',
+        desc: 'Danh sách 3 đội FHN – FDN – FSG (lấy tự động từ đăng ký) & Điều hành giải MLP cuộn sóng chạm 45 điểm.',
+        opsRule: 'Thể thức MLP cuộn sóng mỗi 5 điểm · Chạm 45 điểm · Vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG.',
         pointsRule: 'Thắng +1đ · Thua 0đ (Chạm 45 điểm)',
         winScore: 45,
         maxScore: 45,
@@ -5605,8 +6558,8 @@ const SPORT_DISCIPLINE_CONFIG = {
         icon: '⚽',
         eyebrow: '⚽ F30N · FOOTBALL CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Bóng Đá F30N',
-        desc: 'Danh sách & Điều hành giải vòng tròn 3 miền.',
-        opsRule: 'Thi đấu vòng tròn 1 lượt· Thắng 3đ, Hòa 1đ, Thua 0đ.',
+        desc: 'Danh sách 3 đội bóng FHN – FDN – FSG (lấy tự động từ đăng ký) & Điều hành giải vòng tròn 3 miền.',
+        opsRule: 'Thi đấu vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG · Thắng 3đ, Hòa 1đ, Thua 0đ.',
         pointsRule: 'Thắng +3đ · Hòa +1đ · Thua 0đ',
         winScore: null,
         maxScore: 30,
@@ -5622,8 +6575,8 @@ const SPORT_DISCIPLINE_CONFIG = {
         icon: '🏸',
         eyebrow: '🏸 F30N · BADMINTON CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Cầu Lông F30N',
-        desc: 'Danh sách & Điều hành giải vòng tròn 3 miền.',
-        opsRule: 'Thi đấu đồng đội vòng tròn 1 lượt· Chạm 21 điểm / ván hoặc theo điều lệ BTC.',
+        desc: 'Danh sách 3 đội Cầu lông FHN – FDN – FSG (lấy tự động từ đăng ký) & Điều hành giải vòng tròn 3 miền.',
+        opsRule: 'Thi đấu đồng đội vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG · Chạm 21 điểm / ván hoặc theo điều lệ BTC.',
         pointsRule: 'Thắng +1đ · Thua 0đ (Chạm 21 điểm)',
         winScore: 21,
         maxScore: 30,
@@ -5658,8 +6611,32 @@ const sportTournamentsData = {
     'Cầu lông': createDefaultSportState('Cầu lông')
 };
 
+const sportRemoteMissing = new Set();
+
+function mergeRemoteMatches(defaults, remote) {
+    // Trọng tài chỉ ghi điểm theo từng trường nên node remote có thể thiếu id/teamA/teamB -> gộp theo chỉ số với bản mặc định
+    const arr = [];
+    if (Array.isArray(remote)) {
+        remote.forEach((m, i) => { if (m) arr[i] = m; });
+    } else if (remote && typeof remote === 'object') {
+        Object.keys(remote).forEach(k => {
+            const i = parseInt(k, 10);
+            if (!isNaN(i) && remote[k]) arr[i] = remote[k];
+        });
+    }
+    const len = Math.max(defaults.length, arr.length);
+    const out = [];
+    for (let i = 0; i < len; i++) {
+        const merged = { ...(defaults[i] || {}), ...(arr[i] || {}) };
+        if (merged.id && merged.teamA && merged.teamB) out.push(merged);
+    }
+    return out;
+}
+
 db.ref('f30nSportTournaments').on('value', (snap) => {
     const val = snap.val();
+    sportRemoteMissing.clear();
+    SPORTS_LIST.forEach(sp => { if (!val || !val[sp]) sportRemoteMissing.add(sp); });
     if (val && typeof val === 'object') {
         SPORTS_LIST.forEach(sp => {
             if (val[sp] && typeof val[sp] === 'object') {
@@ -5677,9 +6654,7 @@ db.ref('f30nSportTournaments').on('value', (snap) => {
                         FSG: Array.isArray(val[sp].customOrder?.FSG) ? val[sp].customOrder.FSG : []
                     },
                     removedIds: Array.isArray(val[sp].removedIds) ? val[sp].removedIds : [],
-                    matches: Array.isArray(val[sp].matches)
-                        ? val[sp].matches.filter(Boolean)
-                        : (val[sp].matches && typeof val[sp].matches === 'object' ? Object.values(val[sp].matches).filter(Boolean) : base.matches)
+                    matches: mergeRemoteMatches(base.matches, val[sp].matches)
                 };
             }
         });
@@ -5687,11 +6662,60 @@ db.ref('f30nSportTournaments').on('value', (snap) => {
     if (currentPageView === 'sportTourney') {
         renderSportTournamentView();
     }
+    seedSportTournamentsIfMissing();
 }, () => {});
 
+function buildSportPayload(sportName) {
+    return JSON.parse(JSON.stringify({
+        ...sportTournamentsData[sportName],
+        updatedAt: firebase.database.ServerValue.TIMESTAMP,
+        updatedBy: currentAdminUser?.email || ''
+    }));
+}
+
+// Admin tự tạo node giải đấu lần đầu để trọng tài chỉ cần ghi điểm
+function seedSportTournamentsIfMissing() {
+    if (!isAdminLoggedIn) return;
+    Array.from(sportRemoteMissing).forEach(sp => {
+        sportRemoteMissing.delete(sp);
+        db.ref('f30nSportTournaments/' + sp).set(buildSportPayload(sp)).catch(() => {});
+    });
+}
+
+// Trọng tài (claim referee) CHỈ được ghi 4 trường của từng trận
+function saveSportMatchScore(m) {
+    const st = sportTournamentsData[activeSportTourney];
+    const idx = st.matches.findIndex(x => x.id === m.id);
+    if (idx < 0) return;
+    const clamp = (v) => Math.max(0, Math.min(45, parseInt(v, 10) || 0));
+    const payload = {
+        scoreA: clamp(m.scoreA),
+        scoreB: clamp(m.scoreB),
+        isLive: Boolean(m.isLive),
+        finished: Boolean(m.finished)
+    };
+    return db.ref(`f30nSportTournaments/${activeSportTourney}/matches/${idx}`)
+        .update(payload)
+        .catch((err) => {
+            console.warn("Lỗi ghi điểm:", err?.code || err);
+            showToast("⚠️ Không ghi được điểm. Hãy đăng nhập tài khoản Trọng tài hoặc BTC.");
+        });
+}
+
+// Chỉ BTC (claim admin) được thay đổi cấu hình giải (đội hình, tên đội, lượt trận...)
 function saveCurrentSportTournament() {
-    if (!isAdminLoggedIn && !sportRefereeMode) return;
-    db.ref('f30nSportTournaments/' + activeSportTourney).set(sportTournamentsData[activeSportTourney]).catch(() => {});
+    if (!isAdminLoggedIn) {
+        showToast('Chỉ BTC mới được thay đổi cấu hình giải.');
+        return;
+    }
+    db.ref('f30nSportTournaments/' + activeSportTourney)
+        .set(buildSportPayload(activeSportTourney))
+        .catch((err) => {
+            console.warn("Lỗi đồng bộ f30nSportTournaments lên Firebase:", err?.code || err);
+            if (err?.code === 'PERMISSION_DENIED') {
+                showToast("⚠️ Không có quyền ghi cấu hình giải (cần tài khoản BTC).");
+            }
+        });
 }
 
 function openSportTournamentPage(sportName, tab = null) {
@@ -5708,21 +6732,27 @@ function switchSportTourneyTab(tabName) {
 }
 
 function toggleSportRefereeMode() {
+    if (!sportRefereeMode && !(isAdminLoggedIn || isRefereeLoggedIn)) {
+        showToast('Vui lòng đăng nhập tài khoản Trọng tài hoặc BTC để chấm điểm.');
+        openAdminModal();
+        return;
+    }
     sportRefereeMode = !sportRefereeMode;
+    if (sportRefereeMode) {
+        activeSportTourneyTab = 'operations';
+    }
     renderSportTournamentView();
     showToast(sportRefereeMode
-        ? '⚖️ Đã bật Chế độ Trọng tài: bấm +1/-1 hoặc gõ trực tiếp vào ô tỷ số.'
+        ? '⚖️ Đã bật Chế độ Trọng tài: sẵn sàng điều hành trận đấu và chấm điểm.'
         : '👁️ Đã tắt chế độ Trọng tài.');
 }
 
 function canEditCurrentSportRoster() {
-    if (sportRefereeMode && !isAdminLoggedIn) return false;
-    if (isAdminLoggedIn) return true;
-    return !sportTournamentsData[activeSportTourney]?.rosterLocked;
+    return isAdminLoggedIn;
 }
 
 function canScoreCurrentSport() {
-    return sportRefereeMode || isAdminLoggedIn;
+    return isAdminLoggedIn || (isRefereeLoggedIn && sportRefereeMode);
 }
 
 function getOrderedTeamMembersForSport(sportName, branchCode) {
@@ -5824,7 +6854,7 @@ function toggleSportRosterLock() {
     st.rosterLocked = !st.rosterLocked;
     saveCurrentSportTournament();
     renderSportTournamentView();
-    showToast(st.rosterLocked ? '🔒 Đã chốt danh sách!' : '🔓 Đã mở khóa danh sách!');
+    showToast(st.rosterLocked ? '🔒 Đã chốt danh sách 3 đội!' : '🔓 Đã mở khóa danh sách 3 đội!');
 }
 
 function getRollingPairForSportTeam(sportName, branchCode, waveIndex) {
@@ -5877,7 +6907,7 @@ function updateSportMatchScore(matchId, side, delta) {
         m.isLive = newTotal > 0;
     }
 
-    saveCurrentSportTournament();
+    saveSportMatchScore(m);
     renderSportTournamentView();
 
     if (!cfg.allowDraw && isSportMatchFinished(cfg, m)) {
@@ -5913,7 +6943,7 @@ function setDirectSportMatchScore(matchId, side, rawVal) {
         m.isLive = (m.scoreA + m.scoreB) > 0;
     }
 
-    saveCurrentSportTournament();
+    saveSportMatchScore(m);
     renderSportTournamentView();
 }
 
@@ -5927,7 +6957,7 @@ function toggleFootballMatchFinished(matchId) {
     if (!m) return;
     m.finished = !m.finished;
     if (m.finished) m.isLive = false;
-    saveCurrentSportTournament();
+    saveSportMatchScore(m);
     renderSportTournamentView();
 }
 
@@ -6092,6 +7122,7 @@ function renderSportTournamentView() {
 
     const liveCount = st.matches.filter(m => m.isLive && !isSportMatchFinished(cfg, m)).length;
     document.getElementById('st-live-pill')?.classList.toggle('hidden', liveCount === 0);
+    document.getElementById('st-referee-banner')?.classList.toggle('hidden', !sportRefereeMode);
     const liveSumEl = document.getElementById('st-live-summary');
     if (liveSumEl) liveSumEl.textContent = liveCount > 0 ? `● Đang diễn ra trực tiếp: ${liveCount} trận LIVE` : '';
 
@@ -6108,7 +7139,7 @@ function renderSportTournamentView() {
 
     // Render Tab 1: Danh sách 3 đội FHN, FDN, FSG
     const teamsHeading = document.getElementById('st-teams-heading');
-    if (teamsHeading) teamsHeading.textContent = `Danh Sách ${activeSportTourney}`;
+    if (teamsHeading) teamsHeading.textContent = `Danh Sách 3 Đội ${activeSportTourney} (FHN · FDN · FSG)`;
 
     const teamsGrid = document.getElementById('st-teams-grid');
     if (teamsGrid) {
@@ -6127,17 +7158,17 @@ function renderSportTournamentView() {
                 : '';
 
             const rowsHtml = members.map((m, idx) => {
-                const athKey = escapeHTML(m.firebaseKey || m.id);
+                const athKey = String(m.firebaseKey || m.id);
                 const moveBtns = editable ? `
                     <div class="flex flex-col gap-0.5 shrink-0">
-                        <button type="button" onclick="moveSportMemberOrder('${b.code}', '${athKey}', -1)" ${idx === 0 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▲</button>
-                        <button type="button" onclick="moveSportMemberOrder('${b.code}', '${athKey}', 1)" ${idx === members.length - 1 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▼</button>
+                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▲</button>
+                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, 1)" ${idx === members.length - 1 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▼</button>
                     </div>
                 ` : '';
 
                 const adminBtns = isAdminLoggedIn ? `
-                    <button type="button" onclick="openEditModal('${athKey}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]">Sửa</button>
-                    <button type="button" onclick="removeAthleteFromSportTeam('${athKey}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px]">✕</button>
+                    <button type="button" onclick="openEditModal(${jsArg(athKey)})" title="Sửa thông tin VĐV (BTC)" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]">Sửa</button>
+                    <button type="button" onclick="removeAthleteFromSportTeam(${jsArg(athKey)})" title="Xóa VĐV khỏi đội (BTC)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px]">Xóa</button>
                 ` : '';
 
                 return `
@@ -6152,7 +7183,7 @@ function renderSportTournamentView() {
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="openDelegateCardModal('${escapeHTML(m.code || m.id)}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]">Thẻ</button>
+                            <button type="button" onclick="openDelegateCardModal(${jsArg(m.code || m.id)})" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]">Thẻ</button>
                             ${adminBtns}
                         </div>
                     </div>
@@ -6254,7 +7285,7 @@ function renderSportTournamentView() {
                 pairBHtml = `<div class="pt-2 border-t border-slate-200/80 text-[11px] text-center"><span class="font-extrabold text-fast-primary">Cặp sân (${pB.label}): </span><span class="text-slate-600">${escapeHTML(pB.pairText)}</span></div>`;
             } else if (cfg.allowDraw) {
                 const finishBtn = canScore
-                    ? `<button type="button" onclick="toggleFootballMatchFinished('${escapeHTML(m.id)}')" class="ml-2 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[11px] font-extrabold">${finished ? 'Mở lại trận' : 'Chốt kết quả'}</button>`
+                    ? `<button type="button" onclick="toggleFootballMatchFinished(${jsArg(m.id)})" class="ml-2 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[11px] font-extrabold">${finished ? 'Mở lại trận' : 'Chốt kết quả'}</button>`
                     : '';
                 infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">⚽ Tỷ số hiện tại: ${sA} – ${sB} ${finishBtn}</div>`;
             } else {
@@ -6264,24 +7295,24 @@ function renderSportTournamentView() {
             }
 
             const scoreBoxA = canScore
-                ? `<input type="number" min="0" max="${cfg.maxScore}" value="${sA}" onchange="setDirectSportMatchScore('${escapeHTML(m.id)}', 'A', this.value)" onfocus="this.select()" class="w-20 h-12 rounded-2xl bg-white border-2 border-fast-primary/35 text-center font-mono text-3xl font-black text-fast-primary outline-none">`
+                ? `<input type="number" min="0" max="${cfg.maxScore}" value="${sA}" onchange="setDirectSportMatchScore(${jsArg(m.id)}, 'A', this.value)" onfocus="this.select()" class="w-20 h-12 rounded-2xl bg-white border-2 border-fast-primary/35 text-center font-mono text-3xl font-black text-fast-primary outline-none">`
                 : `<div class="font-mono text-3xl font-black text-fast-primary">${sA}</div>`;
 
             const scoreBoxB = canScore
-                ? `<input type="number" min="0" max="${cfg.maxScore}" value="${sB}" onchange="setDirectSportMatchScore('${escapeHTML(m.id)}', 'B', this.value)" onfocus="this.select()" class="w-20 h-12 rounded-2xl bg-white border-2 border-fast-orange/35 text-center font-mono text-3xl font-black text-fast-orange outline-none">`
+                ? `<input type="number" min="0" max="${cfg.maxScore}" value="${sB}" onchange="setDirectSportMatchScore(${jsArg(m.id)}, 'B', this.value)" onfocus="this.select()" class="w-20 h-12 rounded-2xl bg-white border-2 border-fast-orange/35 text-center font-mono text-3xl font-black text-fast-orange outline-none">`
                 : `<div class="font-mono text-3xl font-black text-fast-orange">${sB}</div>`;
 
             const ctrlA = canScore ? `
                 <div class="flex items-center justify-center gap-2 w-full">
-                    <button type="button" onclick="updateSportMatchScore('${escapeHTML(m.id)}', 'A', -1)" class="w-10 h-11 rounded-2xl bg-slate-200 hover:bg-slate-300 font-black text-sm text-slate-700">-1</button>
-                    <button type="button" onclick="updateSportMatchScore('${escapeHTML(m.id)}', 'A', 1)" class="flex-1 h-11 px-3 rounded-2xl btn-fast-primary font-display font-black text-xs sm:text-sm shadow-sm">+1 ĐIỂM</button>
+                    <button type="button" onclick="updateSportMatchScore(${jsArg(m.id)}, 'A', -1)" class="w-10 h-11 rounded-2xl bg-slate-200 hover:bg-slate-300 font-black text-sm text-slate-700">-1</button>
+                    <button type="button" onclick="updateSportMatchScore(${jsArg(m.id)}, 'A', 1)" class="flex-1 h-11 px-3 rounded-2xl btn-fast-primary font-display font-black text-xs sm:text-sm shadow-sm">+1 ĐIỂM</button>
                 </div>
             ` : '';
 
             const ctrlB = canScore ? `
                 <div class="flex items-center justify-center gap-2 w-full">
-                    <button type="button" onclick="updateSportMatchScore('${escapeHTML(m.id)}', 'B', -1)" class="w-10 h-11 rounded-2xl bg-slate-200 hover:bg-slate-300 font-black text-sm text-slate-700">-1</button>
-                    <button type="button" onclick="updateSportMatchScore('${escapeHTML(m.id)}', 'B', 1)" class="flex-1 h-11 px-3 rounded-2xl btn-fast-orange font-display font-black text-xs sm:text-sm shadow-sm">+1 ĐIỂM</button>
+                    <button type="button" onclick="updateSportMatchScore(${jsArg(m.id)}, 'B', -1)" class="w-10 h-11 rounded-2xl bg-slate-200 hover:bg-slate-300 font-black text-sm text-slate-700">-1</button>
+                    <button type="button" onclick="updateSportMatchScore(${jsArg(m.id)}, 'B', 1)" class="flex-1 h-11 px-3 rounded-2xl btn-fast-orange font-display font-black text-xs sm:text-sm shadow-sm">+1 ĐIỂM</button>
                 </div>
             ` : '';
 
@@ -6313,4 +7344,77 @@ function renderSportTournamentView() {
             `;
         }).join('');
     }
+}
+
+
+// ==================== MIGRATION MỘT LẦN (chạy trong Console sau khi đăng nhập BTC) ====================
+// Dùng:  await migrateLegacyPublicFields()          -> chạy thử, chỉ in báo cáo (không ghi gì)
+//        await migrateLegacyPublicFields(true)      -> ghi thật
+// - Dựng lại phoneIndex/{sđt chuẩn hóa} = key từ delegates_private (bỏ các khóa băm SHA-256/fnv cũ)
+// - Dựng codeIndex/{mã} = key từ delegates
+// - Xóa các trường cũ không còn được phép ở nhánh công khai: phoneHash, phone, email, avatar, relatives, isMockData
+async function migrateLegacyPublicFields(apply = false) {
+    if (!requireAdminAuth('chạy migration dữ liệu cũ')) {
+        console.warn('[Migration] Dừng: chưa đăng nhập bằng tài khoản có custom claim admin=true (xem tools/set-admin-claim.js).');
+        return;
+    }
+    const [pubSnap, privSnap, idxSnap] = await Promise.all([
+        db.ref('delegates').once('value'),
+        db.ref('delegates_private').once('value'),
+        db.ref('phoneIndex').once('value')
+    ]);
+    const pub = pubSnap.val() || {};
+    const priv = privSnap.val() || {};
+    const oldIdx = idxSnap.val() || {};
+
+    const upd = {};
+    const phoneOwners = {};
+    const codeOwners = {};
+    const dupPhones = [];
+    const dupCodes = [];
+    const missingPhone = [];
+    const badCodes = [];
+
+    // Xóa mọi khóa phoneIndex cũ không phải dạng SĐT (khóa băm)
+    Object.keys(oldIdx).forEach(k => {
+        if (!/^0\d{9,10}$/.test(k)) upd['phoneIndex/' + k] = null;
+    });
+
+    for (const key of Object.keys(pub)) {
+        const rec = pub[key] || {};
+        const phKey = phoneIndexKey((priv[key] && priv[key].phone) || rec.phone);
+        if (phKey) {
+            if (phoneOwners[phKey] && phoneOwners[phKey] !== key) dupPhones.push([phKey, phoneOwners[phKey], key]);
+            else { phoneOwners[phKey] = key; upd['phoneIndex/' + phKey] = key; }
+        } else {
+            missingPhone.push(key);
+        }
+
+        const code = String(rec.code || '').trim().toUpperCase();
+        if (code && !/^FAST30-[0-9A-Z]{4,8}$/.test(code)) {
+            badCodes.push([key, code]);   // Rules chỉ nhận mã đúng dạng -> bỏ qua, BTC sửa tay
+        } else if (code) {
+            if (codeOwners[code] && codeOwners[code] !== key) dupCodes.push([code, codeOwners[code], key]);
+            else { codeOwners[code] = key; upd['codeIndex/' + code] = key; }
+        }
+
+        ['phoneHash', 'phone', 'email', 'avatar', 'relatives', 'isMockData'].forEach(f => {
+            if (rec[f] !== undefined) upd['delegates/' + key + '/' + f] = null;
+        });
+    }
+
+    console.log(`[Migration] ${Object.keys(pub).length} đại biểu · ${Object.keys(phoneOwners).length} SĐT · ${Object.keys(codeOwners).length} mã · ${Object.keys(upd).length} thao tác ghi`);
+    if (dupPhones.length) console.warn('[Migration] SĐT trùng (giữ bản đầu, cần BTC xử lý tay):', dupPhones);
+    if (dupCodes.length) console.warn('[Migration] Mã trùng (giữ bản đầu, cần BTC đổi mã tay):', dupCodes);
+    if (missingPhone.length) console.warn('[Migration] Không có SĐT hợp lệ:', missingPhone);
+    if (badCodes.length) console.warn('[Migration] Mã sai định dạng (không đưa vào codeIndex):', badCodes);
+
+    if (!apply) {
+        console.log('[Migration] Chạy thử xong. Gọi migrateLegacyPublicFields(true) để ghi thật.');
+        return { dupPhones, dupCodes, missingPhone, writes: Object.keys(upd).length };
+    }
+    await db.ref().update(upd);   // một lệnh atomic
+    console.log('[Migration] Đã ghi xong.');
+    showToast(`Migration xong: ${Object.keys(upd).length} thao tác ghi.`);
+    return { dupPhones, dupCodes, missingPhone, writes: Object.keys(upd).length };
 }
