@@ -504,6 +504,7 @@ auth.onAuthStateChanged(async (user) => {
     if (!isAdminLoggedIn && !isRefereeLoggedIn) sportRefereeMode = false;
     onAuthRoleChangedForDb();
     document.getElementById('admin-tools-panel')?.classList.toggle('hidden', !isAdminLoggedIn);
+    applyRefereeButtonsVisibility();
     applyRegistrationOpenUI();
 
     const statusBadge = document.getElementById('ld-auth-status-badge');
@@ -6963,6 +6964,13 @@ function toggleSportRefereeMode() {
         : '👁️ Đã tắt chế độ Trọng tài.');
 }
 
+// Nút Trọng tài chỉ hiện với tài khoản Trọng tài/BTC (khách không thấy)
+function applyRefereeButtonsVisibility() {
+    const allowed = isAdminLoggedIn || isRefereeLoggedIn;
+    ['st-referee-toggle-btn', 'st-referee-console-btn'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !allowed));
+    if (!allowed && typeof refConsole !== 'undefined' && refConsole.open) closeRefereeConsole();
+}
+
 function canEditCurrentSportRoster() {
     return isAdminLoggedIn;
 }
@@ -7335,6 +7343,7 @@ function renderSportTournamentView() {
             : 'px-4 py-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] text-amber-200 border border-fast-gold/50 text-xs font-extrabold transition';
         refBtn.textContent = sportRefereeMode ? '⚖️ Trọng tài: Đang bật chấm điểm' : '⚖️ Chế độ Trọng tài: Tắt';
     }
+    applyRefereeButtonsVisibility();
 
     const liveCount = st.matches.filter(m => m.isLive && !isSportMatchFinished(cfg, m)).length;
     document.getElementById('st-live-pill')?.classList.toggle('hidden', liveCount === 0);
