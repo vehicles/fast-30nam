@@ -94,7 +94,7 @@ async function editMatchStreamUrl(matchId) {
         showToast(clean ? `Đã gắn link phát trực tiếp cho ${m.id}.` : `Đã gỡ link phát trực tiếp của ${m.id}.`);
     } catch (e) {
         console.warn('[Live] Không lưu được link:', e?.code || e);
-        showToast('⚠️ Không lưu được link (cần tài khoản BTC và Rules mới nhất).');
+        showToast('⚠️ Không lưu được link. Hãy đăng nhập lại tài khoản BTC và kiểm tra mạng.');
     }
 }
 

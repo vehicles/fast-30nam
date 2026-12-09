@@ -18,12 +18,12 @@ Dành cho: Ban Tổ chức (BTC) và người phụ trách quay phim tại các 
 
 ## 1. Việc cần làm MỘT LẦN, trước sự kiện ít nhất 2 ngày
 
-### 1.1. Cập nhật Firebase Rules (người quản trị Firebase)
+### 1.1. (Nên làm, không bắt buộc) Cập nhật Firebase Rules
 1. Mở [Firebase Console](https://console.firebase.google.com) → project **f30n-d8bbb** → **Realtime Database** → tab **Rules**.
 2. Xóa toàn bộ nội dung cũ, dán nội dung file [`database.rules.delegates.json`](../database.rules.delegates.json) trong repo.
 3. Bấm **Publish**.
 
-> Nếu bỏ qua bước này, khi BTC gắn link web sẽ báo *"Không lưu được link"*.
+> Không cập nhật thì tính năng vẫn chạy bình thường. Rules mới chỉ siết thêm: chỉ BTC được gắn link (trọng tài không sửa được), link phải là https và tối đa 300 ký tự.
 
 ### 1.2. Chuẩn bị kênh YouTube
 1. Dùng một tài khoản Google của công ty, tạo hoặc chọn kênh YouTube (ví dụ "FAST 30 năm").
@@ -157,7 +157,7 @@ Link được chấp nhận:
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 |---|---|---|
 | Web báo *"Link không hợp lệ"* | Dán link kênh, link Studio hoặc link rút gọn | Dùng link **Chia sẻ** của buổi phát (mục 1.3) |
-| Web báo *"Không lưu được link"* | Chưa cập nhật Rules hoặc chưa đăng nhập BTC | Làm mục 1.1, đăng nhập lại tài khoản BTC |
+| Web báo *"Không lưu được link"* | Chưa đăng nhập tài khoản BTC, phiên đăng nhập hết hạn, hoặc mất mạng | Đăng nhập lại tài khoản BTC, kiểm tra mạng rồi thử lại |
 | Trình phát báo *"Video không khả dụng / không cho phép phát trên trang khác"* | Buổi phát tắt **Cho phép nhúng** | YouTube Studio → chi tiết buổi phát → bật **Cho phép nhúng** |
 | Trình phát báo *"Video riêng tư"* | Chế độ hiển thị đang là **Riêng tư** | Đổi sang **Không công khai** |
 | Màn hình đen, chữ *"Buổi phát trực tiếp sẽ bắt đầu sau…"* | Người quay chưa bắt đầu phát | Liên hệ người quay sân đó |
@@ -170,7 +170,7 @@ Link được chấp nhận:
 ## 9. Checklist nhanh
 
 **Trước sự kiện (D-2)**
-- [ ] Đã dán Rules mới lên Firebase (mục 1.1)
+- [ ] (Nên làm) Đã dán Rules mới lên Firebase (mục 1.1)
 - [ ] Kênh YouTube đã bật phát trực tiếp (mục 1.2)
 - [ ] Đã lên lịch buổi phát cho từng sân/buổi, đã bật **Cho phép nhúng**, chế độ **Không công khai** (mục 1.3)
 - [ ] Đã gửi riêng Stream key cho từng người quay
