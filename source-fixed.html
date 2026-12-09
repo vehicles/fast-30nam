@@ -2145,9 +2145,17 @@
         <div class="max-w-6xl w-full mx-auto flex items-center justify-between gap-3 text-white z-20">
             <span id="lightbox-counter" class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-amber-200">1 / 4</span>
             <div class="flex items-center gap-2">
-                <button type="button" onclick="toggleLightboxZoom()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition-colors">
-                    <span id="lightbox-zoom-label">Phóng to 1.8x</span>
-                </button>
+                <div class="flex items-center rounded-xl bg-white/15 border border-white/20 overflow-hidden" role="group" aria-label="Phóng to / thu nhỏ">
+                    <button type="button" id="lightbox-zoom-out" onclick="zoomLightbox(-1)" class="px-3 py-2 hover:bg-white/25 text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors" title="Thu nhỏ (phím -)" aria-label="Thu nhỏ">
+                        <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="zoomLightbox(0)" class="min-w-[3.5rem] px-2 py-2 hover:bg-white/25 font-mono text-xs font-bold text-amber-200 border-x border-white/15" title="Về kích thước gốc (phím 0)">
+                        <span id="lightbox-zoom-label">100%</span>
+                    </button>
+                    <button type="button" id="lightbox-zoom-in" onclick="zoomLightbox(1)" class="px-3 py-2 hover:bg-white/25 text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors" title="Phóng to (phím +)" aria-label="Phóng to">
+                        <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                    </button>
+                </div>
                 <button type="button" onclick="closeResortLightbox()" class="p-2.5 rounded-xl bg-white/15 hover:bg-fast-orange text-white transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
@@ -2157,8 +2165,8 @@
             <button type="button" onclick="changeLightboxSlide(-1)" class="absolute left-2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition">
                 <i data-lucide="chevron-left" class="w-6 h-6"></i>
             </button>
-            <div class="max-w-5xl max-h-[70vh] flex items-center justify-center overflow-hidden rounded-2xl">
-                <img id="lightbox-img" onclick="toggleLightboxZoom()" src="" alt="Xem ảnh lớn" class="max-h-[68vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl transition-transform duration-300 cursor-zoom-in">
+            <div id="lightbox-viewport" class="w-full max-w-6xl h-[70vh] flex items-center justify-center overflow-hidden rounded-2xl touch-none">
+                <img id="lightbox-img" src="" alt="Xem ảnh lớn" draggable="false" class="max-h-[68vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl select-none will-change-transform cursor-zoom-in">
             </div>
             <button type="button" onclick="changeLightboxSlide(1)" class="absolute right-2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition">
                 <i data-lucide="chevron-right" class="w-6 h-6"></i>
@@ -2167,6 +2175,7 @@
         <div class="max-w-3xl mx-auto text-center text-white z-20 pb-2">
             <h4 id="lightbox-title" class="font-display font-bold text-base sm:text-lg text-amber-200"></h4>
             <p id="lightbox-desc" class="text-xs sm:text-sm text-white/80 mt-1"></p>
+            <p class="text-[11px] text-white/45 mt-1.5">Nhấn đúp hoặc cuộn chuột để phóng to · Kéo để di chuyển · Chụm 2 ngón trên điện thoại</p>
         </div>
     </div>
 
@@ -2359,6 +2368,12 @@
             <div class="pointer-events-none absolute -bottom-28 -left-28 w-96 h-96 rounded-full bg-[#00B5BC]/20 blur-3xl z-0"></div>
 
             <canvas id="welcome-reel-fireworks-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0 opacity-80"></canvas>
+        <!-- Nút loa: luôn hiện khi vào màn trình chiếu (phím M) -->
+        <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-16 sm:bottom-20 z-40 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] shadow-xl backdrop-blur-md hover:bg-[#00282A] hover:border-[#FDE047] transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
+            <span class="snd-on inline-flex"><i data-lucide="volume-2" class="w-5 h-5"></i></span>
+            <span class="snd-off hidden inline-flex"><i data-lucide="volume-x" class="w-5 h-5"></i></span>
+            <span class="snd-hint text-xs font-bold">Âm thanh: Bật</span>
+        </button>
 
             <!-- Vùng kích hoạt trên cùng: Mặc định ẩn, đưa chuột vào mới hiện -->
             <div id="reel-top-zone" class="group fixed top-0 inset-x-0 z-30 pt-2 px-3 sm:px-6 pb-4 pointer-events-auto">
@@ -2506,6 +2521,12 @@
         </div>
 
         <canvas id="honor-slide-fireworks-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
+        <!-- Nút loa: luôn hiện khi vào màn trình chiếu (phím M) -->
+        <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-16 sm:bottom-20 z-40 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] shadow-xl backdrop-blur-md hover:bg-[#00282A] hover:border-[#FDE047] transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
+            <span class="snd-on inline-flex"><i data-lucide="volume-2" class="w-5 h-5"></i></span>
+            <span class="snd-off hidden inline-flex"><i data-lucide="volume-x" class="w-5 h-5"></i></span>
+            <span class="snd-hint text-xs font-bold">Âm thanh: Bật</span>
+        </button>
         <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden z-10">
             <div id="honor-slide-card-stage" class="w-full max-w-4xl mx-auto transition-all duration-500"></div>
         </div>

@@ -3692,7 +3692,55 @@ function updateReelMusicUI() {
     if (labelEl) {
         labelEl.textContent = reelMusicEnabled ? 'Nhạc nền: Bật' : 'Nhạc nền: Tắt';
     }
+    updateSlideSoundButtons();
 }
+
+// Nút loa nổi trên màn trình chiếu (slide chào mừng + thâm niên)
+let slideAudioBlocked = false;   // trình duyệt chặn tự phát nhạc -> cần 1 lần nhấn
+function updateSlideSoundButtons() {
+    const on = reelMusicEnabled && !slideAudioBlocked;
+    document.querySelectorAll('.slide-sound-btn').forEach(btn => {
+        btn.querySelector('.snd-on')?.classList.toggle('hidden', !on);
+        btn.querySelector('.snd-off')?.classList.toggle('hidden', on);
+        const hint = btn.querySelector('.snd-hint');
+        if (hint) hint.textContent = (reelMusicEnabled && slideAudioBlocked) ? 'Nhấn để bật âm thanh' : (on ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+        btn.classList.toggle('f30-pulse', reelMusicEnabled && slideAudioBlocked);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+}
+
+function markSlideAudioResult(err) {
+    slideAudioBlocked = Boolean(err && err.name === 'NotAllowedError');
+    updateSlideSoundButtons();
+}
+
+function isHonorSlideOpen() {
+    const m = document.getElementById('honor-slide-modal');
+    return Boolean(m && !m.classList.contains('hidden'));
+}
+
+function startHonorMusic() {
+    if (!reelMusicEnabled) return;
+    try {
+        const audioEl = ensureReelAudioElement(reelCustomObjectUrl || DEFAULT_REEL_MUSIC_URL);
+        if (!audioEl) return;
+        audioEl.play().then(() => markSlideAudioResult(null)).catch(markSlideAudioResult);
+    } catch (err) {
+        console.warn('[Âm thanh] Không phát được nhạc:', err);
+    }
+}
+
+function resumeSlideMusic() {
+    if (isHonorSlideOpen()) startHonorMusic();
+    else startReelMusic();
+}
+
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'm' || e.key === 'M') && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) {
+        const reelOpen = !document.getElementById('welcome-reel-modal')?.classList.contains('hidden');
+        if (reelOpen || isHonorSlideOpen()) { e.preventDefault(); toggleReelMusic(); }
+    }
+});
 
 async function playCelebrationChord() {
     if (!reelMusicEnabled || !reelPlaying) return;
@@ -3704,8 +3752,12 @@ async function playCelebrationChord() {
             if (audioEl && audioEl.paused) {
                 await audioEl.play();
             }
+            markSlideAudioResult(null);
             return;
-        } catch (_) {}
+        } catch (err) {
+            markSlideAudioResult(err);
+            if (slideAudioBlocked) return;   // chờ người dùng nhấn nút loa
+        }
     }
 
     try {
@@ -3774,10 +3826,17 @@ function stopReelMusic() {
 }
 
 function toggleReelMusic() {
+    if (reelMusicEnabled && slideAudioBlocked) {
+        // Nhạc đang bị trình duyệt chặn: lần nhấn này dùng để phát, không phải để tắt
+        slideAudioBlocked = false;
+        updateReelMusicUI();
+        resumeSlideMusic();
+        return;
+    }
     reelMusicEnabled = !reelMusicEnabled;
     updateReelMusicUI();
     if (reelMusicEnabled) {
-        startReelMusic();
+        resumeSlideMusic();
         showToast("Đã bật nhạc nền clip chào mừng");
     } else {
         stopReelMusic();
@@ -4179,28 +4238,137 @@ const mockupGallery = [
 
 let activeLightboxItems = resortGallery;
 let currentLightboxIndex = 0;
-let isLightboxZoomed = false;
+
+// Phóng to / thu nhỏ: nút −/+, cuộn chuột, chụm 2 ngón, nhấn đúp; kéo để di chuyển khi đang phóng to
+const LB_MIN_SCALE = 1;
+const LB_MAX_SCALE = 4;
+const LB_STEP = 1.25;
+const lbView = { scale: 1, x: 0, y: 0 };
+const lbPointers = new Map();
+let lbGesture = null;
+
+function applyLightboxTransform(animate = true) {
+    const img = document.getElementById('lightbox-img');
+    if (!img) return;
+    // Giới hạn kéo để ảnh không trôi ra khỏi khung
+    const vp = document.getElementById('lightbox-viewport');
+    if (vp && lbView.scale > 1) {
+        const maxX = Math.max(0, (img.offsetWidth * lbView.scale - vp.clientWidth) / 2);
+        const maxY = Math.max(0, (img.offsetHeight * lbView.scale - vp.clientHeight) / 2);
+        lbView.x = Math.max(-maxX, Math.min(maxX, lbView.x));
+        lbView.y = Math.max(-maxY, Math.min(maxY, lbView.y));
+    } else {
+        lbView.x = 0; lbView.y = 0;
+    }
+    img.style.transition = animate ? 'transform .22s ease-out' : 'none';
+    img.style.transform = `translate(${lbView.x}px, ${lbView.y}px) scale(${lbView.scale})`;
+    img.style.cursor = lbView.scale > 1 ? 'grab' : 'zoom-in';
+    const label = document.getElementById('lightbox-zoom-label');
+    if (label) label.textContent = `${Math.round(lbView.scale * 100)}%`;
+    const outBtn = document.getElementById('lightbox-zoom-out');
+    const inBtn = document.getElementById('lightbox-zoom-in');
+    if (outBtn) outBtn.disabled = lbView.scale <= LB_MIN_SCALE + 0.001;
+    if (inBtn) inBtn.disabled = lbView.scale >= LB_MAX_SCALE - 0.001;
+}
+
+function setLightboxScale(next, animate = true) {
+    const s = Math.max(LB_MIN_SCALE, Math.min(LB_MAX_SCALE, next));
+    // Giữ tâm hiện tại khi đổi tỉ lệ
+    const ratio = s / lbView.scale;
+    lbView.x *= ratio; lbView.y *= ratio;
+    lbView.scale = s;
+    applyLightboxTransform(animate);
+}
+
+function zoomLightbox(direction) {
+    if (direction === 0) return resetLightboxZoom();
+    setLightboxScale(direction > 0 ? lbView.scale * LB_STEP : lbView.scale / LB_STEP);
+}
 
 function resetLightboxZoom() {
-    isLightboxZoomed = false;
-    const img = document.getElementById('lightbox-img');
-    const label = document.getElementById('lightbox-zoom-label');
-    if (img) img.style.transform = 'scale(1)';
-    if (label) label.textContent = '';
+    lbView.scale = 1; lbView.x = 0; lbView.y = 0;
+    applyLightboxTransform(true);
 }
 
+// Giữ tên cũ cho các chỗ đang gọi
 function toggleLightboxZoom() {
-    const img = document.getElementById('lightbox-img');
-    const label = document.getElementById('lightbox-zoom-label');
-    if (!img) return;
-    isLightboxZoomed = !isLightboxZoomed;
-    img.style.transform = isLightboxZoomed ? 'scale(1.8)' : 'scale(1)';
-    if (label) label.textContent = isLightboxZoomed ? '' : '';
+    if (lbView.scale > 1) resetLightboxZoom();
+    else setLightboxScale(2);
 }
+
+function initLightboxGestures() {
+    const vp = document.getElementById('lightbox-viewport');
+    const img = document.getElementById('lightbox-img');
+    if (!vp || !img || vp.dataset.gestures) return;
+    vp.dataset.gestures = '1';
+
+    vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        setLightboxScale(lbView.scale * (e.deltaY < 0 ? 1.12 : 1 / 1.12), false);
+    }, { passive: false });
+
+    img.addEventListener('dblclick', toggleLightboxZoom);
+
+    vp.addEventListener('pointerdown', (e) => {
+        lbPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        vp.setPointerCapture?.(e.pointerId);
+        if (lbPointers.size === 2) {
+            const [a, b] = [...lbPointers.values()];
+            lbGesture = { type: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y), scale: lbView.scale };
+        } else if (lbView.scale > 1) {
+            lbGesture = { type: 'pan', sx: e.clientX, sy: e.clientY, ox: lbView.x, oy: lbView.y };
+            img.style.cursor = 'grabbing';
+        } else {
+            lbGesture = { type: 'swipe', sx: e.clientX, sy: e.clientY };
+        }
+    });
+
+    vp.addEventListener('pointermove', (e) => {
+        if (!lbPointers.has(e.pointerId)) return;
+        lbPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (lbGesture?.type === 'pinch' && lbPointers.size === 2) {
+            const [a, b] = [...lbPointers.values()];
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (lbGesture.dist > 0) setLightboxScale(lbGesture.scale * d / lbGesture.dist, false);
+        } else if (lbGesture?.type === 'pan') {
+            lbView.x = lbGesture.ox + (e.clientX - lbGesture.sx);
+            lbView.y = lbGesture.oy + (e.clientY - lbGesture.sy);
+            applyLightboxTransform(false);
+        }
+    });
+
+    const end = (e) => {
+        if (lbGesture?.type === 'swipe' && lbPointers.size === 1) {
+            const dx = e.clientX - lbGesture.sx, dy = e.clientY - lbGesture.sy;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) changeLightboxSlide(dx < 0 ? 1 : -1);
+        }
+        lbPointers.delete(e.pointerId);
+        if (lbPointers.size === 0) {
+            lbGesture = null;
+            applyLightboxTransform(true);
+        }
+    };
+    vp.addEventListener('pointerup', end);
+    vp.addEventListener('pointercancel', end);
+}
+
+document.addEventListener('keydown', (e) => {
+    const box = document.getElementById('resort-lightbox');
+    if (!box || box.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeResortLightbox();
+    else if (e.key === 'ArrowRight') changeLightboxSlide(1);
+    else if (e.key === 'ArrowLeft') changeLightboxSlide(-1);
+    else if (e.key === '+' || e.key === '=') zoomLightbox(1);
+    else if (e.key === '-' || e.key === '_') zoomLightbox(-1);
+    else if (e.key === '0') zoomLightbox(0);
+    else return;
+    e.preventDefault();
+});
 
 function renderLightboxSlide() {
     const item = activeLightboxItems[currentLightboxIndex];
     if (!item) return;
+    initLightboxGestures();
     resetLightboxZoom();
     document.getElementById('lightbox-img').src = item.src;
     document.getElementById('lightbox-title').textContent = item.title;
@@ -6185,6 +6353,8 @@ function openHonorSlideModal(milestone = 'ALL', startIndex = 0) {
     document.body.style.overflow = 'hidden';
     if (!honorFx && window.F30Fx) honorFx = F30Fx.ambient('honor-slide-fireworks-canvas', { palette: 'gold', every: [1600, 3600] });
     honorFx?.start();
+    startHonorMusic();
+    updateSlideSoundButtons();
     renderCurrentHonorSlide(true);
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
@@ -6193,6 +6363,7 @@ function closeHonorSlideModal() {
     honorSlidePlaying = false;
     stopHonorSlideTimer();
     honorFx?.stop();
+    stopReelMusic();
     document.getElementById('honor-slide-modal')?.classList.add('hidden');
     document.body.style.overflow = '';
 }
