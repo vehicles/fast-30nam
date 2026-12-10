@@ -6461,7 +6461,7 @@ const FAST_STORIES = [
         category: 'CON NGƯỜI FAST · KỶ YẾU 30 NĂM',
         title: 'Ba Thập Kỷ Xoay Vần: Chuyện Về Những Mái Đầu Muối Tiêu Và Ngọn Lửa Bất Biến Tại FAST',
         excerpt: 'Từ những hạt mầm gian khó năm 1997, câu chuyện về anh Nguyễn Đông Phong (anh PhongNĐ) đến sự trưởng thành của "Tứ trụ" Kinh doanh – Lập trình – Triển khai – Bảo hành.',
-        coverImage: 'assets/fast30-banner.webp',
+        coverImage: 'assets/phongnd.webp',
         date: 'Kỷ niệm 30 năm FAST (1997 – 2027)',
         readTime: '6 phút đọc',
         author: 'Ban Truyền thông F30N',
@@ -6548,9 +6548,7 @@ const FAST_STORIES = [
                     'Hỡi các chiến binh Faster! Hành trình phía trước của kỷ nguyên số đang mở ra với những đỉnh cao mới đầy thách thức. Hãy giữ vững sự kiêu hãnh trong tim, phát huy tối đa nội lực "Am hiểu nghiệp vụ" và thắp sáng hơn nữa ngọn lửa "Tận tâm đồng hành". Sát cánh bên nhau, chúng ta nhất định sẽ viết tiếp những trang sử mới còn rực rỡ và tự hào hơn nữa!',
                     'Cảm ơn các bạn, vì đã là một phần tài sản vô giá của FAST 30 năm!'
                 ],
-                images: [
-                    { src: 'assets/fast30-banner.webp', title: 'FAST 30 năm — Am hiểu nghiệp vụ, Tận tâm đồng hành', caption: 'Dòng chữ FAST 30N kết từ những con người FAST: cùng nhau viết tiếp hành trình 1997 – 2027.' }
-                ]
+                images: []
             }
         ]
     }
