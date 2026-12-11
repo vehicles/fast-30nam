@@ -164,7 +164,7 @@ function refreshStreamViewerInfo() {
     const st = sportTournamentsData[activeSportTourney];
     const m = st?.matches.find(x => x.id === streamViewerMatchId);
     if (!m) return;
-    const cfg = SPORT_DISCIPLINE_CONFIG[activeSportTourney];
+    const cfg = getSportCfg(activeSportTourney);
     const finished = isSportMatchFinished(cfg, m);
     const tA = st.teams[m.teamA]?.name || m.teamA;
     const tB = st.teams[m.teamB]?.name || m.teamB;
