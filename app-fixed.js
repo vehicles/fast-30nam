@@ -3,16 +3,74 @@ if (typeof lucide !== 'undefined') {
 }
 
 // ==================== 1. CẤU HÌNH FIREBASE & AUTH (GÓI FREE - KHÔNG DÙNG STORAGE) ====================
-const firebaseConfig = {
-    apiKey: "AIzaSyDUXz9T2XINIr6qOjByydHybTa6beAp6VQ",
-    authDomain: "f30n-d8bbb.firebaseapp.com",
-    projectId: "f30n-d8bbb",
-    databaseURL: "https://f30n-d8bbb-default-rtdb.asia-southeast1.firebasedatabase.app",
-    storageBucket: "f30n-d8bbb.firebasestorage.app",
-    messagingSenderId: "621913206924",
-    appId: "1:621913206924:web:2693c873d3c41607988ba9",
-    measurementId: "G-2MMY8X3CPX"
+// MÔI TRƯỜNG: 'demo' = bản thử nghiệm (dữ liệu giả, project fast-30nam-demo) · 'prod' = bản chạy thật (project f30n-d8bbb).
+// Đổi bằng tools/build-env.js (node tools/build-env.js demo|prod) hoặc sửa tay dòng dưới.
+// Hai môi trường dùng HAI Firebase project khác nhau để dữ liệu demo không lẫn vào dữ liệu thật.
+const APP_ENV = 'prod';
+const FIREBASE_CONFIGS = {
+    // Bản DEMO (dữ liệu giả): project riêng fast-30nam-demo
+    demo: {
+        apiKey: "AIzaSyBIQh4ICQhR2UMwdl3JzEQ0ufjUt9zvr-E",
+        authDomain: "fast-30nam-demo.firebaseapp.com",
+        projectId: "fast-30nam-demo",
+        // Realtime Database của project demo (tạo ở Console > Build > Realtime Database).
+        // Nếu khác region, chép đúng URL hiển thị trên trang Data của Console.
+        databaseURL: "https://fast-30nam-demo-default-rtdb.asia-southeast1.firebasedatabase.app",
+        storageBucket: "fast-30nam-demo.firebasestorage.app",
+        messagingSenderId: "109321306378",
+        appId: "1:109321306378:web:2457478b81d426ccb73af3",
+        measurementId: "G-G1C80V8YLX"
+    },
+    // Bản THẬT: project f30n-d8bbb (hiện đang chứa dữ liệu thử, cần dọn sạch trước khi mở đăng ký thật)
+    prod: {
+        apiKey: "AIzaSyDUXz9T2XINIr6qOjByydHybTa6beAp6VQ",
+        authDomain: "f30n-d8bbb.firebaseapp.com",
+        projectId: "f30n-d8bbb",
+        databaseURL: "https://f30n-d8bbb-default-rtdb.asia-southeast1.firebasedatabase.app",
+        storageBucket: "f30n-d8bbb.firebasestorage.app",
+        messagingSenderId: "621913206924",
+        appId: "1:621913206924:web:2693c873d3c41607988ba9",
+        measurementId: "G-2MMY8X3CPX"
+    }
 };
+// Link biểu mẫu góp ý hiển thị trên bản demo (Google Form / MS Forms). Để trống = ẩn nút "Góp ý".
+const FEEDBACK_FORM_URL = '';
+
+const firebaseConfig = FIREBASE_CONFIGS[APP_ENV];
+const IS_DEMO_ENV = APP_ENV === 'demo';
+const FIREBASE_CONFIG_READY = !Object.values(firebaseConfig).some(v => String(v).includes('REPLACE'));
+if (!FIREBASE_CONFIG_READY) {
+    console.error('[F30N] Chưa điền cấu hình Firebase cho môi trường "' + APP_ENV + '" (FIREBASE_CONFIGS). Web sẽ không kết nối được dữ liệu.');
+}
+
+// Dải nhắc "BẢN DEMO" để không ai nhập thông tin thật vào bản thử nghiệm
+(function showEnvBanner() {
+    const mount = () => {
+        if (!document.body || document.getElementById('f30n-env-banner')) return;
+        const bar = document.createElement('div');
+        bar.id = 'f30n-env-banner';
+        bar.setAttribute('role', 'status');
+        bar.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:45;max-width:calc(100vw - 16px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-radius:12px;font:600 12px/1.3 system-ui,sans-serif;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);';
+        if (!FIREBASE_CONFIG_READY) {
+            bar.style.background = '#be123c';
+            bar.textContent = '⚠️ Chưa cấu hình Firebase cho môi trường "' + APP_ENV + '".';
+        } else if (IS_DEMO_ENV) {
+            bar.style.background = '#b45309';
+            const msg = document.createElement('span');
+            msg.textContent = '🧪 BẢN DEMO – dữ liệu thử nghiệm, vui lòng KHÔNG nhập thông tin thật.';
+            bar.appendChild(msg);
+            if (FEEDBACK_FORM_URL) {
+                const a = document.createElement('a');
+                a.href = FEEDBACK_FORM_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.textContent = 'Góp ý →';
+                a.style.cssText = 'color:#fde047;text-decoration:underline;';
+                bar.appendChild(a);
+            }
+        } else { return; }
+        document.body.appendChild(bar);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
 
 if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
@@ -2148,7 +2206,7 @@ function renderSportsPagination(totalItems) {
     for (let p = 1; p <= totalPages; p++) {
         const isActive = p === currentSportPage;
         btnsHtml += `
-            <button type="button" onclick="goToSportPage(${p})" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
+            <button type="button" onclick="goToSportPage(${p})" aria-label="Trang ${p}" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
                 ${p}
             </button>
         `;
@@ -2180,10 +2238,10 @@ function buildPortraitMemberCardHtml(item, badgeLabel, badgeClass = 'bg-[#00686B
             <div>
                 <div class="aspect-square w-full bg-slate-100 relative overflow-hidden">
                     <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || '')}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                    <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs ${badgeClass}">
+                    <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-xs font-extrabold shadow-xs ${badgeClass}">
                         ${escapeHTML(badgeLabel)}
                     </span>
-                    ${busLabel ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-[#00282A]/85 text-[#FDE047] font-mono text-[10px] font-bold">${escapeHTML(busLabel)}</span>` : ''}
+                    ${busLabel ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-[#00282A]/85 text-[#FDE047] font-mono text-xs font-bold">${escapeHTML(busLabel)}</span>` : ''}
                 </div>
                 <div class="p-3 space-y-0.5">
                     <h3 class="font-display font-extrabold text-sm text-fast-dark leading-snug line-clamp-1">${escapeHTML(item.name || '')}</h3>
@@ -2333,7 +2391,7 @@ function buildStandingsTableHtml(sportTitle, athletes) {
                 ${branches.map((br, i) => `
                     <div class="p-3.5 rounded-2xl bg-fast-body border border-fast-border flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase text-fast-primary">#${i + 1}</span>
+                            <span class="text-xs font-extrabold uppercase text-fast-primary">#${i + 1}</span>
                             <div class="font-bold text-fast-dark">${escapeHTML(br.name)}</div>
                         </div>
                         <span class="px-2.5 py-1 rounded-xl bg-fast-dark text-white font-mono font-extrabold">${br.count} VĐV</span>
@@ -2403,7 +2461,7 @@ function buildBadmintonBracketAndScheduleHtml(athletes) {
                     <div class="p-3.5 rounded-2xl bg-fast-body border border-fast-border space-y-1">
                         <div class="flex items-center justify-between font-extrabold text-fast-dark">
                             <span>Cặp #${idx + 1}</span>
-                            <span class="px-2 py-0.5 rounded-lg bg-fast-primary/10 text-fast-primary text-[10px]">${escapeHTML(pr.type)}</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-fast-primary/10 text-fast-primary text-xs">${escapeHTML(pr.type)}</span>
                         </div>
                         <div class="font-semibold text-fast-textMain">${escapeHTML(pr.p1.name)} <span class="text-[11px] text-fast-textMuted">(${getMemberBranch(pr.p1)})</span></div>
                         ${pr.p2 ? `<div class="font-semibold text-fast-textMain">${escapeHTML(pr.p2.name)} <span class="text-[11px] text-fast-textMuted">(${getMemberBranch(pr.p2)})</span></div>` : `<div class="italic text-slate-400">Chờ ghép / Dự bị</div>`}
@@ -2457,9 +2515,9 @@ function renderSportDisciplinePanel(sportName, athletes) {
                     <h3 class="font-display font-extrabold text-lg sm:text-xl">Cổng Giải Đấu Pickleball FAST 30</h3>
                     <p class="text-xs text-teal-50/90">Xem chi tiết giải đấu, thể thức & bảng đấu Pickleball tại trang riêng của môn.</p>
                 </div>
-                <a href="${PICKLEBALL_EXTERNAL_URL}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl btn-fast-orange text-xs sm:text-sm font-extrabold shadow-md shrink-0 text-center">
-                    Mở trang Pickleball FAST 30 ↗
-                </a>
+                <button type="button" onclick="openSportTournamentPage('Pickleball')" class="px-5 py-3 rounded-2xl btn-fast-orange text-xs sm:text-sm font-extrabold shadow-md shrink-0 text-center">
+                    Mở trang giải Pickleball FAST 30 →
+                </button>
             </div>
             ${buildStandingsTableHtml('Pickleball', athletes)}
         `;
@@ -2747,7 +2805,7 @@ function renderLogisticsSummary() {
             <div class="p-3.5 rounded-2xl bg-fast-body border border-fast-border space-y-1">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-xs font-extrabold text-fast-dark">${b.title}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800">${estBuses} xe 45 chỗ</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800">${estBuses} xe 45 chỗ</span>
                 </div>
                 <div class="text-lg font-black text-fast-primary">${sum} người</div>
                 <div class="text-[11px] text-slate-600">${st.cbnv} CBNV · ${st.rels} người thân · ${b.startHint}</div>
@@ -2816,7 +2874,7 @@ function renderDelegatesPagination(totalItems) {
     for (let p = 1; p <= totalPages; p++) {
         const isActive = p === currentDelegatePage;
         btnsHtml += `
-            <button type="button" onclick="goToDelegatePage(${p})" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
+            <button type="button" onclick="goToDelegatePage(${p})" aria-label="Trang ${p}" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
                 ${p}
             </button>
         `;
@@ -3719,7 +3777,7 @@ function ensureReelAudioElement(srcUrl) {
         reelCustomAudio = new Audio();
         reelCustomAudio.loop = true;
         reelCustomAudio.volume = 0.65;
-        reelCustomAudio.preload = 'auto';
+        reelCustomAudio.preload = 'none';   // chỉ tải khi người dùng bấm phát
     }
     if (reelCustomAudio.src !== new URL(srcUrl, window.location.href).href) {
         reelCustomAudio.src = srcUrl;
@@ -4064,7 +4122,7 @@ function renderCurrentReelSlide(restartTimer = true) {
             </div>
 
             <div class="relative z-10 text-center md:text-left max-w-2xl space-y-1.5 sm:space-y-3 pt-2 md:pt-0">
-                <span class="inline-block px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-white/15 border border-[#FDE047]/50 text-[#FDE047] text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                <span class="inline-block px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-white/15 border border-[#FDE047]/50 text-[#FDE047] text-xs sm:text-xs font-extrabold uppercase tracking-wider">
                     CHÀO MỪNG FASTer · CHI NHÁNH ${escapeHTML(branch)}
                 </span>
                 <h2 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-6xl text-white leading-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
@@ -4514,7 +4572,7 @@ function renderBCD() {
         depEl.innerHTML = bcdData.deputies.map(d => `
             <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-xs flex flex-col justify-between space-y-3">
                 <div>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E0F2F1] text-[#00686B] text-[10px] font-extrabold uppercase">${d.role}</span>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E0F2F1] text-[#00686B] text-xs font-extrabold uppercase">${d.role}</span>
                     <h4 class="font-extrabold text-[#1E293B] text-base mt-1">${d.name}</h4>
                     <p class="text-xs text-[#64748B]">${d.sub}</p>
                 </div>
@@ -4532,7 +4590,7 @@ function renderBCD() {
             <div class="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs flex flex-col justify-between space-y-4">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${m.badgeColor}">THÀNH VIÊN BCĐ</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase ${m.badgeColor}">THÀNH VIÊN BCĐ</span>
                         <span class="px-3 py-1 rounded-full text-[11px] font-bold ${m.tagColor}">${m.tag}</span>
                     </div>
                     <h4 class="text-lg font-extrabold text-[#00686B]">${m.name}</h4>
@@ -4858,7 +4916,7 @@ function updateWinnerHistoryUI() {
                 : winners.map(w => {
                     const keyOrCode = String(w.firebaseKey || w.id || w.code || '');
                     const removeBtn = isAdminLoggedIn
-                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
+                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" aria-label="Xóa riêng kết quả này" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
                         : '';
                     return `
                         <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="cursor-pointer p-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] border border-[#FDE047]/35 flex items-center justify-between gap-2 text-xs transition">
@@ -5007,7 +5065,9 @@ function matchesSearch(targetText, rawQuery) {
 }
 
 function escapeCsvCell(val) {
-    const str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+    let str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+    // Chống CSV/Formula injection: ô bắt đầu bằng = + - @ hoặc tab sẽ bị Excel hiểu là công thức
+    if (/^[=+\-@\t]/.test(str)) str = "'" + str;
     if (/[",\n;]/.test(str)) {
         return `"${str.replace(/"/g, '""')}"`;
     }
@@ -5678,7 +5738,7 @@ function buildHonorCardContentHtml(milestone, activeIdx) {
             previewHtml = `
                 <div class="w-full h-full flex flex-col items-center justify-center p-5 text-center text-white"
                      style="background: radial-gradient(circle at 85% 15%, rgba(253, 224, 71, 0.22), transparent 48%), linear-gradient(145deg, #003437 0%, #00585B 55%, #007276 100%);">
-                    <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#FDE047] mb-1.5">THẺ VINH DANH</span>
+                    <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#FDE047] mb-1.5">THẺ VINH DANH</span>
                     <div class="font-display font-extrabold text-xl sm:text-2xl text-white leading-snug line-clamp-2">${escapeHTML(activeEntry.name)}</div>
                 </div>
             `;
@@ -5696,14 +5756,14 @@ function buildHonorCardContentHtml(milestone, activeIdx) {
     }
 
     const countChip = total > 0
-        ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] text-[10px] font-extrabold backdrop-blur-sm">${safeIdx + 1} / ${total} FASTer</span>`
-        : `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-black/40 text-white/90 text-[10px] font-bold backdrop-blur-sm">0 FASTer</span>`;
+        ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] text-xs font-extrabold backdrop-blur-sm">${safeIdx + 1} / ${total} FASTer</span>`
+        : `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-black/40 text-white/90 text-xs font-bold backdrop-blur-sm">0 FASTer</span>`;
 
     return `
         <div>
             <div class="h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
                 ${previewHtml}
-                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg ${meta.badgeBg} text-[10px] font-extrabold shadow-xs">${meta.badge}</span>
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg ${meta.badgeBg} text-xs font-extrabold shadow-xs">${meta.badge}</span>
                 ${countChip}
             </div>
             <h3 class="font-display font-bold text-lg text-fast-dark mb-1">${meta.title}</h3>
@@ -6609,10 +6669,10 @@ function renderStoriesList() {
                 <div>
                     <div class="h-52 bg-fast-body relative overflow-hidden border-b border-fast-border">
                         <img loading="lazy" decoding="async" src="${escapeHTML(st.coverImage)}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80';" alt="${escapeHTML(st.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-fast-dark/90 text-[#FDE047] text-[10px] font-extrabold uppercase tracking-wider">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-fast-dark/90 text-[#FDE047] text-xs font-extrabold uppercase tracking-wider">
                             ${escapeHTML(st.category)}
                         </span>
-                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold backdrop-blur-sm">
+                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-xs font-bold backdrop-blur-sm">
                             📷 ${imgCount} ảnh · ${escapeHTML(st.readTime)}
                         </span>
                     </div>
@@ -7404,15 +7464,15 @@ function renderSportTournamentView() {
             const team = st.teams[b.code];
             const members = b.members;
             const renameBtn = isAdminLoggedIn
-                ? `<button type="button" onclick="renameSportTeam('${b.code}')" title="Đổi tên đội" class="text-xs text-slate-400 hover:text-fast-primary">✏️</button>`
+                ? `<button type="button" onclick="renameSportTeam('${b.code}')" title="Đổi tên đội" aria-label="Đổi tên đội" class="text-xs text-slate-400 hover:text-fast-primary">✏️</button>`
                 : '';
 
             const rowsHtml = members.map((m, idx) => {
                 const athKey = String(m.firebaseKey || m.id);
                 const moveBtns = editable ? `
                     <div class="flex flex-col gap-0.5 shrink-0">
-                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▲</button>
-                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, 1)" ${idx === members.length - 1 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▼</button>
+                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, -1)" aria-label="Chuyển lên" ${idx === 0 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-xs font-black leading-none flex items-center justify-center">▲</button>
+                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, 1)" aria-label="Chuyển xuống" ${idx === members.length - 1 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-xs font-black leading-none flex items-center justify-center">▼</button>
                     </div>
                 ` : '';
 
@@ -7429,7 +7489,7 @@ function renderSportTournamentView() {
                             <img src="${getDelegateAvatarSrc(m)}" ${getAvatarImgAttrs(m)} alt="${escapeHTML(m.name)}" class="w-10 h-10 rounded-xl object-cover border border-fast-gold/60 bg-white shrink-0">
                             <div class="min-w-0 flex-1">
                                 <div class="font-bold text-xs sm:text-sm text-fast-textMain truncate">${escapeHTML(m.name)}</div>
-                                <div class="text-[10px] text-fast-textMuted font-mono truncate">${escapeHTML(m.code || '')} · ${escapeHTML(m.role || b.code)}</div>
+                                <div class="text-xs text-fast-textMuted font-mono truncate">${escapeHTML(m.code || '')} · ${escapeHTML(m.role || b.code)}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
@@ -7444,7 +7504,7 @@ function renderSportTournamentView() {
                 <div class="bg-fast-card rounded-3xl p-5 border border-fast-border shadow-sm space-y-4">
                     <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-fast-primary">${escapeHTML(team.badge)}</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-fast-primary">${escapeHTML(team.badge)}</span>
                             <div class="flex items-center gap-1.5 mt-0.5">
                                 <h3 class="font-display font-extrabold text-lg text-fast-dark">${escapeHTML(team.name)}</h3>
                                 ${renameBtn}
