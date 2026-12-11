@@ -4,7 +4,7 @@ Mục tiêu: dữ liệu thử nghiệm không lẫn vào dữ liệu đăng ký
 
 | | DEMO | THẬT (prod) |
 |---|---|---|
-| Firebase project | `f30n-d8bbb` (project hiện tại) | project MỚI (tạo ở bước 1) |
+| Firebase project | `fast-30nam-demo` | `f30n-d8bbb` (project hiện tại, đang chứa dữ liệu thử — dọn sạch trước khi mở đăng ký thật) |
 | Địa chỉ | ví dụ `f30n-demo.web.app` | `f30n.fast.com.vn` |
 | Dữ liệu | chỉ dữ liệu giả | dữ liệu thật |
 | Công cụ tìm kiếm | chặn (`noindex`, `robots.txt`) | cho phép |
@@ -24,7 +24,11 @@ Mục tiêu: dữ liệu thử nghiệm không lẫn vào dữ liệu đăng ký
    - **GitHub Pages:** mỗi môi trường một repo (ví dụ `fast-30nam` cho thật, `fast-30nam-demo` cho demo); đẩy nội dung thư mục `dist/<env>` lên nhánh được publish.
 7. **Domain:** trỏ `f30n.fast.com.vn` sang bản THẬT khi mở đăng ký. Thêm domain đó vào Authentication → Settings → Authorized domains của project thật.
 
-Hiện tại `APP_ENV` trong `app-fixed.js` đang là `demo`, nên bản đang chạy vẫn dùng project `f30n-d8bbb` và hiện dải "BẢN DEMO".
+Mã nguồn trong repo đặt `APP_ENV = 'prod'` (dùng `f30n-d8bbb`, như site hiện tại). Bản demo được sinh bằng `node tools/build-env.js demo`, tự đổi sang `demo` (project `fast-30nam-demo`, có dải "BẢN DEMO").
+
+**Project demo cần bật trong Console:** Realtime Database (region `asia-southeast1`, nếu chọn region khác thì sửa `databaseURL` ở khối `demo`), Authentication > Email/Password, và Authentication > Anonymous nếu muốn thử tính năng tự sửa. Dán `database.rules.delegates.json` vào Rules rồi Publish.
+
+**Công cụ trong `tools/`:** mặc định trỏ vào `f30n-d8bbb`. Chạy với project demo bằng `F30N_DB_URL=https://fast-30nam-demo-default-rtdb.asia-southeast1.firebasedatabase.app node tools/<script>.js` cùng `service-account.json` của project demo.
 
 ## A2. Giới hạn API key theo domain (mỗi project làm riêng)
 

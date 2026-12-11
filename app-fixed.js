@@ -3,12 +3,26 @@ if (typeof lucide !== 'undefined') {
 }
 
 // ==================== 1. CẤU HÌNH FIREBASE & AUTH (GÓI FREE - KHÔNG DÙNG STORAGE) ====================
-// MÔI TRƯỜNG: 'demo' = bản thử nghiệm (dữ liệu giả) · 'prod' = bản chạy thật.
+// MÔI TRƯỜNG: 'demo' = bản thử nghiệm (dữ liệu giả, project fast-30nam-demo) · 'prod' = bản chạy thật (project f30n-d8bbb).
 // Đổi bằng tools/build-env.js (node tools/build-env.js demo|prod) hoặc sửa tay dòng dưới.
 // Hai môi trường dùng HAI Firebase project khác nhau để dữ liệu demo không lẫn vào dữ liệu thật.
-const APP_ENV = 'demo';
+const APP_ENV = 'prod';
 const FIREBASE_CONFIGS = {
+    // Bản DEMO (dữ liệu giả): project riêng fast-30nam-demo
     demo: {
+        apiKey: "AIzaSyBIQh4ICQhR2UMwdl3JzEQ0ufjUt9zvr-E",
+        authDomain: "fast-30nam-demo.firebaseapp.com",
+        projectId: "fast-30nam-demo",
+        // Realtime Database của project demo (tạo ở Console > Build > Realtime Database).
+        // Nếu khác region, chép đúng URL hiển thị trên trang Data của Console.
+        databaseURL: "https://fast-30nam-demo-default-rtdb.asia-southeast1.firebasedatabase.app",
+        storageBucket: "fast-30nam-demo.firebasestorage.app",
+        messagingSenderId: "109321306378",
+        appId: "1:109321306378:web:2457478b81d426ccb73af3",
+        measurementId: "G-G1C80V8YLX"
+    },
+    // Bản THẬT: project f30n-d8bbb (hiện đang chứa dữ liệu thử, cần dọn sạch trước khi mở đăng ký thật)
+    prod: {
         apiKey: "AIzaSyDUXz9T2XINIr6qOjByydHybTa6beAp6VQ",
         authDomain: "f30n-d8bbb.firebaseapp.com",
         projectId: "f30n-d8bbb",
@@ -17,17 +31,6 @@ const FIREBASE_CONFIGS = {
         messagingSenderId: "621913206924",
         appId: "1:621913206924:web:2693c873d3c41607988ba9",
         measurementId: "G-2MMY8X3CPX"
-    },
-    // Điền khi tạo Firebase project cho bản thật (Console > Project settings > Your apps > Web app)
-    prod: {
-        apiKey: "REPLACE_PROD_API_KEY",
-        authDomain: "REPLACE_PROD_PROJECT.firebaseapp.com",
-        projectId: "REPLACE_PROD_PROJECT",
-        databaseURL: "https://REPLACE_PROD_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
-        storageBucket: "REPLACE_PROD_PROJECT.firebasestorage.app",
-        messagingSenderId: "REPLACE",
-        appId: "REPLACE",
-        measurementId: ""
     }
 };
 // Link biểu mẫu góp ý hiển thị trên bản demo (Google Form / MS Forms). Để trống = ẩn nút "Góp ý".

@@ -15,7 +15,7 @@ const crypto = require('crypto');
 const admin = require('firebase-admin');
 admin.initializeApp({
     credential: admin.credential.cert(require(path.join(__dirname, 'service-account.json'))),
-    databaseURL: 'https://f30n-d8bbb-default-rtdb.asia-southeast1.firebasedatabase.app'
+    databaseURL: process.env.F30N_DB_URL || 'https://f30n-d8bbb-default-rtdb.asia-southeast1.firebasedatabase.app'
 });
 const db = admin.database();
 const APPLY = process.argv.includes('--apply');
