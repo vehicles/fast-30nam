@@ -503,6 +503,7 @@ auth.onAuthStateChanged(async (user) => {
     }
     if (!isAdminLoggedIn && !isRefereeLoggedIn) sportRefereeMode = false;
     onAuthRoleChangedForDb();
+    if (currentPageView === 'sportTourney') renderSportTournamentView();   // hiện/ẩn bảng thể thức BTC
     document.getElementById('admin-tools-panel')?.classList.toggle('hidden', !isAdminLoggedIn);
     applyRefereeButtonsVisibility();
     applyRegistrationOpenUI();
@@ -6894,13 +6895,16 @@ db.ref('f30nSportTournaments').on('value', (snap) => {
                         FSG: Array.isArray(val[sp].customOrder?.FSG) ? val[sp].customOrder.FSG : []
                     },
                     removedIds: Array.isArray(val[sp].removedIds) ? val[sp].removedIds : [],
-                    matches: mergeRemoteMatches(base.matches, val[sp].matches)
+                    // Đã có thể thức do BTC chọn -> lịch là lịch BTC tạo, không trộn với lịch mặc định
+                    matches: mergeRemoteMatches(val[sp].fmt ? [] : base.matches, val[sp].matches)
                 };
+                if (val[sp].fmt && typeof val[sp].fmt === 'object') sportTournamentsData[sp].fmt = val[sp].fmt;
             }
         });
     }
     if (currentPageView === 'sportTourney') {
         renderSportTournamentView();
+        if (typeof htRenderFormatPanel === 'function') htRenderFormatPanel();
     }
     if (typeof renderRefereeConsole === 'function') renderRefereeConsole(true);
     if (typeof refreshStreamViewerInfo === 'function') refreshStreamViewerInfo();
@@ -7119,12 +7123,15 @@ function getRollingPairForSportTeam(sportName, branchCode, waveIndex) {
     };
 }
 
+// Thể thức (điểm chạm, thắng cách 2, trận quyết định) lấy từ getSportCfg (hoithao-formats.js)
 function isSportMatchFinished(cfg, m) {
     if (cfg.allowDraw) {
         return Boolean(m.finished);
     }
-    const target = Number(cfg.winScore) || 45;
-    return (Number(m.scoreA) || 0) >= target || (Number(m.scoreB) || 0) >= target;
+    const a = Number(m.scoreA) || 0, b = Number(m.scoreB) || 0;
+    const hi = Math.max(a, b), lo = Math.min(a, b);
+    if (hi >= sportMatchCap(cfg, m)) return true;
+    return hi >= sportMatchTarget(cfg, m) && (!cfg.winBy2 || hi - lo >= 2);
 }
 
 function updateSportMatchScore(matchId, side, delta) {
@@ -7132,13 +7139,13 @@ function updateSportMatchScore(matchId, side, delta) {
         showToast('Hãy bật Chế độ Trọng tài hoặc đăng nhập BTC để ghi điểm.');
         return;
     }
-    const cfg = SPORT_DISCIPLINE_CONFIG[activeSportTourney];
+    const cfg = getSportCfg(activeSportTourney);
     const st = sportTournamentsData[activeSportTourney];
     const m = st.matches.find(x => x.id === matchId);
     if (!m) return;
 
     if (!cfg.allowDraw && isSportMatchFinished(cfg, m) && delta > 0) {
-        showToast(`Trận đấu đã kết thúc (đã chạm ${cfg.winScore} điểm)!`);
+        showToast(`Trận đấu đã kết thúc (đã chạm ${sportMatchTarget(cfg, m)} điểm)!`);
         return;
     }
 
@@ -7160,8 +7167,8 @@ function updateSportMatchScore(matchId, side, delta) {
     renderSportTournamentView();
 
     if (!cfg.allowDraw && isSportMatchFinished(cfg, m)) {
-        const winName = m.scoreA >= cfg.winScore ? st.teams[m.teamA].name : st.teams[m.teamB].name;
-        showToast(`🏆 ${winName} chạm ${cfg.winScore} điểm và giành chiến thắng!`);
+        const winName = m.scoreA > m.scoreB ? st.teams[m.teamA].name : st.teams[m.teamB].name;
+        showToast(`🏆 ${winName} thắng ${Math.max(m.scoreA, m.scoreB)}-${Math.min(m.scoreA, m.scoreB)}${m.sub ? ' (' + m.sub + ')' : ''}!`);
     } else if (cfg.rollingWaveSize > 0 && delta > 0 && newTotal > 0 && newTotal % cfg.rollingWaveSize === 0 && newTotal !== prevTotal) {
         const wave = Math.floor(newTotal / cfg.rollingWaveSize);
         showToast(`🔄 Tổng ${newTotal} điểm: ĐỔI CẶP VĐV CUỘN SÓNG (Lượt #${wave + 1})!`);
@@ -7174,7 +7181,7 @@ function setDirectSportMatchScore(matchId, side, rawVal) {
         renderSportTournamentView();
         return;
     }
-    const cfg = SPORT_DISCIPLINE_CONFIG[activeSportTourney];
+    const cfg = getSportCfg(activeSportTourney);
     const st = sportTournamentsData[activeSportTourney];
     const m = st.matches.find(x => x.id === matchId);
     if (!m) return;
@@ -7244,64 +7251,17 @@ function resetSportMatches() {
         m.scoreB = 0;
         m.isLive = false;
         m.finished = false;
+        delete m.pk;
     });
     saveCurrentSportTournament();
     renderSportTournamentView();
     showToast(`Đã đặt lại tỷ số môn ${activeSportTourney}!`);
 }
 
-function computeSportStandings(sportName) {
-    const cfg = SPORT_DISCIPLINE_CONFIG[sportName];
-    const st = sportTournamentsData[sportName];
-    const table = {};
-    ['FHN', 'FDN', 'FSG'].forEach(tid => {
-        table[tid] = {
-            teamId: tid,
-            name: st.teams[tid]?.name || `Đội ${tid}`,
-            played: 0,
-            won: 0,
-            draw: 0,
-            lost: 0,
-            pf: 0,
-            pa: 0,
-            points: 0
-        };
-    });
-
-    st.matches.forEach(m => {
-        if (!isSportMatchFinished(cfg, m)) return;
-        const a = table[m.teamA];
-        const b = table[m.teamB];
-        if (!a || !b) return;
-        const sA = Number(m.scoreA) || 0;
-        const sB = Number(m.scoreB) || 0;
-        a.played++; b.played++;
-        a.pf += sA; a.pa += sB;
-        b.pf += sB; b.pa += sA;
-
-        if (sA > sB) {
-            a.won++; a.points += (cfg.allowDraw ? 3 : 1);
-            b.lost++;
-        } else if (sB > sA) {
-            b.won++; b.points += (cfg.allowDraw ? 3 : 1);
-            a.lost++;
-        } else if (cfg.allowDraw) {
-            a.draw++; b.draw++;
-            a.points += 1; b.points += 1;
-        }
-    });
-
-    return Object.values(table).sort((x, y) => {
-        if (y.points !== x.points) return y.points - x.points;
-        const diffY = y.pf - y.pa;
-        const diffX = x.pf - x.pa;
-        if (diffY !== diffX) return diffY - diffX;
-        return y.pf - x.pf;
-    });
-}
+// computeSportStandings: xem hoithao-formats.js (tính theo lượt gặp nhau, kể cả đồng đội nhiều trận nhỏ)
 
 function renderSportTournamentView() {
-    const cfg = SPORT_DISCIPLINE_CONFIG[activeSportTourney] || SPORT_DISCIPLINE_CONFIG['Pickleball'];
+    const cfg = getSportCfg(activeSportTourney);
     const st = sportTournamentsData[activeSportTourney];
 
     // Cập nhật nút chuyển 3 môn trên breadcrumb
@@ -7468,6 +7428,9 @@ function renderSportTournamentView() {
     if (opsRule) opsRule.textContent = cfg.opsRule;
     const ptsBadge = document.getElementById('st-points-rule-badge');
     if (ptsBadge) ptsBadge.textContent = cfg.pointsRule;
+    if (typeof htRenderFormatPanel === 'function') htRenderFormatPanel();
+    const champBox = document.getElementById('st-champion-banner');
+    if (champBox) champBox.innerHTML = htChampionBannerHtml(activeSportTourney);
 
     const standBody = document.getElementById('st-standings-body');
     if (standBody) {
@@ -7494,7 +7457,20 @@ function renderSportTournamentView() {
     const matchesGrid = document.getElementById('st-matches-grid');
     if (matchesGrid) {
         const canScore = canScoreCurrentSport();
+        const seenTies = new Set();
+        let koHeaderDone = false;
         matchesGrid.innerHTML = st.matches.map(m => {
+            if (isSportMatchHidden(activeSportTourney, cfg, m)) return '';
+            let headerHtml = '';
+            if (m.stage === 'ko' && !koHeaderDone) {
+                koHeaderDone = true;
+                headerHtml += `<div class="lg:col-span-2 pt-2 font-display font-extrabold text-lg sm:text-xl text-fast-dark">🏆 Vòng Chung Kết</div>`;
+            }
+            if (m.tie && !seenTies.has(m.tie)) {
+                seenTies.add(m.tie);
+                headerHtml += htTieHeaderHtml(activeSportTourney, cfg, m.tie);
+            }
+            const target = sportMatchTarget(cfg, m);
             const sA = Number(m.scoreA) || 0;
             const sB = Number(m.scoreB) || 0;
             const totalScore = sA + sB;
@@ -7523,7 +7499,7 @@ function renderSportTournamentView() {
                 const pB = getRollingPairForSportTeam(activeSportTourney, m.teamB, waveIndex);
 
                 if (finished) {
-                    const wName = sA >= cfg.winScore ? teamA.name : teamB.name;
+                    const wName = sA > sB ? teamA.name : teamB.name;
                     infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold text-center">🏆 ${escapeHTML(wName)} THẮNG CHẠM ${cfg.winScore} ĐIỂM</div>`;
                 } else if (justSwitched) {
                     infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-orange text-white text-xs font-extrabold text-center">🔄 ĐỔI CẶP VĐV CUỘN SÓNG NGAY BÂY GIỜ (Tổng ${totalScore} điểm)</div>`;
@@ -7538,10 +7514,20 @@ function renderSportTournamentView() {
                     ? `<button type="button" onclick="toggleFootballMatchFinished(${jsArg(m.id)})" class="ml-2 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[11px] font-extrabold">${finished ? 'Mở lại trận' : 'Chốt kết quả'}</button>`
                     : '';
                 infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">⚽ Tỷ số hiện tại: ${sA} – ${sB} ${finishBtn}</div>`;
+                // Vòng chung kết không có hòa: BTC chọn đội thắng luân lưu
+                if (m.stage === 'ko' && finished && sA === sB) {
+                    const pkBtn = (side, name) => isAdminLoggedIn
+                        ? `<button type="button" onclick="htSetPenaltyWinner(${jsArg(m.id)}, '${side}')" class="px-2.5 py-1 rounded-lg ${m.pk === side ? 'bg-emerald-600 text-white' : 'bg-white border border-fast-border text-fast-dark'} text-[11px] font-extrabold">${escapeHTML(name)}</button>`
+                        : '';
+                    infoBanner += m.pk
+                        ? `<div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold text-center">🏆 ${escapeHTML(m.pk === 'A' ? teamA.name : teamB.name)} THẮNG LUÂN LƯU ${isAdminLoggedIn ? pkBtn(m.pk === 'A' ? 'B' : 'A', 'Đổi') : ''}</div>`
+                        : `<div class="px-3.5 py-2 rounded-2xl bg-amber-100 text-amber-900 text-xs font-extrabold text-center space-x-1">Hòa: chờ BTC chọn đội thắng luân lưu ${pkBtn('A', teamA.name)} ${pkBtn('B', teamB.name)}</div>`;
+                }
             } else {
+                const subTxt = m.sub ? `${escapeHTML(m.sub)} · ` : '';
                 infoBanner = finished
-                    ? `<div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold text-center">🏆 ${escapeHTML(sA >= cfg.winScore ? teamA.name : teamB.name)} THẮNG CHẠM ${cfg.winScore} ĐIỂM</div>`
-                    : `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">🏸 Thi đấu chạm ${cfg.winScore} điểm · Tỷ số: ${sA} – ${sB}</div>`;
+                    ? `<div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold text-center">🏆 ${subTxt}${escapeHTML(sA > sB ? teamA.name : teamB.name)} THẮNG ${Math.max(sA, sB)}-${Math.min(sA, sB)}</div>`
+                    : `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">${cfg.icon || '🏸'} ${subTxt}Thi đấu chạm ${target} điểm${cfg.winBy2 ? ' (cách 2)' : ''} · Tỷ số: ${sA} – ${sB}</div>`;
             }
 
             const scoreBoxA = canScore
@@ -7566,7 +7552,7 @@ function renderSportTournamentView() {
                 </div>
             ` : '';
 
-            return `
+            return headerHtml + `
                 <div class="bg-fast-card rounded-3xl p-4 sm:p-6 border ${isLiveNow ? 'border-2 border-rose-500' : 'border-fast-border'} shadow-sm space-y-3.5">
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <span class="px-3 py-1 rounded-xl bg-fast-dark text-white font-mono text-xs font-extrabold truncate">${escapeHTML(m.id)} · ${escapeHTML(m.round)}</span>

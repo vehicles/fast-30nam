@@ -14,8 +14,8 @@ function refCurrentMatch() {
 }
 
 function refPickDefaultMatch() {
-    const cfg = SPORT_DISCIPLINE_CONFIG[activeSportTourney];
-    const list = sportTournamentsData[activeSportTourney]?.matches || [];
+    const cfg = getSportCfg(activeSportTourney);
+    const list = getVisibleSportMatches(activeSportTourney);
     const live = list.find(m => m.isLive && !isSportMatchFinished(cfg, m));
     const pending = list.find(m => !isSportMatchFinished(cfg, m));
     refConsole.matchId = (live || pending || list[0] || {}).id || null;
@@ -79,7 +79,7 @@ function buildRefTeamHalf(m, side, cfg, st) {
 
 function renderRefereeConsole(fromRemote = false) {
     if (!refConsole.open) return;
-    const cfg = SPORT_DISCIPLINE_CONFIG[activeSportTourney];
+    const cfg = getSportCfg(activeSportTourney);
     const st = sportTournamentsData[activeSportTourney];
     if (!st.matches.some(m => m.id === refConsole.matchId)) refPickDefaultMatch();
     const m = refCurrentMatch();
@@ -91,7 +91,7 @@ function renderRefereeConsole(fromRemote = false) {
     }).join('');
 
     const sel = document.getElementById('ref-match-select');
-    sel.innerHTML = st.matches.map(x => {
+    sel.innerHTML = getVisibleSportMatches(activeSportTourney).map(x => {
         const done = isSportMatchFinished(cfg, x);
         const state = done ? '✓' : (x.isLive ? '● LIVE' : '');
         return `<option value="${escapeHTML(x.id)}" ${x.id === refConsole.matchId ? 'selected' : ''}>${escapeHTML(x.round)} · ${escapeHTML(x.teamA)} ${Number(x.scoreA) || 0}–${Number(x.scoreB) || 0} ${escapeHTML(x.teamB)} ${state}</option>`;
@@ -111,7 +111,7 @@ function renderRefereeConsole(fromRemote = false) {
     if (finished) {
         const winner = cfg.allowDraw
             ? (sA === sB ? 'HÒA' : `${escapeHTML((sA > sB ? st.teams[m.teamA] : st.teams[m.teamB])?.name || '')} THẮNG`)
-            : `${escapeHTML((sA >= cfg.winScore ? st.teams[m.teamA] : st.teams[m.teamB])?.name || '')} THẮNG`;
+            : `${escapeHTML((sA > sB ? st.teams[m.teamA] : st.teams[m.teamB])?.name || '')} THẮNG`;
         info.innerHTML = `<span class="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white">🏆 KẾT THÚC · ${winner}</span>`;
     } else if (cfg.rollingWaveSize > 0) {
         const toNext = cfg.rollingWaveSize - (total % cfg.rollingWaveSize);
@@ -120,7 +120,7 @@ function renderRefereeConsole(fromRemote = false) {
             ? `<span class="inline-block px-3 py-1 rounded-full bg-[#FF6B35] text-white f30-pulse">🔄 ĐỔI CẶP VĐV CUỘN SÓNG (tổng ${total})</span>`
             : `<span class="text-amber-200">🌊 Lượt #${Math.floor(total / cfg.rollingWaveSize) + 1} · còn ${toNext} điểm đổi cặp · chạm ${cfg.winScore}</span>`;
     } else if (cfg.winScore) {
-        info.innerHTML = `<span class="text-amber-200">Thi đấu chạm ${cfg.winScore} điểm</span>`;
+        info.innerHTML = `<span class="text-amber-200">${m.sub ? escapeHTML(m.sub) + ' · ' : ''}Thi đấu chạm ${sportMatchTarget(cfg, m)} điểm${cfg.winBy2 ? ' (cách 2)' : ''}</span>`;
     } else {
         info.innerHTML = `<span class="text-amber-200">${escapeHTML(cfg.pointsRule || '')}</span>`;
     }
@@ -182,7 +182,7 @@ function refSwapSides() {
 }
 
 function refExtraAction() {
-    const cfg = SPORT_DISCIPLINE_CONFIG[activeSportTourney];
+    const cfg = getSportCfg(activeSportTourney);
     const m = refCurrentMatch();
     if (!m) return;
     if (cfg.allowDraw) {
@@ -191,7 +191,7 @@ function refExtraAction() {
         renderRefereeConsole();
         return;
     }
-    const list = sportTournamentsData[activeSportTourney].matches;
+    const list = getVisibleSportMatches(activeSportTourney);
     const i = list.findIndex(x => x.id === m.id);
     const next = list.slice(i + 1).find(x => !isSportMatchFinished(cfg, x)) || list.find(x => !isSportMatchFinished(cfg, x));
     if (!next || next.id === m.id) { showToast('Không còn trận nào chưa đấu.'); return; }
