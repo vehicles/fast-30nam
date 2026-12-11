@@ -108,7 +108,7 @@
                     </div>
                     <div class="flex flex-col leading-tight">
                         <span class="font-display font-extrabold text-xs sm:text-sm text-fast-dark tracking-tight">FAST 30 NĂM</span>
-                        <span class="text-[10px] sm:text-[11px] font-medium text-fast-textMuted whitespace-nowrap">Quảng Bình · 09–12/07/2027</span>
+                        <span class="text-xs sm:text-[11px] font-medium text-fast-textMuted whitespace-nowrap">Quảng Bình · 09–12/07/2027</span>
                     </div>
                 </a>
 
@@ -141,14 +141,14 @@
 
                 <!-- Header Actions -->
                 <div class="hidden sm:flex items-center gap-2.5 shrink-0">
-                    <button type="button" onclick="openLookupModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold text-fast-dark bg-fast-lightBg/80 hover:bg-fast-lightBg border border-fast-border transition-colors" title="Tra cứu">
+                    <button type="button" onclick="openLookupModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold text-fast-dark bg-fast-lightBg/80 hover:bg-fast-lightBg border border-fast-border transition-colors" title="Tra cứu" aria-label="Tra cứu thẻ đại biểu">
                         <i data-lucide="search" class="w-4 h-4 text-fast-primary"></i>
                     </button>
                     <button type="button" onclick="switchPageView('register')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold btn-fast-orange shadow-md">
                         <i data-lucide="ticket" class="w-4 h-4"></i>
                         <span>Đăng ký</span>
                     </button>
-                    <button type="button" onclick="openAdminModal()" id="header-admin-btn" title="Quản trị BTC" class="p-2.5 rounded-2xl text-fast-textMuted hover:text-fast-dark hover:bg-fast-lightBg/60 transition-colors">
+                    <button type="button" onclick="openAdminModal()" id="header-admin-btn" title="Quản trị BTC" class="p-2.5 rounded-2xl text-fast-textMuted hover:text-fast-dark hover:bg-fast-lightBg/60 transition-colors" aria-label="Quản trị BTC">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -562,7 +562,7 @@
                                 <div onclick="openMockupLightbox('polo')" class="cursor-pointer h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
                                     <img loading="lazy" decoding="async" src="assets/polo-30.webp" alt="Áo Polo Kỷ Niệm 30 Năm" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
-                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[10px] font-bold">ÁO POLO ĐỒNG PHỤC</span>
+                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-xs font-bold">ÁO POLO ĐỒNG PHỤC</span>
                                 </div>
                                 <h3 class="font-display font-bold text-lg text-fast-dark mb-1">Áo Polo Kỷ Niệm 30 Năm</h3>
                                 <p class="text-xs text-fast-textMuted leading-relaxed">Sắc xanh Teal đặc trưng của FAST, logo 30 năm nền trắng viền vàng thêu nổi bật tại ngực trái.</p>
@@ -575,7 +575,7 @@
                                 <div onclick="openMockupLightbox('badge')" class="cursor-pointer h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
                                     <img loading="lazy" decoding="async" src="assets/badge-30.webp" alt="Thẻ Đại Biểu & Dây Đeo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
-                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-primary text-white text-[10px] font-bold">THẺ ĐEO QR</span>
+                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-primary text-white text-xs font-bold">THẺ ĐEO QR</span>
                                 </div>
                                 <h3 class="font-display font-bold text-lg text-fast-dark mb-1">Thẻ Đại Biểu & Dây Đeo</h3>
                                 <p class="text-xs text-fast-textMuted leading-relaxed">Tích hợp mã QR định danh cá nhân giúp check-in nhanh và lưu danh thiếp điện tử.</p>
@@ -588,7 +588,7 @@
                                 <div onclick="openMockupLightbox('stage')" class="cursor-pointer h-52 rounded-2xl bg-fast-dark border border-fast-border relative overflow-hidden mb-5">
                                     <img loading="lazy" decoding="async" src="assets/stage-30.webp" alt="Backdrop Sân Khấu Chính" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
-                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-orange text-white text-[10px] font-bold">SÂN KHẤU LED GALA</span>
+                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-orange text-white text-xs font-bold">SÂN KHẤU LED GALA</span>
                                 </div>
                                 <h3 class="font-display font-bold text-lg text-fast-dark mb-1">Backdrop Sân Khấu Chính</h3>
                                 <p class="text-xs text-fast-textMuted leading-relaxed">Màn hình LED trung tâm với biểu trưng FAST 30 Năm và thông điệp "Am hiểu nghiệp vụ, Tận tâm đồng hành".</p>
@@ -601,7 +601,7 @@
                                 <div onclick="openMockupLightbox('flag')" class="cursor-pointer h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
                                     <img loading="lazy" decoding="async" src="assets/flag-30.webp" alt="Banner & Cờ Phướn Đón Khách" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     
-                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[10px] font-bold">STANDEE & CỜ PHƯỚN</span>
+                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-xs font-bold">STANDEE & CỜ PHƯỚN</span>
                                 </div>
                                 <h3 class="font-display font-bold text-lg text-fast-dark mb-1">Banner & Cờ Phướn Đón Khách</h3>
                                 <p class="text-xs text-fast-textMuted leading-relaxed">Hệ thống nhận diện chào đón các đoàn 3 miền tại FLC Quảng Bình.</p>
@@ -750,7 +750,7 @@
                             <div class="lg:col-span-5">
                                 <div onclick="openStoryReader('ba-thap-ky-xoay-van')" class="cursor-pointer rounded-2xl overflow-hidden border-2 border-[#FDE047]/60 relative group shadow-lg bg-[#00282A]">
                                     <img loading="lazy" decoding="async" src="assets/phongnd.webp" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80';" alt="Ba thập kỷ xoay vần - Con người FAST" class="w-full h-56 sm:h-64 object-cover group-hover:scale-105 transition-transform duration-500">
-                                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#00282A]/85 border border-[#FDE047]/60 text-[#FDE047] text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
+                                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#00282A]/85 border border-[#FDE047]/60 text-[#FDE047] text-xs font-extrabold uppercase tracking-wider backdrop-blur-sm">
                                         E-MAGAZINE · 10 ẢNH
                                     </span>
                                 </div>
@@ -1178,7 +1178,7 @@
 
                             <div class="grid sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-bold text-fast-textMain uppercase tracking-wider mb-1.5">Email <span class="text-[10px] font-normal normal-case text-fast-textMuted">(Không bắt buộc)</span></label>
+                                    <label class="block text-xs font-bold text-fast-textMain uppercase tracking-wider mb-1.5">Email <span class="text-xs font-normal normal-case text-fast-textMuted">(Không bắt buộc)</span></label>
                                     <input type="email" id="p-reg-email" maxlength="120" placeholder="tenban@fast.com.vn (có thể bỏ qua)" class="w-full px-4 py-3 rounded-2xl border border-fast-border focus:border-fast-primary outline-none text-sm">
                                 </div>
                                 <div>
@@ -1202,7 +1202,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-fast-textMain uppercase tracking-wider mb-1.5">Ghi chú / Yêu cầu hỗ trợ nội bộ <span class="text-[10px] font-normal normal-case text-fast-textMuted">(Không bắt buộc)</span></label>
+                                <label class="block text-xs font-bold text-fast-textMain uppercase tracking-wider mb-1.5">Ghi chú / Yêu cầu hỗ trợ nội bộ <span class="text-xs font-normal normal-case text-fast-textMuted">(Không bắt buộc)</span></label>
                                 <textarea id="p-reg-note" rows="2" maxlength="300" placeholder="Ví dụ: Lưu ý giờ đến/đi, hỗ trợ cá nhân, áo/trang phục hoặc lưu ý đi cùng người thân..." class="w-full px-4 py-2.5 rounded-2xl border border-fast-border focus:border-fast-primary outline-none text-sm bg-white"></textarea>
                             </div>
 
@@ -1220,7 +1220,7 @@
                                         <img id="p-reg-avatar-preview" src="" alt="Ảnh đại diện" class="hidden w-full h-full object-cover">
                                         <div id="p-reg-avatar-placeholder" class="text-center text-slate-400 p-2">
                                             <i data-lucide="camera" class="w-6 h-6 mx-auto mb-1 text-fast-primary"></i>
-                                            <span class="text-[10px] font-semibold block">Chưa chọn ảnh</span>
+                                            <span class="text-xs font-semibold block">Chưa chọn ảnh</span>
                                         </div>
                                     </div>
                                     <div class="flex-1 w-full space-y-2">
@@ -1289,6 +1289,9 @@
                         <p class="text-xs sm:text-sm text-fast-textMuted mb-4">
                             Chào mừng <strong id="p-succ-name" class="text-fast-textMain"></strong> · Mã: <strong id="p-succ-code" class="font-mono text-fast-primary">FAST30-0000</strong>
                         </p>
+                        <button type="button" onclick="copyRegCode()" class="mb-4 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-fast-primary text-white text-xs font-bold shadow-md hover:opacity-90 transition">
+                            📋 Sao chép mã đăng ký
+                        </button>
 
                         <p class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 max-w-md mx-auto mb-4">Hãy lưu lại mã này (chụp màn hình hoặc sao chép). Mã là cách duy nhất để tra cứu lại thẻ đại biểu.</p>
 
@@ -1341,7 +1344,7 @@
                     <div class="space-y-4 pb-5 border-b border-white/15">
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                             <div class="flex items-center gap-3 flex-wrap">
-                                <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-fast-gold/60 text-amber-200 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                                <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-fast-gold/60 text-amber-200 text-xs sm:text-xs font-extrabold uppercase tracking-wider">
                                     GALA F30N · 1997–2027
                                 </span>
                                 <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-tight">
@@ -1519,15 +1522,15 @@
                             </div>
                             <div class="grid grid-cols-3 gap-2 text-center pt-1">
                                 <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-teal-100">FHN</span>
+                                    <span class="block text-xs font-bold text-teal-100">FHN</span>
                                     <span id="tourney-count-fhn" class="text-base font-black text-white">0</span>
                                 </div>
                                 <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-teal-100">FDN</span>
+                                    <span class="block text-xs font-bold text-teal-100">FDN</span>
                                     <span id="tourney-count-fdn" class="text-base font-black text-white">0</span>
                                 </div>
                                 <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-teal-100">FSG</span>
+                                    <span class="block text-xs font-bold text-teal-100">FSG</span>
                                     <span id="tourney-count-fsg" class="text-base font-black text-white">0</span>
                                 </div>
                             </div>
@@ -1786,11 +1789,11 @@
                             <div class="flex flex-wrap items-center gap-2.5 pt-2">
                                 <button type="button" id="st-tab-btn-teams" onclick="switchSportTourneyTab('teams')" class="px-5 py-2.5 rounded-2xl bg-[#FDE047] text-[#00282A] text-xs sm:text-sm font-extrabold shadow-md inline-flex items-center gap-2 transition">
                                     <span>📋 Danh sách</span>
-                                    <span id="st-locked-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-900/20 text-[#00282A] text-[10px] font-black">🔒 Đã chốt</span>
+                                    <span id="st-locked-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-900/20 text-[#00282A] text-xs font-black">🔒 Đã chốt</span>
                                 </button>
                                 <button type="button" id="st-tab-btn-ops" onclick="switchSportTourneyTab('operations')" class="px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition">
                                     <span>🏆 Điều hành giải</span>
-                                    <span id="st-live-pill" class="live-blink hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black"><span class="live-dot"></span>LIVE</span>
+                                    <span id="st-live-pill" class="live-blink hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black"><span class="live-dot"></span>LIVE</span>
                                 </button>
 
                                 <button type="button" id="st-referee-toggle-btn" onclick="toggleSportRefereeMode()" class="hidden px-4 py-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] text-amber-200 border border-fast-gold/50 text-xs font-extrabold transition">
@@ -1809,15 +1812,15 @@
                             </div>
                             <div class="grid grid-cols-3 gap-2 text-center pt-1">
                                 <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-amber-200">Đội FHN</span>
+                                    <span class="block text-xs font-bold text-amber-200">Đội FHN</span>
                                     <span id="st-count-FHN" class="text-base font-black text-white">0</span>
                                 </div>
                                 <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-amber-200">Đội FDN</span>
+                                    <span class="block text-xs font-bold text-amber-200">Đội FDN</span>
                                     <span id="st-count-FDN" class="text-base font-black text-white">0</span>
                                 </div>
                                 <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-amber-200">Đội FSG</span>
+                                    <span class="block text-xs font-bold text-amber-200">Đội FSG</span>
                                     <span id="st-count-FSG" class="text-base font-black text-white">0</span>
                                 </div>
                             </div>
@@ -2136,7 +2139,7 @@
         <div class="flex items-center justify-center min-h-screen px-4 pt-6 pb-20 text-center sm:p-0">
             <div onclick="closeLookupModal()" class="fixed inset-0 bg-fast-deeper/75 backdrop-blur-sm"></div>
             <div class="relative inline-block w-full max-w-lg p-6 sm:p-8 my-8 overflow-hidden text-left align-middle bg-fast-card shadow-2xl rounded-3xl z-10 border border-fast-border">
-                <button type="button" onclick="closeLookupModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted hover:bg-fast-body"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeLookupModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted hover:bg-fast-body" aria-label="Đóng"><i data-lucide="x" class="w-5 h-5"></i></button>
                 <h3 class="font-display font-extrabold text-2xl text-fast-dark mb-2">Tra Cứu Đăng Ký</h3>
                 <form onsubmit="handleLookupSubmit(event)" class="flex gap-2 mb-4">
                     <input type="text" id="lookup-query" required placeholder="Nhập họ tên hoặc mã FAST30-…" class="flex-1 px-4 py-3 rounded-2xl border border-fast-border outline-none text-sm">
@@ -2172,7 +2175,7 @@
         <div class="flex items-center justify-center min-h-screen px-4 pt-6 pb-20 text-center sm:p-0">
             <div onclick="closeMockupModal()" class="fixed inset-0 bg-fast-deeper/75 backdrop-blur-sm"></div>
             <div class="relative inline-block w-full max-w-lg p-6 sm:p-8 my-8 overflow-hidden text-left align-middle bg-fast-card shadow-2xl rounded-3xl z-10 border border-fast-border">
-                <button type="button" onclick="closeMockupModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button type="button" onclick="closeMockupModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted" aria-label="Đóng"><i data-lucide="x" class="w-5 h-5"></i></button>
                 <h3 id="mockup-modal-title" class="font-display font-extrabold text-2xl text-fast-dark mb-2">Chi tiết ấn phẩm</h3>
                 <p id="mockup-modal-desc" class="text-sm text-fast-textMuted leading-relaxed mb-5"></p>
                 <div id="mockup-modal-specs" class="p-4 rounded-2xl bg-fast-body border border-fast-border space-y-2 text-xs text-fast-textMain"></div>
@@ -2196,19 +2199,19 @@
                         <i data-lucide="zoom-in" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <button type="button" onclick="closeResortLightbox()" class="p-2.5 rounded-xl bg-white/15 hover:bg-fast-orange text-white transition-colors">
+                <button type="button" onclick="closeResortLightbox()" class="p-2.5 rounded-xl bg-white/15 hover:bg-fast-orange text-white transition-colors" aria-label="Đóng">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
         </div>
         <div class="relative flex-1 flex items-center justify-center overflow-hidden my-3">
-            <button type="button" onclick="changeLightboxSlide(-1)" class="absolute left-2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition">
+            <button type="button" onclick="changeLightboxSlide(-1)" class="absolute left-2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition" aria-label="Ảnh trước">
                 <i data-lucide="chevron-left" class="w-6 h-6"></i>
             </button>
             <div id="lightbox-viewport" class="w-full max-w-6xl h-[70vh] flex items-center justify-center overflow-hidden rounded-2xl touch-none">
                 <img id="lightbox-img" src="" alt="Xem ảnh lớn" draggable="false" class="max-h-[68vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl select-none will-change-transform cursor-zoom-in">
             </div>
-            <button type="button" onclick="changeLightboxSlide(1)" class="absolute right-2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition">
+            <button type="button" onclick="changeLightboxSlide(1)" class="absolute right-2 z-20 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition" aria-label="Ảnh kế tiếp">
                 <i data-lucide="chevron-right" class="w-6 h-6"></i>
             </button>
         </div>
@@ -2275,7 +2278,7 @@
         <div class="flex items-center justify-center min-h-screen px-4 pt-6 pb-20 text-center sm:p-0">
             <div onclick="closeEditModal()" class="fixed inset-0 bg-fast-deeper/75 backdrop-blur-sm"></div>
             <div id="edit-modal-content" class="relative inline-block w-full max-w-2xl p-6 sm:p-8 my-8 overflow-hidden text-left align-middle bg-fast-card shadow-2xl rounded-3xl z-10 border border-fast-border transform scale-95 transition-transform duration-300">
-                <button type="button" onclick="closeEditModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted hover:bg-fast-body">
+                <button type="button" onclick="closeEditModal()" class="absolute top-5 right-5 p-2 rounded-2xl text-fast-textMuted hover:bg-fast-body" aria-label="Đóng">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
                 <h3 id="edit-modal-title" class="font-display font-extrabold text-xl text-fast-dark mb-1">Cập Nhật Thông Tin Đại Biểu</h3>
@@ -2438,7 +2441,7 @@
                         <label class="hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] font-bold text-amber-200" title="Giờ bắt đầu chương trình (đồng hồ đếm ngược trên clip)">
                             ⏳
                             <input id="reel-target-input" type="datetime-local" onchange="setPreshowTarget(this.value)" class="bg-transparent text-white text-[11px] [color-scheme:dark] w-[150px]">
-                            <button type="button" onclick="resetPreshowTarget()" class="px-1.5 rounded-md bg-white/15 hover:bg-white/25 text-[10px]" title="Về giờ khai mạc mặc định">↺</button>
+                            <button type="button" onclick="resetPreshowTarget()" class="px-1.5 rounded-md bg-white/15 hover:bg-white/25 text-xs" title="Về giờ khai mạc mặc định" aria-label="Về giờ khai mạc mặc định">↺</button>
                         </label>
                         <button type="button" onclick="toggleReelMusic()" id="btn-reel-music" class="px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 inline-flex items-center gap-1" title="Bật/Tắt nhạc nền">
                             <i data-lucide="music" class="w-3.5 h-3.5"></i>
@@ -2456,7 +2459,7 @@
                             <span id="reel-fs-label">Full màn hình</span>
                         </button>
 
-                        <button type="button" onclick="closeWelcomeReelModal()" class="p-1.5 rounded-xl bg-white/15 hover:bg-fast-orange text-white transition" title="Đóng">
+                        <button type="button" onclick="closeWelcomeReelModal()" class="p-1.5 rounded-xl bg-white/15 hover:bg-fast-orange text-white transition" title="Đóng" aria-label="Đóng">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -2496,7 +2499,7 @@
                                 <text x="160" y="213" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13.2" letter-spacing="0.4" fill="#007A7E">AM HIỂU NGHIỆP VỤ, TẬN TÂM ĐỒNG HÀNH</text>
                             </svg>
                         </div>
-                        <span class="px-3 py-1 rounded-full bg-white/10 border border-[#FDE047]/40 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-amber-200">
+                        <span class="px-3 py-1 rounded-full bg-white/10 border border-[#FDE047]/40 text-xs sm:text-xs font-extrabold uppercase tracking-[0.14em] text-amber-200">
                             FAST 30 NĂM<br>1997 · 2027
                         </span>                        
                     </div>
@@ -2514,12 +2517,12 @@
                 </div>
 
                 <!-- Credit nhạc NCS -->
-                <div class="relative z-10 shrink-0 pt-1.5 flex items-center justify-between gap-2 text-[10px] sm:text-xs text-white/75 truncate">
+                <div class="relative z-10 shrink-0 pt-1.5 flex items-center justify-between gap-2 text-xs sm:text-xs text-white/75 truncate">
                     <div class="truncate">
                         <span class="text-[#FDE047] font-bold">🎵 Jim Yosef - Firefly</span>
                         <span class="hidden sm:inline"> · Music provided by NoCopyrightSounds · <a href="https://ncs.io/jyfirefly" target="_blank" rel="noopener noreferrer" class="underline text-amber-200">ncs.io/jyfirefly</a></span>
                     </div>
-                    <button type="button" onclick="copyNcsMusicCredit()" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-amber-200 shrink-0 transition">
+                    <button type="button" onclick="copyNcsMusicCredit()" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-amber-200 shrink-0 transition">
                         Copy credit
                     </button>
                 </div>
@@ -2567,7 +2570,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="honor-slide-counter" class="font-mono text-xs sm:text-sm font-bold text-[#FDE047] px-3 py-1 rounded-full bg-white/10">0 / 0</span>
-                    <button type="button" onclick="closeHonorSlideModal()" class="p-2 rounded-xl bg-white/15 hover:bg-fast-orange text-white transition" title="Đóng">
+                    <button type="button" onclick="closeHonorSlideModal()" class="p-2 rounded-xl bg-white/15 hover:bg-fast-orange text-white transition" title="Đóng" aria-label="Đóng">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -2611,7 +2614,7 @@
                         </span>
                         <span id="story-reader-top-title" class="text-xs sm:text-sm font-bold text-fast-textMuted truncate"></span>
                     </div>
-                    <button type="button" onclick="closeStoryReader()" class="p-2 rounded-2xl bg-fast-body hover:bg-fast-orange hover:text-white text-fast-dark transition-colors shrink-0" title="Đóng bài viết">
+                    <button type="button" onclick="closeStoryReader()" class="p-2 rounded-2xl bg-fast-body hover:bg-fast-orange hover:text-white text-fast-dark transition-colors shrink-0" title="Đóng bài viết" aria-label="Đóng">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>

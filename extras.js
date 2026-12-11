@@ -514,7 +514,7 @@ function ensureWinnersWallModal() {
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <span id="winners-wall-count" class="hidden sm:inline px-4 py-1.5 rounded-full bg-white/10 border border-[#FDE047]/40 text-[#FDE047] font-bold text-sm"></span>
-                    <button type="button" onclick="toggleWinnersWallFullscreen()" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold" title="Toàn màn hình">⛶</button>
+                    <button type="button" onclick="toggleWinnersWallFullscreen()" aria-label="Toàn màn hình" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold" title="Toàn màn hình">⛶</button>
                     <button type="button" onclick="closeWinnersWall()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-[#FF6B35] text-xl leading-none" aria-label="Đóng">×</button>
                 </div>
             </div>
@@ -661,12 +661,12 @@ function buildReelCoverSlideHtml() {
     return `
         <div class="f30-enter text-center space-y-2 sm:space-y-4 px-2">
             <div>
-                <div class="text-[10px] sm:text-sm font-extrabold uppercase tracking-[0.3em] text-amber-200/90">Kỷ niệm 30 năm thành lập · 1997 – 2027</div>
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.3em] text-amber-200/90">Kỷ niệm 30 năm thành lập · 1997 – 2027</div>
                 <h2 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-[1.25] pt-3 f30-shine">FAST 30 NĂM</h2>
                 <p class="text-sm sm:text-2xl text-teal-100 font-semibold">Dấu Ấn Hành Trình – Tỏa Sáng Tương Lai</p>
             </div>
             <div>
-                <div data-reel-cd-label class="text-[10px] sm:text-sm font-bold uppercase tracking-[0.3em] text-amber-200 mb-2 sm:mb-3">Chương trình sẽ bắt đầu sau</div>
+                <div data-reel-cd-label class="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-amber-200 mb-2 sm:mb-3">Chương trình sẽ bắt đầu sau</div>
                 <div data-reel-cd class="flex items-end justify-center gap-1.5 sm:gap-4 font-display font-black tabular-nums"></div>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
@@ -692,7 +692,7 @@ function updateReelCountdowns() {
             ${i ? '<span class="text-3xl sm:text-6xl lg:text-7xl text-[#FDE047]/60 pb-5 sm:pb-8">:</span>' : ''}
             <div class="flex flex-col items-center">
                 <span class="px-2 sm:px-5 py-0.5 sm:py-2 rounded-2xl sm:rounded-3xl bg-[#00282A]/75 border border-[#FDE047]/40 text-4xl sm:text-7xl lg:text-8xl ${l === 'Giây' ? 'text-[#FF8A5B]' : 'text-white'}">${String(v).padStart(2, '0')}</span>
-                <span class="mt-1 sm:mt-2 text-[10px] sm:text-sm uppercase tracking-widest text-teal-100 font-bold">${l}</span>
+                <span class="mt-1 sm:mt-2 text-xs sm:text-sm uppercase tracking-widest text-teal-100 font-bold">${l}</span>
             </div>`).join('');
     });
 
