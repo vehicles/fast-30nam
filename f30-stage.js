@@ -306,6 +306,12 @@
   .da-node::after{animation:none!important}
   .da-card,.da-node{will-change:auto}
 }
+/* ===== Nền chung xuyên suốt: backdrop sân khấu chính (bản không logo), bỏ số 30 3D ===== */
+.f30-stage-host{background:#003B3E}
+.f30s{background:linear-gradient(180deg,rgba(0,32,34,.42),rgba(0,32,34,.6)),url(assets/backdrop-30.webp) center/cover no-repeat!important}
+.f30s-rays,.f30s-floor,.f30s-ribbon,.f30s-num,.f30s-emb,[data-f30-emb]{display:none!important}
+.f30s-sparks{opacity:.35}.f30s-sparks2{opacity:.2}
+#home-hero.fast-hero-gradient{background:linear-gradient(180deg,rgba(0,32,34,.38),rgba(0,32,34,.55)),url(assets/backdrop-30.webp) center/cover no-repeat!important}
 `;
 
     function injectCss() {
