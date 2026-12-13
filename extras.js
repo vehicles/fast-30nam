@@ -520,7 +520,7 @@ function ensureWinnersWallModal() {
             <div id="winners-wall-body" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-10 pb-10 space-y-8"></div>
         </div>`;
     document.body.appendChild(modal);
-    if (window.f30MountStage) f30MountStage(modal, { logo: 'bl', num: 'right' });
+    if (window.f30MountStage) f30MountStage(modal, { logo: 'bl', num: 'none', emb: 'br' });
     return modal;
 }
 
