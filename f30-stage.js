@@ -291,12 +291,6 @@
 .dp-slot-gala{background:linear-gradient(120deg,#00585B,#00797D 60%,#8A6A10)!important;color:#fff;border:1.5px solid #E5A823;box-shadow:0 14px 34px rgba(0,88,91,.25),0 0 24px rgba(229,168,35,.25)}
 .dp-slot-gala>span{color:#FDE047}
 .dp-slot-gala ul,.dp-slot-gala li,.dp-slot-gala strong{color:#fff!important}
-/* Trang chủ gọn trên điện thoại: lưới thẻ thành dải vuốt ngang */
-@media (max-width:639px){
-  .m-swipe{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;margin-left:-1rem;margin-right:-1rem;padding:0 1rem 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .m-swipe::-webkit-scrollbar{display:none}
-  .m-swipe>*{flex:0 0 82%;min-width:0;scroll-snap-align:center}
-}
 /* Ô trạng thái đồng bộ: chỉ biểu tượng, rê/nhấn giữ mới hiện chữ */
 .db-sync-mini{padding:.4rem .55rem!important;opacity:.75}
 .db-sync-mini #db-sync-label{display:none}
