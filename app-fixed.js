@@ -1984,6 +1984,9 @@ async function handlePageRegistrationSubmit(event) {
             email: clean.email || null,
             note: note || null,
             relatives: clean.relatives,
+            // Đồng ý xử lý dữ liệu cá nhân & hình ảnh (NĐ 13/2023) – lưu làm bằng chứng, chỉ BTC đọc được
+            consent: true,
+            consentAt: firebase.database.ServerValue.TIMESTAMP,
             createdAt: firebase.database.ServerValue.TIMESTAMP
         };
 
@@ -1996,7 +1999,16 @@ async function handlePageRegistrationSubmit(event) {
         };
         if (resolvedAvatar) multiUpdate['avatars/' + newKey] = resolvedAvatar;
         // Khách có thể đang ngắt kết nối: bật lại trong lúc ghi, nếu không lệnh ghi sẽ treo trong hàng đợi
-        await withDbOnline(() => db.ref().update(multiUpdate));
+        try {
+            await withDbOnline(() => db.ref().update(multiUpdate));
+        } catch (err) {
+            // Rules cũ trên Firebase chưa có trường consent: ghi lại không kèm 2 trường này để đăng ký không bị chặn
+            if (!(err && err.code === 'PERMISSION_DENIED')) throw err;
+            const fallback = { ...multiUpdate, ['delegates_private/' + newKey]: { ...privateRecord } };
+            delete fallback['delegates_private/' + newKey].consent;
+            delete fallback['delegates_private/' + newKey].consentAt;
+            await withDbOnline(() => db.ref().update(fallback));
+        }
         lastCreatedCode = regCode;
         if (resolvedAvatar) avatarCache.set(newKey, resolvedAvatar);
 
