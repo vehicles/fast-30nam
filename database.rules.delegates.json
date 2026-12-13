@@ -96,6 +96,12 @@
         "note": {
           ".validate": "newData.isString() && newData.val().length <= 300"
         },
+        "consent": {
+          ".validate": "newData.isBoolean() && newData.val() === true"
+        },
+        "consentAt": {
+          ".validate": "newData.isNumber() && (newData.val() === now || data.val() === newData.val() || (auth != null && auth.token.admin === true))"
+        },
         "relatives": {
           "$i": {
             ".validate": "$i.matches(/^([0-9]|1[0-9])$/) && newData.hasChildren(['name'])",
