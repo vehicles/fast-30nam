@@ -404,7 +404,7 @@
                     <ol class="da-track da-4">
                         <svg class="da-wave" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C80,0 170,60 250,30 S420,0 500,30 S670,60 750,30 S920,0 1000,30"/></svg>
                         <li class="da-step da-up" style="--ac:#5EEAD4;--i:1">
-                            <div class="da-node da-node-day"><span class="da-num">N1</span><span class="da-day">09/07</span></div>
+                            <div class="da-node da-node-day"><span class="da-date">09<small>/07</small></span></div>
                             <article class="da-card">
                                 <div class="da-ic"><i data-lucide="plane-landing" class="w-6 h-6"></i></div>
                                 <span class="da-kicker">Ngày 1 · 09/07</span>
@@ -417,7 +417,7 @@
                             </article>
                         </li>
                         <li class="da-step da-down" style="--ac:#FF8A5C;--i:2">
-                            <div class="da-node da-node-day"><span class="da-num">N2</span><span class="da-day">10/07</span></div>
+                            <div class="da-node da-node-day"><span class="da-date">10<small>/07</small></span></div>
                             <article class="da-card">
                                 <div class="da-ic"><i data-lucide="trophy" class="w-6 h-6"></i></div>
                                 <span class="da-kicker">Ngày 2 · 10/07 · Hội thao</span>
@@ -429,8 +429,8 @@
                                 </ul>
                             </article>
                         </li>
-                        <li class="da-step da-up" style="--ac:#FDE047;--i:3">
-                            <div class="da-node da-node-day"><span class="da-num">N3</span><span class="da-day">11/07</span></div>
+                        <li class="da-step da-up da-is-gala" style="--ac:#FDE047;--i:3">
+                            <div class="da-node da-node-day"><span class="da-gala-tag">Gala</span><span class="da-date">11<small>/07</small></span></div>
                             <article class="da-card">
                                 <div class="da-ic"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
                                 <span class="da-kicker">Ngày 3 · 11/07 · Gala</span>
@@ -443,7 +443,7 @@
                             </article>
                         </li>
                         <li class="da-step da-down" style="--ac:#5EEAD4;--i:4">
-                            <div class="da-node da-node-day"><span class="da-num">N4</span><span class="da-day">12/07</span></div>
+                            <div class="da-node da-node-day"><span class="da-date">12<small>/07</small></span></div>
                             <article class="da-card">
                                 <div class="da-ic"><i data-lucide="plane-takeoff" class="w-6 h-6"></i></div>
                                 <span class="da-kicker">Ngày 4 · 12/07</span>
@@ -982,19 +982,19 @@
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 w-full max-w-4xl">
                         <button type="button" onclick="selectDetailedDay(1)" id="dp-tab-1" class="dp-day-tab px-4 py-3 rounded-xl text-left bg-[#00979C] text-white shadow-sm transition-all">
-                            <span class="block font-display font-extrabold text-sm sm:text-base text-white">Ngày 1 · 09/07</span>
+                            <span class="block font-display font-extrabold text-sm sm:text-base text-white">09/07</span><span class="block text-[11px] font-bold uppercase tracking-wider text-white/90">Ngày 1</span>
                         </button>
 
                         <button type="button" onclick="selectDetailedDay(2)" id="dp-tab-2" class="dp-day-tab px-4 py-3 rounded-xl text-left bg-transparent hover:bg-[#FAF9F6] text-[#2D3748] transition-all">
-                            <span class="block font-display font-extrabold text-sm sm:text-base text-[#2D3748]">Ngày 2 · 10/07</span>
+                            <span class="block font-display font-extrabold text-sm sm:text-base text-[#2D3748]">10/07</span><span class="block text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Ngày 2</span>
                         </button>
 
-                        <button type="button" onclick="selectDetailedDay(3)" id="dp-tab-3" class="dp-day-tab px-4 py-3 rounded-xl text-left bg-transparent hover:bg-[#FAF9F6] text-[#2D3748] transition-all">
-                            <span class="block font-display font-extrabold text-sm sm:text-base text-[#2D3748]">Ngày 3 · 11/07</span>
+                        <button type="button" onclick="selectDetailedDay(3)" id="dp-tab-3" class="dp-day-tab dp-tab-gala px-4 py-3 rounded-xl text-left bg-transparent hover:bg-[#FAF9F6] text-[#2D3748] transition-all">
+                            <span class="block font-display font-extrabold text-sm sm:text-base text-[#2D3748]">11/07 <em class="dp-gala-badge">★ Gala</em></span><span class="block text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Ngày 3</span>
                         </button>
 
                         <button type="button" onclick="selectDetailedDay(4)" id="dp-tab-4" class="dp-day-tab px-4 py-3 rounded-xl text-left bg-transparent hover:bg-[#FAF9F6] text-[#2D3748] transition-all">
-                            <span class="block font-display font-extrabold text-sm sm:text-base text-[#2D3748]">Ngày 4 · 12/07</span>
+                            <span class="block font-display font-extrabold text-sm sm:text-base text-[#2D3748]">12/07</span><span class="block text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Ngày 4</span>
                         </button>
                     </div>
                 </div>
@@ -1011,20 +1011,20 @@
                             <h2 class="font-display font-extrabold text-3xl text-[#00686B] leading-tight">Hội Ngộ & Khai Mạc</h2>
                             <p class="text-sm text-[#64748B]">Đón đoàn 3 miền, nhận phòng, lễ khai mạc & tiệc chào mừng tối.</p>
                         </div>
-                        <div class="lg:col-span-8 space-y-4">
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                        <div class="dp-slots lg:col-span-8 space-y-4">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">08:00 – 11:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Đón đoàn 3 miền (FHN, FDN, FSG) về Quảng Bình & nhận Welcome Kit.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">12:00 – 14:00</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Ăn trưa, nhận phòng & nghỉ ngơi tại Quảng Bình.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">15:00 – 21:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Lễ khai mạc FAST 30 Năm, bốc thăm chia bảng thể thao & tiệc chào mừng tối.</li>
@@ -1042,20 +1042,20 @@
                             <h2 class="font-display font-extrabold text-3xl text-[#00686B] leading-tight">Thi Đấu Thể Thao & Team Building</h2>
                             <p class="text-sm text-[#64748B]">Tranh tài các bộ môn thể thao, Team Building bãi biển Hải Ninh & gắn kết 3 miền.</p>
                         </div>
-                        <div class="lg:col-span-8 space-y-4">
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                        <div class="dp-slots lg:col-span-8 space-y-4">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">06:30 – 11:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Thi đấu <strong>Chạy bộ</strong>, <strong>Pickleball</strong>, <strong>Bóng đá</strong>, <strong>Cầu lông</strong> & <strong>Bơi lội</strong>.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">14:30 – 17:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Tứ kết/bán kết thể thao & <strong>Team Building bãi biển Hải Ninh</strong>.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">18:30 – 21:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Ăn tối theo đoàn & sinh hoạt gắn kết 3 miền.</li>
@@ -1069,26 +1069,26 @@
                 <div id="dp-day-panel-3" class="dp-day-section hidden">
                     <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                         <div class="lg:col-span-4 lg:sticky lg:top-44 space-y-4">
-                            <span class="block font-display font-bold text-sm text-[#00979C]">Ngày 3 · 11/07/2027</span>
+                            <span class="block font-display font-bold text-sm text-[#00979C]">11/07/2027 · Ngày 3 <em class="dp-gala-badge">★ Gala 30 năm</em></span>
                             <h2 class="font-display font-extrabold text-3xl text-[#00686B] leading-tight">Tham Quan Phong Nha – Kẻ Bàng & Đêm Gala</h2>
                             <p class="text-sm text-[#64748B]">Khám phá di sản Phong Nha – Kẻ Bàng, chung kết hội thao, Gala Dinner 30 năm & Lucky Draw.</p>
                         </div>
-                        <div class="lg:col-span-8 space-y-4">
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                        <div class="dp-slots lg:col-span-8 space-y-4">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">07:30 – 11:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• <strong>Tham quan Vườn Quốc gia Phong Nha – Kẻ Bàng:</strong> Du thuyền ngược dòng sông Son khám phá Động Phong Nha / Động Thiên Đường (xe BTC đón tại sảnh FLC Quảng Bình lúc 07:15).</li>
                                     <li>• <strong>Song song tại resort:</strong> Thi đấu chung kết các môn thể thao & trao giải hội thao 30 năm.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">12:00 – 17:00</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Ăn trưa, nghỉ ngơi & chuẩn bị trang phục Gala.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
-                                <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">18:00 – 22:00</span>
+                            <div class="dp-slot dp-slot-gala rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                                <span class="sm:w-40 shrink-0 font-display font-extrabold text-base"><em class="dp-gala-badge">★ Đêm Gala</em><br>18:00 – 22:00</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• <strong>Đêm Gala Dinner 30 Năm</strong>, vinh danh & <strong>Vòng quay Lucky Draw</strong>.</li>
                                 </ul>
@@ -1105,20 +1105,20 @@
                             <h2 class="font-display font-extrabold text-3xl text-[#00686B] leading-tight">Nghỉ Dưỡng & Tiễn Đoàn</h2>
                             <p class="text-sm text-[#64748B]">Thư giãn tại Quảng Bình, trả phòng, bữa trưa chia tay & tiễn đoàn về 3 miền.</p>
                         </div>
-                        <div class="lg:col-span-8 space-y-4">
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                        <div class="dp-slots lg:col-span-8 space-y-4">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">07:00 – 10:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Ăn sáng, thư giãn tại Quảng Bình & làm thủ tục trả phòng.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">11:30 – 13:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Bữa trưa chia tay ấm cúng.</li>
                                 </ul>
                             </div>
-                            <div class="rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <div class="dp-slot rounded-2xl bg-[#F3EFEA] p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 <span class="sm:w-40 shrink-0 font-display font-extrabold text-base text-[#00979C]">13:30 – 15:30</span>
                                 <ul class="flex-1 space-y-2.5 text-sm text-[#2D3748]">
                                     <li>• Xe BTC tiễn đoàn ra sân bay/ga trở về FHN, FDN, FSG.</li>
@@ -1488,7 +1488,6 @@
                                 <button type="button" onclick="switchPageView('register')" class="ht-hub-cta">
                                     <i data-lucide="user-plus" class="w-4 h-4"></i> Đăng ký thi đấu
                                 </button>
-                                <a href="#tournament-sports-cards" onclick="document.getElementById('tournament-sports-cards').scrollIntoView({behavior:'smooth',block:'start'});return false;" class="ht-hub-cta ghost">Xem 3 bộ môn ↓</a>
                             </div>
                         </div>
 
@@ -2592,7 +2591,7 @@
     <!-- External Script JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
-    <script src="f30-stage.js?v=20261213-ct1"></script>
+    <script src="f30-stage.js?v=20261213-ct2"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
     <script src="app-fixed.js?v=20261213-9"></script>
     <script src="extras.js?v=20261213-2"></script>
