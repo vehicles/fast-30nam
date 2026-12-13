@@ -167,6 +167,18 @@
   .da-track.in .da-card:hover{transform:translateY(-6px)}
 }
 #dau-an-hanh-trinh .f30s-num{opacity:.3}
+/* Dấu ấn: nền teal sáng cùng tông hero trang chủ (bớt tối) */
+#dau-an-hanh-trinh.f30-stage-host{background:#00979C}
+#dau-an-hanh-trinh .f30s{background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(253,224,71,.30), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 100% 100%, rgba(212,175,55,.22), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 0% 85%, rgba(255,107,53,.18), transparent 70%),
+    linear-gradient(165deg,#00686B 0%,#00979C 52%,#00B2B8 100%)}
+#dau-an-hanh-trinh .f30s-rays{opacity:.22}
+#dau-an-hanh-trinh .f30s-floor{opacity:.35}
+#dau-an-hanh-trinh .da-card{background:linear-gradient(160deg,rgba(0,72,75,.55),rgba(0,72,75,.35));border-color:rgba(255,255,255,.28);box-shadow:0 18px 40px rgba(0,60,62,.28)}
+#dau-an-hanh-trinh .da-card p{color:rgba(255,255,255,.92)}
+#dau-an-hanh-trinh .da-node{background:radial-gradient(circle at 35% 30%,#00979C,#00585B 72%)}
 #ht-hub-hero .f30s-num,#delegates-hero .f30s-num,#st-hero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
 #delegates-hero .ht-br,#st-hero .ht-br{grid-template-columns:72px 1fr 48px}
 .ht-pill{padding:.45rem .9rem;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
