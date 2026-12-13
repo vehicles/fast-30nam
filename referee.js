@@ -75,7 +75,7 @@ function buildRefTeamHalf(m, side, cfg, st) {
             <button type="button" onclick="refScore('${side}', 1)" class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-1 active:brightness-125 active:scale-[0.99] transition" aria-label="Cộng 1 điểm cho ${escapeHTML(team.name)}">
                 <div class="font-display font-extrabold text-base sm:text-2xl truncate max-w-full px-3">${escapeHTML(team.name)}</div>
                 ${pair}
-                <div class="font-display font-black leading-none tabular-nums text-[24vw] landscape:text-[17vh] sm:text-[11rem]">${score}</div>
+                <div id="ref-score-${side}" class="font-display font-black leading-none tabular-nums text-[24vw] landscape:text-[17vh] sm:text-[11rem]">${score}</div>
                 <div class="landscape:hidden text-[11px] sm:text-xs font-bold uppercase tracking-widest text-white/60">Chạm để +1</div>
             </button>
             <button type="button" onclick="refScore('${side}', -1)" class="absolute ${isA ? 'left-3' : 'right-3'} bottom-3 landscape:bottom-auto landscape:top-3 w-16 h-12 rounded-2xl bg-black/35 hover:bg-black/50 border border-white/25 font-black text-xl" aria-label="Trừ 1 điểm ${escapeHTML(team.name)}">−1</button>
@@ -120,19 +120,30 @@ function renderRefereeConsole(fromRemote = false) {
         info.innerHTML = `<span class="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white">🏆 KẾT THÚC · ${winner}</span>`;
     } else if (cfg.rollingWaveSize > 0) {
         const toNext = cfg.rollingWaveSize - (total % cfg.rollingWaveSize);
-        const justSwitched = total > 0 && total % cfg.rollingWaveSize === 0;
-        info.innerHTML = justSwitched
-            ? `<span class="inline-block px-3 py-1 rounded-full bg-[#FF6B35] text-white f30-pulse">🔄 ĐỔI CẶP VĐV CUỘN SÓNG (tổng ${total})</span>`
-            : `<span class="text-amber-200">🌊 Lượt #${Math.floor(total / cfg.rollingWaveSize) + 1} · còn ${toNext} điểm đổi cặp · chạm ${cfg.winScore}</span>`;
+        info.innerHTML = `<span class="text-amber-200">🌊 Lượt #${Math.floor(total / cfg.rollingWaveSize) + 1} · còn ${toNext} điểm đổi cặp · chạm ${cfg.winScore}</span>`;
     } else if (cfg.winScore) {
         info.innerHTML = `<span class="text-amber-200">${m.sub ? escapeHTML(m.sub) + ' · ' : ''}Thi đấu chạm ${sportMatchTarget(cfg, m)} điểm${cfg.winBy2 ? ' (cách 2)' : ''}</span>`;
     } else {
         info.innerHTML = `<span class="text-amber-200">${escapeHTML(cfg.pointsRule || '')}</span>`;
     }
 
-    const halves = [buildRefTeamHalf(m, 'A', cfg, st), buildRefTeamHalf(m, 'B', cfg, st)];
-    board.innerHTML = refConsole.swapped[m.id] ? halves.reverse().join('') : halves.join('');
-    if (typeof hydrateLazyAvatars === 'function') hydrateLazyAvatars(board);
+    // Chỉ vẽ lại 2 nửa màn hình khi đổi trận / đổi cặp / đổi bên; bấm điểm thì chỉ đổi con số (ảnh không nháy)
+    const pairKey = (teamId) => {
+        if (!(cfg.rollingWaveSize > 0)) return teamId;
+        const p = getRollingPairForSportTeam(activeSportTourney, teamId, Math.floor(total / cfg.rollingWaveSize));
+        return teamId + ':' + (p.players || []).map(a => a.firebaseKey || a.id).join(',');
+    };
+    const sig = [activeSportTourney, m.id, Boolean(refConsole.swapped[m.id]), pairKey(m.teamA), pairKey(m.teamB)].join('|');
+    const elA = document.getElementById('ref-score-A');
+    if (sig === refConsole.sig && elA && board.contains(elA)) {
+        elA.textContent = sA;
+        document.getElementById('ref-score-B').textContent = sB;
+    } else {
+        const halves = [buildRefTeamHalf(m, 'A', cfg, st), buildRefTeamHalf(m, 'B', cfg, st)];
+        board.innerHTML = refConsole.swapped[m.id] ? halves.reverse().join('') : halves.join('');
+        if (typeof hydrateLazyAvatars === 'function') hydrateLazyAvatars(board);
+        refConsole.sig = sig;
+    }
 
     document.getElementById('ref-undo-btn').disabled = !refConsole.undo.some(u => u.sport === activeSportTourney && u.matchId === m.id);
     if (cfg.allowDraw) {
@@ -176,7 +187,6 @@ function refUndo() {
     const cur = Number(u.side === 'A' ? m.scoreA : m.scoreB) || 0;
     setDirectSportMatchScore(m.id, u.side, cur - u.delta);
     navigator.vibrate?.([10, 30, 10]);
-    showToast('↶ Đã hoàn tác 1 thao tác');
     renderRefereeConsole();
 }
 

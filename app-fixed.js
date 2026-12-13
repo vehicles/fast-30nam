@@ -6902,7 +6902,7 @@ db.ref('f30nSportTournaments').on('value', (snap) => {
             }
         });
     }
-    if (currentPageView === 'sportTourney') {
+    if (currentPageView === 'sportTourney' && !refConsoleOpen()) {
         renderSportTournamentView();
         if (typeof htRenderFormatPanel === 'function') htRenderFormatPanel();
     }
@@ -7135,6 +7135,8 @@ function isSportMatchFinished(cfg, m) {
     return hi >= sportMatchTarget(cfg, m) && (!cfg.winBy2 || hi - lo >= 2);
 }
 
+const refConsoleOpen = () => typeof refConsole !== 'undefined' && refConsole.open;
+
 function updateSportMatchScore(matchId, side, delta) {
     if (!canScoreCurrentSport()) {
         showToast('Hãy bật Chế độ Trọng tài hoặc đăng nhập BTC để ghi điểm.');
@@ -7165,15 +7167,9 @@ function updateSportMatchScore(matchId, side, delta) {
     }
 
     saveSportMatchScore(m);
-    renderSportTournamentView();
+    // Đang mở màn hình trọng tài: trang phía sau vẽ lại khi thoát (bấm điểm không bị giật)
+    if (!refConsoleOpen()) renderSportTournamentView();
 
-    if (!cfg.allowDraw && isSportMatchFinished(cfg, m)) {
-        const winName = m.scoreA > m.scoreB ? st.teams[m.teamA].name : st.teams[m.teamB].name;
-        showToast(`🏆 ${winName} thắng ${Math.max(m.scoreA, m.scoreB)}-${Math.min(m.scoreA, m.scoreB)}${m.sub ? ' (' + m.sub + ')' : ''}!`);
-    } else if (cfg.rollingWaveSize > 0 && delta > 0 && newTotal > 0 && newTotal % cfg.rollingWaveSize === 0 && newTotal !== prevTotal) {
-        const wave = Math.floor(newTotal / cfg.rollingWaveSize);
-        showToast(`🔄 Tổng ${newTotal} điểm: ĐỔI CẶP VĐV CUỘN SÓNG (Lượt #${wave + 1})!`);
-    }
 }
 
 function setDirectSportMatchScore(matchId, side, rawVal) {
@@ -7201,7 +7197,8 @@ function setDirectSportMatchScore(matchId, side, rawVal) {
     }
 
     saveSportMatchScore(m);
-    renderSportTournamentView();
+    // Đang mở màn hình trọng tài: trang phía sau vẽ lại khi thoát (bấm điểm không bị giật)
+    if (!refConsoleOpen()) renderSportTournamentView();
 }
 
 function toggleFootballMatchFinished(matchId) {
@@ -7215,7 +7212,8 @@ function toggleFootballMatchFinished(matchId) {
     m.finished = !m.finished;
     if (m.finished) m.isLive = false;
     saveSportMatchScore(m);
-    renderSportTournamentView();
+    // Đang mở màn hình trọng tài: trang phía sau vẽ lại khi thoát (bấm điểm không bị giật)
+    if (!refConsoleOpen()) renderSportTournamentView();
 }
 
 function addSportMatchRow() {
@@ -7495,15 +7493,12 @@ function renderSportTournamentView() {
             if (cfg.rollingWaveSize > 0) {
                 const waveIndex = Math.floor(totalScore / cfg.rollingWaveSize);
                 const toNext = cfg.rollingWaveSize - (totalScore % cfg.rollingWaveSize);
-                const justSwitched = !finished && totalScore > 0 && totalScore % cfg.rollingWaveSize === 0;
                 const pA = getRollingPairForSportTeam(activeSportTourney, m.teamA, waveIndex);
                 const pB = getRollingPairForSportTeam(activeSportTourney, m.teamB, waveIndex);
 
                 if (finished) {
                     const wName = sA > sB ? teamA.name : teamB.name;
                     infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold text-center">🏆 ${escapeHTML(wName)} THẮNG CHẠM ${cfg.winScore} ĐIỂM</div>`;
-                } else if (justSwitched) {
-                    infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-orange text-white text-xs font-extrabold text-center">🔄 ĐỔI CẶP VĐV CUỘN SÓNG NGAY BÂY GIỜ (Tổng ${totalScore} điểm)</div>`;
                 } else {
                     infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">🌊 Lượt #${waveIndex + 1} · Còn <strong>${toNext} điểm</strong> đổi cặp (Tổng: ${totalScore}/${cfg.winScore})</div>`;
                 }
