@@ -6782,7 +6782,7 @@ const SPORT_DISCIPLINE_CONFIG = {
         icon: '🏓',
         eyebrow: '🏓 F30N · PICKLEBALL CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Pickleball F30N',
-        desc: 'Danh sách 3 đội FHN – FDN – FSG (lấy tự động từ đăng ký) & Điều hành giải MLP cuộn sóng chạm 45 điểm.',
+        desc: '',
         opsRule: 'Thể thức MLP cuộn sóng mỗi 5 điểm · Chạm 45 điểm · Vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG.',
         pointsRule: 'Thắng +1đ · Thua 0đ (Chạm 45 điểm)',
         winScore: 45,
@@ -6799,7 +6799,7 @@ const SPORT_DISCIPLINE_CONFIG = {
         icon: '⚽',
         eyebrow: '⚽ F30N · FOOTBALL CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Bóng Đá F30N',
-        desc: 'Danh sách 3 đội bóng FHN – FDN – FSG (lấy tự động từ đăng ký) & Điều hành giải vòng tròn 3 miền.',
+        desc: '',
         opsRule: 'Thi đấu vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG · Thắng 3đ, Hòa 1đ, Thua 0đ.',
         pointsRule: 'Thắng +3đ · Hòa +1đ · Thua 0đ',
         winScore: null,
@@ -6816,7 +6816,7 @@ const SPORT_DISCIPLINE_CONFIG = {
         icon: '🏸',
         eyebrow: '🏸 F30N · BADMINTON CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Cầu Lông F30N',
-        desc: 'Danh sách 3 đội Cầu lông FHN – FDN – FSG (lấy tự động từ đăng ký) & Điều hành giải vòng tròn 3 miền.',
+        desc: '',
         opsRule: 'Thi đấu đồng đội vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG · Chạm 21 điểm / ván hoặc theo điều lệ BTC.',
         pointsRule: 'Thắng +1đ · Thua 0đ (Chạm 21 điểm)',
         winScore: 21,
@@ -7279,7 +7279,7 @@ function renderSportTournamentView() {
     const titleEl = document.getElementById('st-hero-title');
     if (titleEl) titleEl.textContent = cfg.title;
     const descEl = document.getElementById('st-hero-desc');
-    if (descEl) descEl.textContent = cfg.desc;
+    if (descEl) { descEl.textContent = cfg.desc || ''; descEl.classList.toggle('hidden', !cfg.desc); }
 
     // Số liệu 3 đội FHN, FDN, FSG
     const mFHN = getOrderedTeamMembersForSport(activeSportTourney, 'FHN');
