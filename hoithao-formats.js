@@ -551,3 +551,238 @@ function htChampionBannerHtml(sp) {
     const st = sportTournamentsData[sp];
     return `<div class="px-4 py-3 rounded-3xl bg-gradient-to-r from-amber-400 to-[#FDE047] text-[#00282A] font-display font-extrabold text-center text-sm sm:text-lg shadow">🏆 VÔ ĐỊCH ${escapeHTML(sp.toUpperCase())}: ${escapeHTML(st.teams[champ]?.name || champ)}</div>`;
 }
+
+function htEnsureKoStyles() {
+    if (document.getElementById('tdk-style')) return;
+    const s = document.createElement('style');
+    s.id = 'tdk-style';
+    s.textContent = `
+.tdk-wrap{position:relative;border-radius:1.75rem;overflow:hidden;color:#fff;background:radial-gradient(120% 140% at 100% 0%,rgba(253,224,71,.18) 0%,rgba(253,224,71,0) 45%),linear-gradient(140deg,#00282A 0%,#004A4D 55%,#00686B 100%);box-shadow:0 18px 40px -18px rgba(0,40,42,.65);border:2px solid rgba(253,224,71,.55)}
+.tdk-head{padding:1.1rem 1.25rem .9rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+.tdk-kicker{font-size:.68rem;letter-spacing:.18em;font-weight:900;text-transform:uppercase;color:#FDE047}
+.tdk-title{font-family:inherit;font-weight:900;font-size:1.25rem;line-height:1.2}
+@media(min-width:640px){.tdk-title{font-size:1.5rem}.tdk-head{padding:1.35rem 1.75rem 1rem}}
+.tdk-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border-radius:999px;font-size:.75rem;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);white-space:nowrap}
+.tdk-pill.gold{background:#FDE047;color:#00282A;border-color:#FDE047}
+.tdk-pill.live{background:#E11D48;border-color:#FB7185}
+.tdk-dot{width:.5rem;height:.5rem;border-radius:999px;background:currentColor;animation:tdkPulse 1.2s infinite}
+@keyframes tdkPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.tdk-steps{display:flex;gap:.4rem;overflow-x:auto;padding:0 1.25rem .9rem;scrollbar-width:none}
+@media(min-width:640px){.tdk-steps{padding:0 1.75rem 1rem}}
+.tdk-step{flex:1 0 auto;min-width:96px;padding:.5rem .7rem;border-radius:1rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.tdk-step b{display:block;font-size:.78rem;font-weight:900}
+.tdk-step span{display:block;font-size:.68rem;opacity:.75;font-weight:600}
+.tdk-step.done{background:rgba(16,185,129,.18);border-color:rgba(52,211,153,.5)}
+.tdk-step.cur{background:#FDE047;color:#00282A;border-color:#FDE047;box-shadow:0 0 0 3px rgba(253,224,71,.25)}
+.tdk-step.cur span{opacity:.85}
+.tdk-bar{height:.45rem;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
+.tdk-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#34D399,#FDE047)}
+.tdk-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:0 1.25rem 1rem;padding:.85rem 1rem;border-radius:1.25rem;background:rgba(253,224,71,.14);border:1px dashed rgba(253,224,71,.7)}
+@media(min-width:640px){.tdk-cta{margin:0 1.75rem 1rem}}
+.tdk-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.3rem;border-radius:1rem;background:#FDE047;color:#00282A;font-weight:900;font-size:.9rem;box-shadow:0 8px 20px -8px rgba(253,224,71,.9);animation:tdkGlow 1.6s infinite}
+.tdk-btn:hover{background:#FACC15}
+@keyframes tdkGlow{0%,100%{box-shadow:0 0 0 0 rgba(253,224,71,.7)}50%{box-shadow:0 0 0 8px rgba(253,224,71,0)}}
+.tdk-board{background:rgba(255,255,255,.96);color:#0f172a;border-radius:1.4rem 1.4rem 0 0;padding:1rem .75rem 1.1rem;overflow-x:auto}
+@media(min-width:640px){.tdk-board{padding:1.25rem 1.5rem 1.4rem}}
+.tdk-tree{display:flex;gap:36px;width:max-content;margin:0 auto;align-items:stretch}
+.tdk-col{display:flex;flex-direction:column;width:200px}
+@media(min-width:640px){.tdk-col{width:224px}}
+.tdk-col.champ{width:170px}
+.tdk-colhead{font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#00686B;text-align:center;padding:.3rem .5rem;margin-bottom:.4rem;border-radius:.7rem;background:#E6F4F4}
+.tdk-colhead.cur{background:#FDE047;color:#00282A}
+.tdk-colhead.done{background:#D1FAE5;color:#065F46}
+.tdk-cells{flex:1;display:flex;flex-direction:column;justify-content:space-around}
+.tdk-cell{position:relative;flex:1;display:flex;align-items:center;padding:7px 0}
+.tdk-cell.out::after{content:'';position:absolute;left:100%;top:50%;width:18px;border-top:2px solid #99C9CA}
+.tdk-cell.top::before,.tdk-cell.bot::before{content:'';position:absolute;left:calc(100% + 18px);border-left:2px solid #99C9CA}
+.tdk-cell.top::before{top:50%;height:50%}
+.tdk-cell.bot::before{top:0;height:50%}
+.tdk-cell.won::after,.tdk-cell.won::before{border-color:#F59E0B}
+.tdk-cell .tdk-in{position:absolute;right:100%;top:50%;width:18px;border-top:2px solid #99C9CA}
+.tdk-cell.fed .tdk-in{border-color:#F59E0B}
+.tdk-m{width:100%;background:#fff;border:1.5px solid #CFE3E3;border-radius:.9rem;overflow:hidden;box-shadow:0 4px 12px -8px rgba(0,40,42,.45)}
+.tdk-m.live{border-color:#F43F5E;box-shadow:0 0 0 3px rgba(244,63,94,.18)}
+.tdk-m.done{border-color:#A7D3D4}
+.tdk-m.proj{border-style:dashed;background:#F8FAFC}
+.tdk-m.bye{opacity:.55}
+.tdk-m.tap{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.tdk-m.tap:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(0,104,107,.55);border-color:#00979C}
+.tdk-m.tap:active{transform:scale(.98)}
+.tdk-tap{padding:.35rem .6rem;font-size:.7rem;font-weight:800;color:#00686B;background:#E6F4F4;border-top:1px solid #D5EAEA;text-align:center}
+.tdk-flash{animation:tdkFlash 1.6s ease-out 1}
+@keyframes tdkFlash{0%,40%{box-shadow:0 0 0 6px rgba(253,224,71,.95)}100%{box-shadow:0 0 0 0 rgba(253,224,71,0)}}
+.tdk-mh{display:flex;justify-content:space-between;align-items:center;gap:.4rem;padding:.3rem .6rem;font-size:.64rem;font-weight:800;color:#64748B;background:#F1F7F7;border-bottom:1px solid #E2EEEE}
+.tdk-mh .lv{color:#E11D48;display:inline-flex;align-items:center;gap:.25rem}
+.tdk-mh .ok{color:#047857}
+.tdk-r{display:flex;align-items:center;gap:.45rem;padding:.42rem .6rem;font-size:.8rem;font-weight:700}
+.tdk-r+.tdk-r{border-top:1px solid #EEF4F4}
+.tdk-r .sd{flex:none;min-width:1.35rem;height:1.35rem;padding:0 .25rem;border-radius:.45rem;background:#E6F4F4;color:#00686B;font-size:.66rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.tdk-r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tdk-r .sc{flex:none;min-width:1.9rem;text-align:center;font-family:ui-monospace,monospace;font-weight:900;padding:.1rem .35rem;border-radius:.45rem;background:#F1F5F9;color:#334155}
+.tdk-r.w{background:linear-gradient(90deg,#FEF9C3,#fff);color:#00282A;font-weight:900;box-shadow:inset 3px 0 0 #F59E0B}
+.tdk-r.w .sc{background:#00686B;color:#fff}
+.tdk-r.w .sd{background:#FDE047;color:#00282A}
+.tdk-r.l{color:#94A3B8}
+.tdk-r.l .nm{text-decoration:line-through;text-decoration-color:rgba(148,163,184,.6)}
+.tdk-r .wait{color:#94A3B8;font-style:italic;font-weight:600}
+.tdk-avs{display:flex;flex:none}
+.tdk-av{width:28px;height:28px;border-radius:999px;object-fit:cover;border:2px solid #fff;background:#E6F4F4;box-shadow:0 1px 3px rgba(0,0,0,.15);flex:none}
+.tdk-avs .tdk-av+.tdk-av{margin-left:-10px}
+.tdk-names{display:flex;flex-direction:column;line-height:1.25;gap:1px}
+.tdk-names>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tdk-stack{display:flex;align-items:center;margin-top:3px}
+.tdk-av.sm{width:20px;height:20px;border-width:1.5px}
+.tdk-stack .tdk-av+.tdk-av{margin-left:-6px}
+.tdk-stack .more{margin-left:4px;font-size:.66rem;font-weight:800;color:#64748B}
+.tdk-names>.tdk-chips{display:flex;flex-wrap:wrap;gap:3px 7px;margin-top:4px;white-space:normal;overflow:visible}
+.tdk-chip{display:inline-flex;align-items:center;gap:3px;font-size:.7rem;font-weight:700;color:#475569;white-space:nowrap}
+.tdk-chip .tdk-av.sm{width:18px;height:18px}
+.tdk-r.w .tdk-chip{color:#00282A}
+.tdk-r.l .tdk-chip{text-decoration:line-through;text-decoration-color:rgba(148,163,184,.6)}
+.tdk-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;align-items:end;padding:0 1rem 1.1rem}
+@media(min-width:640px){.tdk-pod{padding:0 1.75rem 1.4rem;gap:1rem}}
+.tdk-step-p{border-radius:1.1rem 1.1rem .6rem .6rem;padding:.8rem .5rem;text-align:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.tdk-step-p.p1{background:linear-gradient(160deg,#FDE047,#FBBF24);color:#00282A;border-color:#FDE047;padding-top:1.3rem;padding-bottom:1.3rem}
+.tdk-step-p .md{font-size:1.8rem;line-height:1}
+.tdk-step-p .tn{font-weight:900;font-size:.9rem;margin-top:.3rem;word-break:break-word}
+.tdk-step-p .pt{font-size:.7rem;font-weight:700;opacity:.8}
+.tdk-step-p .avs{display:flex;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+.tdk-step-p .avs .tdk-av{width:22px;height:22px;margin:0 -3px}
+.tdk-r.l .tdk-av{filter:grayscale(1);opacity:.6}
+.tdk-r.l .tdk-names>span{text-decoration:line-through;text-decoration-color:rgba(148,163,184,.6)}
+.tdk-trophy{width:100%;text-align:center;padding:1rem .6rem;border-radius:1.1rem;border:2px dashed #E2C84B;background:#FFFBEB;color:#92400E}
+.tdk-trophy .ic{font-size:2rem;line-height:1}
+.tdk-trophy .lb{font-size:.66rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;margin-top:.25rem}
+.tdk-trophy .nm{font-weight:900;font-size:.95rem;margin-top:.2rem;color:#00282A;word-break:break-word}
+.tdk-trophy.win{border-style:solid;border-color:#F59E0B;background:linear-gradient(160deg,#FDE047,#FBBF24);color:#00282A;box-shadow:0 10px 24px -10px rgba(245,158,11,.9)}
+.tdk-foot{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:flex-start;justify-content:space-between;background:rgba(255,255,255,.96);color:#475569;padding:0 1rem 1.1rem;font-size:.74rem;font-weight:600}
+@media(min-width:640px){.tdk-foot{padding:0 1.5rem 1.3rem}}
+.tdk-third{width:224px;max-width:100%}
+.tdk-third .cap{font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#B45309;margin-bottom:.35rem}
+.tdk-champ-banner{margin:0 1.25rem 1rem;padding:.9rem 1rem;border-radius:1.25rem;background:linear-gradient(120deg,#FDE047,#FBBF24);color:#00282A;display:flex;align-items:center;gap:.8rem;font-weight:900}
+@media(min-width:640px){.tdk-champ-banner{margin:0 1.75rem 1rem}}
+.tdk-champ-banner .ic{font-size:2rem}
+.tdk-champ-banner small{display:block;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.tdk-champ-banner strong{display:block;font-size:1.15rem}
+@media(max-width:639px){
+.tdk-steps{flex-wrap:wrap;overflow:visible}
+.tdk-step{flex:1 1 calc(33.33% - .4rem);min-width:0}
+.tdk-board{overflow:visible;padding:.9rem .75rem 1rem}
+.tdk-tree{flex-direction:column;gap:16px;width:100%}
+.tdk-col,.tdk-col.champ{width:100%}
+.tdk-colhead{text-align:left;padding:.45rem .75rem;font-size:.72rem}
+.tdk-cells{gap:8px}
+.tdk-cell{padding:0}
+.tdk-cell::after,.tdk-cell::before,.tdk-cell .tdk-in{display:none}
+.tdk-r{font-size:.86rem;padding:.55rem .7rem}
+.tdk-trophy{display:grid;grid-template-columns:auto 1fr;column-gap:.8rem;align-items:center;text-align:left;padding:.8rem 1rem}
+.tdk-trophy .ic{font-size:1.7rem;grid-row:span 2}
+.tdk-trophy .lb{margin-top:0}
+.tdk-third{width:100%}
+}
+`;
+    document.head.appendChild(s);
+}
+
+
+// ==================== KHUNG NHÁNH VÒNG CHUNG KẾT (cùng giao diện với trang pickleball) ====================
+// Hội thao chỉ có 3 đội: "Chung kết" (hạng 1 gặp hạng 2) hoặc "Bán kết + Chung kết" (2 gặp 3, thắng gặp hạng 1).
+// Khi vòng tròn chưa xong: vẽ nhánh dự kiến theo bảng xếp hạng hiện tại.
+function htKoBoardHtml(sp) {
+    const f = htGetFmt(sp);
+    if (!f.cfg.playoff || f.cfg.playoff === 'none') return '';
+    const st = sportTournamentsData[sp];
+    const rr = htUnits(sp, 'rr');
+    if (!rr.length) return '';
+    htEnsureKoStyles();
+    const ko = htUnits(sp, 'ko');
+    const find = (k) => ko.find(u => u.id.endsWith('-' + k)) || null;
+    const ranks = computeSportStandings(sp).map(r => r.teamId);
+    const seedOf = {};
+    ranks.forEach((id, i) => { seedOf[id] = i + 1; });
+    const rrDone = rr.filter(u => u.done).length;
+    const rrFinished = rrDone === rr.length;
+    const page = f.cfg.playoff === 'page';
+    const canTap = typeof canScoreCurrentSport === 'function' && canScoreCurrentSport();
+    const nm = (id) => escapeHTML(st.teams[id]?.name || id);
+    const liveOf = (u) => u && st.matches.some(m => (m.tie ? m.tie === u.id : m.id === u.id) && m.isLive && !u.done);
+    const champ = htChampion(sp);
+
+    const box = (u, plan, waitB) => {
+        const real = Boolean(u);
+        const teamA = real ? u.teamA : plan.teamA;
+        const teamB = real ? u.teamB : plan.teamB;
+        const done = real && u.done && u.winner;
+        const wId = done ? (u.winner === 'A' ? u.teamA : u.teamB) : '';
+        const live = real && liveOf(u);
+        const showSc = real && (done || live || u.gA || u.gB);
+        const row = (id, sc, wait) => {
+            const cls = wId ? (wId === id ? 'w' : 'l') : '';
+            const sd = id && seedOf[id] && !(u && u.isTie && false) ? `<span class="sd">${seedOf[id]}</span>` : '';
+            const label = id ? nm(id) : `<span class="wait">${escapeHTML(wait || 'Chờ xác định')}</span>`;
+            return `<div class="tdk-r ${cls}">${sd}<span class="nm">${label}</span>${showSc ? `<span class="sc">${sc}</span>` : ''}</div>`;
+        };
+        const status = live ? '<span class="lv"><span class="tdk-dot"></span>LIVE</span>'
+            : (done ? '<span class="ok">✓ Xong</span>' : (real ? 'Sẵn sàng' : (rrFinished ? 'Chờ tạo' : 'Dự kiến')));
+        const tap = real && canTap;
+        const head = `<div class="tdk-mh"><span>${real ? escapeHTML(u.id) : ''}${real && u.isTie ? ' · trận thắng' : ''}</span>${status}</div>`;
+        const hint = tap ? `<div class="tdk-tap">${done ? '✎ Sửa tỷ số' : '✎ Bấm để nhập điểm'}</div>` : '';
+        return `<div class="tdk-m ${live ? 'live' : ''} ${done ? 'done' : ''} ${real ? '' : 'proj'} ${tap ? 'tap' : ''}" ${tap ? `role="button" tabindex="0" onclick="htFocusMatch(${jsArg(u.id)})"` : ''}>${head}${row(teamA, real ? u.gA : 0)}${row(teamB, real ? u.gB : 0, waitB)}${hint}</div>`;
+    };
+
+    const bk = find('BK');
+    const ck = find('CK');
+    const cols = [];
+    if (page) {
+        cols.push({ head: 'Bán kết', state: bk ? (bk.done ? 'done' : 'cur') : '', html: `<div class="tdk-cell out">${box(bk, { teamA: ranks[1], teamB: ranks[2] })}</div>` });
+        const bkW = bk && bk.done && bk.winner ? (bk.winner === 'A' ? bk.teamA : bk.teamB) : '';
+        cols.push({ head: 'Chung kết', state: ck ? (ck.done ? 'done' : 'cur') : '', html: `<div class="tdk-cell out ${bk && bk.done ? 'fed' : ''}"><span class="tdk-in"></span>${box(ck, { teamA: ranks[0], teamB: bkW }, 'Chờ đội thắng bán kết')}</div>` });
+    } else {
+        cols.push({ head: 'Chung kết', state: ck ? (ck.done ? 'done' : 'cur') : '', html: `<div class="tdk-cell out">${box(ck, { teamA: ranks[0], teamB: ranks[1] })}</div>` });
+    }
+    const colsHtml = cols.map(c => `<div class="tdk-col"><div class="tdk-colhead ${c.state}">${c.head}</div><div class="tdk-cells">${c.html}</div></div>`).join('');
+    const trophy = `<div class="tdk-col champ"><div class="tdk-colhead ${champ ? 'cur' : ''}">Vô địch</div><div class="tdk-cells"><div class="tdk-cell ${ck && ck.done ? 'fed' : ''}"><span class="tdk-in"></span>
+        <div class="tdk-trophy ${champ ? 'win' : ''}"><div class="ic">🏆</div><div class="lb">Nhà vô địch</div><div class="nm">${champ ? nm(champ) : '<span style="opacity:.6">Chờ chung kết</span>'}</div></div></div></div></div>`;
+
+    const anyLive = [bk, ck].some(liveOf);
+    let pill;
+    if (champ) pill = '<span class="tdk-pill gold">🏆 Đã có nhà vô địch</span>';
+    else if (anyLive) pill = `<span class="tdk-pill live"><span class="tdk-dot"></span>Đang đấu: ${liveOf(ck) ? 'Chung kết' : 'Bán kết'}</span>`;
+    else if (ko.length) pill = `<span class="tdk-pill gold">▶ ${ck ? 'Chung kết' : 'Bán kết'}</span>`;
+    else if (rrFinished) pill = '<span class="tdk-pill gold">✅ Sẵn sàng tạo nhánh</span>';
+    else pill = `<span class="tdk-pill">⏳ Còn ${rr.length - rrDone} lượt vòng tròn</span>`;
+
+    const step = htNextKoStep(sp);
+    const cta = step && isAdminLoggedIn
+        ? `<div class="tdk-cta"><div style="flex:1;min-width:200px;font-size:.8rem;font-weight:700">${step.kind === 'CK' ? 'Đã đủ đội vào chung kết' : 'Vòng tròn đã đánh xong'} nhưng trận ${step.kind === 'CK' ? 'chung kết' : 'bán kết'} chưa được tạo.<br><span style="opacity:.75;font-weight:600">${nm(step.teamA)} gặp ${nm(step.teamB)}.</span></div><button type="button" onclick="htBuildKo()" class="tdk-btn">⚡ Tạo ${step.kind === 'CK' ? 'Chung kết' : 'Bán kết'}</button></div>`
+        : '';
+    const progress = !ko.length ? `<div style="padding:0 1.25rem .9rem"><div class="tdk-bar"><i style="width:${Math.round(100 * rrDone / rr.length)}%"></i></div></div>` : '';
+    const banner = champ ? `<div class="tdk-champ-banner"><span class="ic">🏆</span><div><small>Vô địch ${escapeHTML(sp)}</small><strong>${nm(champ)}</strong></div></div>` : '';
+    const notes = [];
+    if (!ko.length) notes.push('📋 Nhánh <strong>dự kiến</strong> theo bảng xếp hạng hiện tại, sẽ thay đổi tới khi vòng tròn kết thúc.');
+    notes.push('Số nhỏ cạnh tên = thứ hạng sau vòng tròn.');
+    if (page) notes.push('Hạng 1 vào thẳng chung kết, gặp đội thắng bán kết (hạng 2 gặp hạng 3).');
+    return `<section class="tdk-wrap mb-6" aria-label="Nhánh vòng chung kết">
+        <div class="tdk-head"><div><div class="tdk-kicker">🏆 Vòng chung kết · ${escapeHTML(sp)}</div><div class="tdk-title">Nhánh đấu ${page ? 3 : 2} đội</div></div>${pill}</div>
+        ${progress}${banner}${cta}
+        <div class="tdk-board"><div class="tdk-tree">${colsHtml}${trophy}</div></div>
+        <div class="tdk-foot"><div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:.3rem">${notes.map(n => `<div>${n}</div>`).join('')}</div></div>
+    </section>`;
+}
+
+// Bấm trận trên nhánh → cuộn tới thẻ nhập điểm
+function htFocusMatch(id) {
+    const el = document.getElementById(`ht-card-${id}`);
+    if (!el) { showToast('Không tìm thấy thẻ nhập điểm của trận này.'); return; }
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('tdk-flash');
+    void el.offsetWidth;
+    el.classList.add('tdk-flash');
+}
+
+// Ảnh + tên VĐV ra sân (thẻ trận MLP cuộn sóng)
+function htCourtPlayersHtml(list) {
+    const ps = (list || []).filter(Boolean);
+    if (!ps.length) return '';
+    return `<div class="flex flex-col gap-1.5 items-start">${ps.map(a => `<div class="flex items-center gap-2 min-w-0 text-left"><img src="${getDelegateAvatarSrc(a)}" ${getAvatarImgAttrs(a)} alt="" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow bg-white shrink-0"><span class="min-w-0"><span class="block text-sm font-extrabold text-fast-dark truncate">${escapeHTML(a.name)}</span>${a.role || a.code ? `<span class="block text-[11px] text-slate-500 font-semibold truncate">${escapeHTML(a.role || a.code)}</span>` : ''}</span></div>`).join('')}</div>`;
+}
