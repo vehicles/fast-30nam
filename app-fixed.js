@@ -1882,6 +1882,11 @@ async function handlePageRegistrationSubmit(event) {
         return;
     }
 
+    if (!document.getElementById('p-reg-consent')?.checked) {
+        alert('Vui lòng tick ô đồng ý về việc sử dụng thông tin cá nhân và hình ảnh trước khi đăng ký.');
+        return;
+    }
+
     const selectedSports = Array.from(
         document.querySelectorAll('input[name="p-reg-sports"]:checked')
     ).map(cb => cb.value);
