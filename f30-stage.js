@@ -167,11 +167,58 @@
   .da-track.in .da-card:hover{transform:translateY(-6px)}
 }
 #dau-an-hanh-trinh .f30s-num{opacity:.3}
+#ht-hub-hero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
 @keyframes daDash{to{stroke-dashoffset:-36}}
 @media (prefers-reduced-motion:reduce){.da-step,.da-node,.da-card{opacity:1!important;transform:none!important;transition:none!important}.da-wave path,.da-node::after{animation:none!important}}
 .f30-shine{padding-top:.14em;padding-bottom:.04em}
 .f30-shine .f30-letter{padding:.24em .01em .08em;margin:-.24em -.01em -.08em}
 .f30-shine:has(.f30-letter){background:none!important;-webkit-text-fill-color:initial;animation:none!important}
+/* ===== Trang tổng Hội thao ===== */
+.ht-hub-title{font-size:clamp(2.1rem,5.4vw,4.2rem)}
+.ht-hub-gold{padding:.1em 0 .04em;background:linear-gradient(180deg,#FFFBE6,#FDE047 50%,#E5A823);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 rgba(120,80,10,.85)) drop-shadow(0 0 24px rgba(253,224,71,.3))}
+.ht-hub-cta{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.4rem;border-radius:16px;font-weight:800;font-size:.9rem;color:#00282A;
+  background:linear-gradient(180deg,#FFF3B8,#FDE047 55%,#E5A823);box-shadow:0 10px 24px rgba(0,0,0,.3),inset 0 -3px 0 rgba(150,100,10,.35);transition:transform .2s}
+.ht-hub-cta:hover{transform:translateY(-2px)}
+.ht-hub-cta.ghost{color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);box-shadow:none}
+.ht-hub-stat{position:relative;padding:1.4rem 1.5rem 1.5rem;border-radius:28px;background:linear-gradient(160deg,rgba(0,40,42,.85),rgba(0,72,75,.7));
+  border:1.5px solid rgba(253,224,71,.55);box-shadow:0 24px 50px rgba(0,0,0,.35),0 0 0 6px rgba(253,224,71,.06);backdrop-filter:blur(8px)}
+.ht-hub-big{font:900 clamp(3.2rem,8vw,5rem)/1 'Plus Jakarta Sans',sans-serif;color:#FDE047;letter-spacing:-.03em;
+  text-shadow:1px 1px 0 #D9A21B,2px 2px 0 #C48F14,3px 3px 0 #A87C14,4px 4px 0 #8A6510,5px 5px 0 #6E500C,10px 12px 22px rgba(0,0,0,.5)}
+.ht-br{display:grid;grid-template-columns:42px 1fr 44px;align-items:center;gap:.6rem}
+.ht-br .n{font-size:12px;font-weight:800;color:#CCFBF1;letter-spacing:.06em}
+.ht-br .bar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.ht-br .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,transparent),var(--c));box-shadow:0 0 12px var(--c);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.ht-br b{text-align:right;font:900 1.2rem/1 'Plus Jakarta Sans',sans-serif;color:#fff}
+.ht-sc{cursor:pointer;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:#fff;border:1px solid #E2E8F0;
+  box-shadow:0 14px 34px rgba(0,74,77,.12);transition:transform .3s,box-shadow .3s}
+.ht-sc:hover{transform:translateY(-8px);box-shadow:0 26px 50px rgba(0,74,77,.22)}
+.ht-sc-top{position:relative;padding:1.4rem 1.5rem 1.3rem;color:#fff;overflow:hidden;min-height:170px}
+.ht-sc-top::after{content:'';position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:24px solid rgba(255,255,255,.08)}
+.ht-sc-pb .ht-sc-top{background:radial-gradient(circle at 90% 0%,rgba(253,224,71,.35),transparent 55%),linear-gradient(135deg,#00686B,#00979C 60%,#14B8A6)}
+.ht-sc-fb .ht-sc-top{background:radial-gradient(circle at 90% 0%,rgba(253,224,71,.3),transparent 55%),linear-gradient(135deg,#065F46,#059669 60%,#34D399)}
+.ht-sc-bm .ht-sc-top{background:radial-gradient(circle at 90% 0%,rgba(253,224,71,.3),transparent 55%),linear-gradient(135deg,#C2410C,#FF6B35 60%,#FDBA74)}
+.ht-sc-ic{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);
+  box-shadow:0 10px 24px rgba(0,0,0,.2);transition:transform .4s}
+.ht-sc:hover .ht-sc-ic{transform:rotate(-10deg) scale(1.08)}
+.ht-sc-chip,.ht-sc-live{position:absolute;top:1.2rem;right:1.2rem;padding:.3rem .75rem;border-radius:99px;font-size:11px;font-weight:800;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.3)}
+.ht-sc-live{background:#E11D48;border-color:#FDA4AF;animation:ldPulse 1.4s infinite}
+.ht-sc h3{font:900 1.9rem/1.2 'Plus Jakarta Sans',sans-serif;margin-top:.8rem;padding-top:.06em;text-shadow:0 3px 10px rgba(0,0,0,.25)}
+.ht-sc-fmt{font-size:.82rem;font-weight:700;color:rgba(255,255,255,.88)}
+.ht-sc-body{flex:1;display:flex;flex-direction:column;gap:.9rem;padding:1.2rem 1.5rem 1.5rem}
+.ht-sc-meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.8rem;font-weight:700;color:#00686B}
+.ht-sc-meta span{display:inline-flex;align-items:center;gap:.3rem}
+.ht-sc-count{display:flex;align-items:baseline;gap:.5rem}
+.ht-sc-count b{font:900 2.6rem/1 'Plus Jakarta Sans',sans-serif;color:#004A4D}
+.ht-sc-count span{font-size:.85rem;font-weight:700;color:#64748B}
+.ht-sc-stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#EEF2F2}
+.ht-sc-stack i{display:block;height:100%}
+.ht-sc-legend{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;color:#475569}
+.ht-sc-legend span{display:inline-flex;align-items:center;gap:.35rem}
+.ht-sc-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ht-sc-legend b{color:#0F172A}
+.ht-sc-btn{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:.5rem;padding:.85rem 1rem;border-radius:16px;font-weight:800;font-size:.9rem;color:#fff;
+  background:linear-gradient(135deg,#004A4D,#00686B);transition:background .2s,gap .2s}
+.ht-sc:hover .ht-sc-btn{background:linear-gradient(135deg,#FF6B35,#F59E0B);gap:.8rem}
 /* Khẩu hiệu "Dấu Ấn Hành Trình – Tỏa Sáng Tương Lai" nổi bật */
 .f30-slogan{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:.35rem auto 0;max-width:100%}
 .f30-slogan-line{flex:0 1 110px;height:2px;background:linear-gradient(90deg,transparent,#FDE047)}
@@ -247,6 +294,7 @@
                 io.observe(track);
             } else show();
         }
+        f30MountStage(document.getElementById('ht-hub-hero'), { logo: 'none', num: 'right' });
         const wall = document.getElementById('winners-wall-modal');
         if (wall) f30MountStage(wall, { logo: 'bl', num: 'none', emb: 'br' });
     }
