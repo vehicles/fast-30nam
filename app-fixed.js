@@ -319,12 +319,13 @@ function updateSyncIndicator() {
     if (!box || !label) return;
     if (needsPersistentDbConnection()) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
-    if (dbSyncing) { label.textContent = 'Đang cập nhật…'; return; }
+    if (dbSyncing) { label.textContent = 'Đang cập nhật…'; box.title = 'Đang cập nhật dữ liệu…'; return; }
     const t = dbLastSyncAt ? new Date(dbLastSyncAt) : null;
     const hhmm = t ? `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}` : '--:--';
     label.textContent = LIVE_PAGE_VIEWS.includes(currentPageView)
         ? `Tự cập nhật mỗi ${LIVE_REFRESH_MS / 1000}s · ${hhmm}`
         : `Cập nhật lúc ${hhmm}`;
+    box.title = label.textContent + ' · Bấm để cập nhật';
 }
 
 db.ref('.info/connected').on('value', (snap) => { dbConnected = snap.val() === true; });
@@ -528,7 +529,7 @@ auth.onAuthStateChanged(async (user) => {
         if (loggedInBox) loggedInBox.classList.remove('hidden');
         if (currentEmailEl) currentEmailEl.textContent = user.email || '';
         if (headerAdminBtn) {
-            headerAdminBtn.classList.remove('text-fast-textMuted');
+            headerAdminBtn.classList.remove('text-fast-textMuted', 'hidden');
             headerAdminBtn.classList.add('text-emerald-600', 'bg-emerald-50');
             headerAdminBtn.title = `BTC đã đăng nhập (${user.email})`;
         }
@@ -545,7 +546,7 @@ auth.onAuthStateChanged(async (user) => {
         if (loggedInBox) loggedInBox.classList.add('hidden');
         if (currentEmailEl) currentEmailEl.textContent = '';
         if (headerAdminBtn) {
-            headerAdminBtn.classList.add('text-fast-textMuted');
+            headerAdminBtn.classList.add('text-fast-textMuted', 'hidden');
             headerAdminBtn.classList.remove('text-emerald-600', 'bg-emerald-50');
             headerAdminBtn.title = 'Quản trị BTC';
         }
@@ -5662,10 +5663,10 @@ function buildFast30CardLogoHtml() {
 const HONOR_SHOWCASE_META = {
     '5 năm':  { badge: 'THÂM NIÊN 5 NĂM',  title: 'Thâm Niên 5 Năm',  desc: 'Ghi nhận 5 năm nhiệt huyết đồng hành cùng đại gia đình FAST.', badgeBg: 'bg-fast-primary text-white', ring: 'from-[#00B5BC] to-[#00686B]' },
     '10 năm': { badge: 'THÂM NIÊN 10 NĂM', title: 'Thâm Niên 10 Năm', desc: 'Một thập kỷ gắn bó, trưởng thành và kiến tạo giá trị bền vững.', badgeBg: 'bg-fast-dark text-white', ring: 'from-[#00979C] to-[#004A4D]' },
-    '15 năm': { badge: 'THÂM NIÊN 15 NĂM', title: 'Thâm Niên 15 Năm', desc: 'Mười lăm năm bền bỉ cống hiến và lan tỏa văn hóa tận tâm.', badgeBg: 'bg-sky-700 text-white', ring: 'from-sky-500 to-teal-700' },
-    '20 năm': { badge: 'THÂM NIÊN 20 NĂM', title: 'Thâm Niên 20 Năm', desc: 'Hai thập kỷ vững vàng đặt nền móng cho sự phát triển của FAST.', badgeBg: 'bg-amber-600 text-white', ring: 'from-amber-400 to-orange-500' },
-    '25 năm': { badge: 'THÂM NIÊN 25 NĂM', title: 'Thâm Niên 25 Năm', desc: 'Cột mốc bạc 25 năm kiên định, dẫn dắt qua nhiều thế hệ sản phẩm.', badgeBg: 'bg-fast-orange text-white', ring: 'from-[#FF6B35] to-[#D4AF37]' },
-    '30 năm': { badge: 'THÂM NIÊN 30 NĂM', title: 'Thâm Niên 30 Năm', desc: 'Những người tiên phong đồng hành trọn vẹn 3 thập kỷ 1997 – 2027.', badgeBg: 'bg-[#D4AF37] text-[#00282A]', ring: 'from-[#FDE047] via-[#D4AF37] to-[#FF6B35]' }
+    '15 năm': { badge: 'THÂM NIÊN 15 NĂM', title: 'Thâm Niên 15 Năm', desc: 'Mười lăm năm bền bỉ cống hiến và lan tỏa văn hóa tận tâm.', badgeBg: 'bg-[#00585B] text-white', ring: 'from-[#00797D] to-[#003E41]' },
+    '20 năm': { badge: 'THÂM NIÊN 20 NĂM', title: 'Thâm Niên 20 Năm', desc: 'Hai thập kỷ vững vàng đặt nền móng cho sự phát triển của FAST.', badgeBg: 'bg-[#8A6A10] text-white', ring: 'from-[#00686B] via-[#00585B] to-[#8A6A10]' },
+    '25 năm': { badge: 'THÂM NIÊN 25 NĂM', title: 'Thâm Niên 25 Năm', desc: 'Cột mốc bạc 25 năm kiên định, dẫn dắt qua nhiều thế hệ sản phẩm.', badgeBg: 'bg-[#B8860B] text-white', ring: 'from-[#B8860B] to-[#00585B]' },
+    '30 năm': { badge: 'THÂM NIÊN 30 NĂM', title: 'Thâm Niên 30 Năm', desc: 'Những người tiên phong đồng hành trọn vẹn 3 thập kỷ 1997 – 2027.', badgeBg: 'bg-[#D4AF37] text-[#00282A]', ring: 'from-[#E5A823] via-[#B8860B] to-[#00585B]' }
 };
 
 let honorShowcaseIndices = {

@@ -132,10 +132,10 @@
                         </div>
                     </div>
                     <a href="#welcome-reel" onclick="openWelcomeReelModal(); return false;" class="inline-flex items-center gap-1.5 text-fast-primary hover:text-fast-dark transition-colors py-2" title="Clip trình chiếu (màn chờ + chào mừng)">
-                        <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                        <i data-lucide="clapperboard" class="w-4 h-4"></i><span class="hidden xl:inline">Trình chiếu</span>
                     </a>
                     <a href="#luckydraw" id="nav-link-luckydraw" onclick="switchPageView('luckydraw'); return false;" class="inline-flex items-center gap-1.5 text-fast-orange hover:text-fast-dark transition-colors py-2" title="Lucky Draw">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden xl:inline">Quay số</span>
                     </a>
                 </nav>
 
@@ -148,7 +148,7 @@
                         <i data-lucide="ticket" class="w-4 h-4"></i>
                         <span>Đăng ký</span>
                     </button>
-                    <button type="button" onclick="openAdminModal()" id="header-admin-btn" title="Quản trị BTC" class="p-2.5 rounded-2xl text-fast-textMuted hover:text-fast-dark hover:bg-fast-lightBg/60 transition-colors">
+                    <button type="button" onclick="openAdminModal()" id="header-admin-btn" title="Quản trị BTC" class="hidden p-2.5 rounded-2xl text-fast-textMuted hover:text-fast-dark hover:bg-fast-lightBg/60 transition-colors">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -285,7 +285,7 @@
                                     <span>Địa điểm ↗</span>
                                 </div>
                                 <p class="font-display font-bold text-white text-sm sm:text-base">FLC Quảng Bình</p>
-                                <p class="text-xs text-white/85">Hải Ninh, Quảng Ninh</p>
+                                <p class="text-xs text-white/85">Hải Ninh, Quảng Bình</p>
                             </a>
                             <div class="p-4 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm">
                                 <div class="flex items-center gap-2 text-amber-200 text-xs font-bold uppercase tracking-wider mb-1">
@@ -509,7 +509,7 @@
                     </div>
 
                     <!-- Gallery Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="m-swipe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                         <div onclick="openResortLightbox(0)" class="group cursor-pointer bg-fast-card rounded-3xl overflow-hidden border border-fast-border shadow-sm hover:border-fast-primary transition-all">
                             <div class="h-44 overflow-hidden"><img loading="lazy" decoding="async" src="" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80';" alt="Quần thể FLC Quảng Bình" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></div>
                             <div class="p-4"><h4 class="font-display font-bold text-sm text-fast-dark">Không gian FLC Quảng Bình</h4></div>
@@ -570,7 +570,7 @@
                         <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-fast-dark mb-3">Ấn Phẩm & Không Gian Sự Kiện 30 Năm</h2>
                         <p class="text-fast-textMain text-base">Biểu trưng <strong>FAST 30 Năm (1997 – 2027)</strong> nền trắng viền vàng kim được ứng dụng đồng bộ trên toàn bộ vật phẩm đại biểu và sân khấu đại lễ.</p>
                     </div>
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="m-swipe grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         <div class="bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm flex flex-col justify-between group">
                             <div>
                                 <div onclick="openMockupLightbox('polo')" class="cursor-pointer h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
@@ -694,7 +694,7 @@
                     </div>
 
                     <!-- 6 Ô Vinh Danh Thâm Niên (5, 10, 15, 20, 25, 30 năm) - Tương tự Tab Ấn phẩm -->
-                    <div id="cnfast-honor-block" class="space-y-8"><div id="honor-showcase-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div></div>
+                    <div id="cnfast-honor-block" class="space-y-8"><div id="honor-showcase-grid" class="m-swipe grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div></div>
 
                     <!-- Bảng đối chiếu chi tiết (chỉ hiện khi BTC bật kiểm tra) -->
                     <div id="honor-admin-table-panel" class="hidden space-y-5 pt-4 border-t border-fast-border/70">
@@ -813,7 +813,7 @@
                                     <span class="w-2 h-2 rounded-full bg-fast-orange"></span>
                                     <span>CÁC PHÓ BAN CHỈ ĐẠO F30N</span>
                                 </div>
-                                <div id="bcd-deputies-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+                                <div id="bcd-deputies-grid" class="m-swipe grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
                             </div>
                         </div>
                     </div>
@@ -823,7 +823,7 @@
                             <i data-lucide="users" class="w-5 h-5 text-fast-primary"></i>
                             <span>Thành Viên Ban Chỉ Đạo & Các Mảng Chuyên Trách</span>
                         </h3>
-                        <div id="bcd-members-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                        <div id="bcd-members-grid" class="m-swipe grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
                     </div>
                 </div>
             </section>
@@ -936,8 +936,8 @@
         <section id="program-view" class="hidden pt-20 bg-[#FFFFFF] min-h-screen">
 
             <!-- 1. Hero Banner -->
-            <div class="program-resort-banner text-white relative overflow-hidden">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10">
+            <div id="program-hero" class="f30-subhero relative overflow-hidden text-white border-b border-fast-gold/40">
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
                     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-white/85 mb-6">
                         <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-white transition-colors">Trang chủ</a>
                         <span class="text-white/60">/</span>
@@ -951,8 +951,9 @@
                         </span>
                     </div>
 
-                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] tracking-tight text-white leading-[1.12] mb-4">
-                        Chương trình chi tiết
+                    <h1 class="ht-hub-title font-display font-black leading-[1.15] mb-4">
+                        <span class="block text-white">Chương Trình</span>
+                        <span class="block ht-hub-gold">Chi Tiết 4 Ngày</span>
                     </h1>
 
                     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-base sm:text-lg text-white/95 mb-8">
@@ -1134,25 +1135,34 @@
         <!-- -----------------------------------------------------------------
              VIEW C: TRANG ĐĂNG KÝ RIÊNG (#register-view)
         ------------------------------------------------------------------ -->
-        <section id="register-view" class="hidden pt-28 pb-20 bg-fast-body min-h-screen">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-fast-textMuted mb-6">
-                    <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-fast-dark">Trang chủ</a>
-                    <span>/</span>
-                    <span class="text-fast-dark font-bold">Đăng ký tham dự</span>
-                </nav>
+        <section id="register-view" class="hidden pt-20 pb-20 bg-fast-body min-h-screen">
+            <div id="register-hero" class="f30-subhero relative overflow-hidden text-white py-10 sm:py-14 border-b border-fast-gold/40">
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+                    <nav aria-label="Breadcrumb" class="flex items-center justify-between flex-wrap gap-3 text-xs sm:text-sm text-white/85">
+                        <div class="flex items-center gap-2">
+                            <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-[#FDE047]">Trang chủ</a>
+                            <span>/</span>
+                            <span class="text-[#FDE047] font-bold">Đăng ký tham dự</span>
+                        </div>
+                    </nav>
+                    <div class="max-w-3xl space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-[#FDE047]/60 text-[#FDE047] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em]">
+                            <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+                            <span>FAST 30 năm · Quảng Bình · 09–12/07/2027</span>
+                        </span>
+                        <h1 class="ht-hub-title font-display font-black leading-[1.15]">
+                            <span class="block text-white">Đăng Ký</span>
+                            <span class="block ht-hub-gold">Tham Dự Sự Kiện</span>
+                        </h1>
+                        <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed">Chọn Chi nhánh để tự động hiển thị danh sách Phòng ban chuẩn; hệ thống sẽ đề xuất xe 45 chỗ dự kiến ngay khi xác nhận.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10">
 
                 <div class="bg-fast-card p-6 sm:p-10 rounded-3xl border border-fast-border shadow-xl">
                     <div id="page-register-form-view">
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-fast-primary/10 text-fast-dark text-xs font-bold mb-2">
-                            FAST 30 NĂM · Quảng Bình · 09–12/07/2027
-                        </span>
-                        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-fast-dark mb-1">
-                            Đăng Ký Tham Dự Sự Kiện
-                        </h1>
-                        <p class="text-sm text-fast-textMuted mb-6">
-                            Chọn Chi nhánh để tự động hiển thị danh sách Phòng ban chuẩn; hệ thống sẽ đề xuất xe 45 chỗ dự kiến ngay khi xác nhận.
-                        </p>
+                        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-fast-dark mb-5">Thông tin đại biểu</h2>
 
                         <!-- Hiện khi BTC đóng cổng đăng ký (config/registrationOpen = false) -->
                         <div id="registration-closed-notice" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-1.5">
@@ -1890,32 +1900,37 @@
         <!-- -----------------------------------------------------------------
              VIEW D3: TRANG CON NGƯỜI FAST (#stories-view)
         ------------------------------------------------------------------ -->
-        <section id="stories-view" class="hidden pt-24 sm:pt-28 pb-20 bg-fast-body min-h-screen">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
-                <nav aria-label="Breadcrumb" class="flex items-center justify-between flex-wrap gap-3 text-xs sm:text-sm text-fast-textMuted">
-                    <div class="flex items-center gap-2">
-                        <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-fast-dark">Trang chủ</a>
-                        <span>/</span>
-                        <span class="text-fast-dark font-bold">Con người FAST</span>
+        <section id="stories-view" class="hidden pt-20 pb-20 bg-fast-body min-h-screen">
+            <div id="stories-hero" class="f30-subhero relative overflow-hidden text-white py-10 sm:py-14 border-b border-fast-gold/40">
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+                    <nav aria-label="Breadcrumb" class="flex items-center justify-between flex-wrap gap-3 text-xs sm:text-sm text-white/85">
+                        <div class="flex items-center gap-2">
+                            <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-[#FDE047]">Trang chủ</a>
+                            <span>/</span>
+                            <span class="text-[#FDE047] font-bold">Con người FAST</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="switchPageView('delegates')" class="ht-pill">📋 Danh sách</button>
+                            <button type="button" onclick="switchPageView('tournament')" class="ht-pill">🏅 Hội thao</button>
+                        </div>
+                    </nav>
+                    <div class="max-w-3xl space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-[#FDE047]/60 text-[#FDE047] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em]">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                            <span>Kỷ yếu 30 năm · 1997 – 2027</span>
+                        </span>
+                        <h1 class="ht-hub-title font-display font-black leading-[1.15]">
+                            <span class="block text-white">Con Người FAST</span>
+                            <span class="block ht-hub-gold">&amp; Những Câu Chuyện Truyền Lửa</span>
+                        </h1>
+                        <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed">Nơi lưu giữ những dấu ấn, ký ức đẹp và chân dung các thế hệ FASTer ba miền FHN – FDN – FSG.</p>
                     </div>
-                    <div class="flex items-center gap-2 text-xs font-bold">
-                        <button type="button" onclick="switchPageView('delegates')" class="px-3 py-1.5 rounded-xl bg-fast-card border border-fast-border text-fast-dark hover:border-fast-primary transition">📋 Danh sách</button>
-                        <button type="button" onclick="switchPageView('tournament')" class="px-3 py-1.5 rounded-xl bg-fast-card border border-fast-border text-fast-dark hover:border-fast-primary transition">🏅 Hội thao</button>
-                    </div>
-                </nav>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-8 pt-8 sm:pt-10">
 
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                    <div>
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 text-amber-900 text-xs font-extrabold uppercase tracking-wider mb-2 border border-amber-300">
-                            KỶ YẾU 30 NĂM · 1997 – 2027
-                        </span>
-                        <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-fast-dark">
-                            Con Người FAST & Những Câu Chuyện Truyền Lửa
-                        </h1>
-                        <p class="text-sm text-fast-textMuted mt-1">
-                            Nơi lưu giữ những dấu ấn, ký ức đẹp và chân dung các thế hệ FASTer ba miền FHN – FDN – FSG.
-                        </p>
-                    </div>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl text-fast-dark">Bài viết &amp; câu chuyện</h2>
                     <div class="relative w-full md:w-72">
                         <input type="text" id="stories-search-input" oninput="handleStoriesSearchInput(event)" placeholder="Tìm bài viết, nhân vật..." class="w-full px-4 py-2.5 rounded-2xl border border-fast-border focus:border-fast-primary outline-none text-xs sm:text-sm bg-fast-card">
                     </div>
@@ -2082,6 +2097,7 @@
             <!-- Hàng dưới -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-teal-100/80">
                 <p>© 2027 FAST Software Company</p>
+                <a href="#quan-tri" onclick="openAdminModal(); return false;" class="underline underline-offset-4 hover:text-white">Quản trị BTC</a>
             </div>
         </div>
     </footer>
@@ -2575,7 +2591,7 @@
 
     <!-- Trạng thái đồng bộ dữ liệu cho khách xem (BTC/Trọng tài luôn trực tiếp nên ẩn) -->
     <button type="button" id="db-sync-indicator" onclick="syncDbNow()" title="Bấm để cập nhật dữ liệu mới nhất"
-            class="hidden fixed bottom-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border border-fast-border shadow text-[11px] font-semibold text-fast-textMuted backdrop-blur">
+            class="db-sync-mini hidden fixed bottom-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border border-fast-border shadow text-[11px] font-semibold text-fast-textMuted backdrop-blur">
         <span aria-hidden="true">⟳</span>
         <span id="db-sync-label">Đang cập nhật…</span>
     </button>
@@ -2591,9 +2607,9 @@
     <!-- External Script JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
-    <script src="f30-stage.js?v=20261213-ct2"></script>
+    <script src="f30-stage.js?v=20261213-ux1"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
-    <script src="app-fixed.js?v=20261213-9"></script>
+    <script src="app-fixed.js?v=20261213-ux1"></script>
     <script src="extras.js?v=20261213-2"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>

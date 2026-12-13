@@ -179,7 +179,7 @@
 .da-sec .da-card{background:linear-gradient(160deg,rgba(0,72,75,.55),rgba(0,72,75,.35));border-color:rgba(255,255,255,.28);box-shadow:0 18px 40px rgba(0,60,62,.28)}
 .da-sec .da-card p{color:rgba(255,255,255,.92)}
 .da-sec .da-node{background:radial-gradient(circle at 35% 30%,#00979C,#00585B 72%)}
-#ht-hub-hero .f30s-num,#delegates-hero .f30s-num,#st-hero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
+#ht-hub-hero .f30s-num,#delegates-hero .f30s-num,#st-hero .f30s-num,.f30-subhero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
 #delegates-hero .ht-br,#st-hero .ht-br{grid-template-columns:72px 1fr 48px}
 .ht-pill{padding:.45rem .9rem;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
 .ht-pill:hover{background:rgba(255,255,255,.22)}
@@ -191,8 +191,9 @@
 /* ===== Trang tổng Hội thao ===== */
 .ht-hub-title{font-size:clamp(2.1rem,5.4vw,4.2rem)}
 .ht-hub-gold{padding:.1em 0 .04em;background:linear-gradient(180deg,#FFFBE6,#FDE047 50%,#E5A823);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 rgba(120,80,10,.85)) drop-shadow(0 0 24px rgba(253,224,71,.3))}
-.ht-hub-cta{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.4rem;border-radius:16px;font-weight:800;font-size:.9rem;color:#00282A;
-  background:linear-gradient(180deg,#FFF3B8,#FDE047 55%,#E5A823);box-shadow:0 10px 24px rgba(0,0,0,.3),inset 0 -3px 0 rgba(150,100,10,.35);transition:transform .2s}
+.ht-hub-cta{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.4rem;border-radius:16px;font-weight:800;font-size:.9rem;color:#fff;
+  background:#FF6B35;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:transform .2s,background-color .2s}
+.ht-hub-cta:not(.ghost):hover{background:#E85A24}
 .ht-hub-cta:hover{transform:translateY(-2px)}
 .ht-hub-cta.ghost{color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);box-shadow:none}
 .ht-hub-stat{position:relative;padding:1.4rem 1.5rem 1.5rem;border-radius:28px;background:linear-gradient(160deg,rgba(0,40,42,.85),rgba(0,72,75,.7));
@@ -290,6 +291,16 @@
 .dp-slot-gala{background:linear-gradient(120deg,#00585B,#00797D 60%,#8A6A10)!important;color:#fff;border:1.5px solid #E5A823;box-shadow:0 14px 34px rgba(0,88,91,.25),0 0 24px rgba(229,168,35,.25)}
 .dp-slot-gala>span{color:#FDE047}
 .dp-slot-gala ul,.dp-slot-gala li,.dp-slot-gala strong{color:#fff!important}
+/* Trang chủ gọn trên điện thoại: lưới thẻ thành dải vuốt ngang */
+@media (max-width:639px){
+  .m-swipe{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;margin-left:-1rem;margin-right:-1rem;padding:0 1rem 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .m-swipe::-webkit-scrollbar{display:none}
+  .m-swipe>*{flex:0 0 82%;min-width:0;scroll-snap-align:center}
+}
+/* Ô trạng thái đồng bộ: chỉ biểu tượng, rê/nhấn giữ mới hiện chữ */
+.db-sync-mini{padding:.4rem .55rem!important;opacity:.75}
+.db-sync-mini #db-sync-label{display:none}
+@media (hover:hover){.db-sync-mini:hover{opacity:1;padding:.4rem .8rem!important}.db-sync-mini:hover #db-sync-label{display:inline}}
 /* ===== Cuộn mượt: dừng hiệu ứng nền khi khuất, giảm tải trên điện thoại ===== */
 .f30s{contain:strict}
 .f30s-off .f30s *,.f30s-off .f30s{animation-play-state:paused!important}
@@ -372,6 +383,7 @@
         f30MountStage(document.getElementById('ht-hub-hero'), { logo: 'none', num: 'right' });
         f30MountStage(document.getElementById('delegates-hero'), { logo: 'none', num: 'right' });
         f30MountStage(document.getElementById('st-hero'), { logo: 'none', num: 'right' });
+        document.querySelectorAll('.f30-subhero').forEach(h => f30MountStage(h, { logo: 'none', num: 'right' }));
         const wall = document.getElementById('winners-wall-modal');
         if (wall) f30MountStage(wall, { logo: 'bl', num: 'none', emb: 'br' });
         // Nền sân khấu đang khuất màn hình thì dừng hiệu ứng để cuộn không giật
