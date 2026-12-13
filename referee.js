@@ -63,15 +63,20 @@ function buildRefTeamHalf(m, side, cfg, st) {
     if (cfg.rollingWaveSize > 0) {
         const total = (Number(m.scoreA) || 0) + (Number(m.scoreB) || 0);
         const p = getRollingPairForSportTeam(activeSportTourney, teamId, Math.floor(total / cfg.rollingWaveSize));
-        pair = `<div class="text-[11px] sm:text-sm text-white/85 font-semibold truncate max-w-full px-3">${escapeHTML(p.label)}: ${escapeHTML(p.pairText)}</div>`;
+        // Ảnh + tên VĐV đang ra sân
+        pair = (p.players && p.players.length)
+            ? `<div class="landscape:hidden text-[10px] sm:text-xs font-bold uppercase tracking-widest text-white/60">Cặp sân ${escapeHTML(p.label)}</div>
+               <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-3 max-w-full">${p.players.map(a => `
+                   <div class="flex items-center gap-2 min-w-0"><img src="${getDelegateAvatarSrc(a)}" ${getAvatarImgAttrs(a)} alt="" class="w-11 h-11 sm:w-16 sm:h-16 landscape:w-10 landscape:h-10 rounded-full object-cover border-2 border-white/80 shadow-lg bg-white/20 shrink-0"><span class="font-display font-extrabold text-sm sm:text-xl landscape:text-sm text-white truncate max-w-[9.5rem] sm:max-w-[14rem]">${escapeHTML(a.name)}</span></div>`).join('')}</div>`
+            : `<div class="text-[11px] sm:text-sm text-white/85 font-semibold truncate max-w-full px-3">${escapeHTML(p.label)}: ${escapeHTML(p.pairText)}</div>`;
     }
     return `
         <div class="relative min-h-0 flex flex-col bg-gradient-to-br ${bg}">
             <button type="button" onclick="refScore('${side}', 1)" class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-1 active:brightness-125 active:scale-[0.99] transition" aria-label="Cộng 1 điểm cho ${escapeHTML(team.name)}">
                 <div class="font-display font-extrabold text-base sm:text-2xl truncate max-w-full px-3">${escapeHTML(team.name)}</div>
-                <div class="font-display font-black leading-none tabular-nums text-[28vw] landscape:text-[22vh] sm:text-[12rem]">${score}</div>
                 ${pair}
-                <div class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-white/60">Chạm để +1</div>
+                <div class="font-display font-black leading-none tabular-nums text-[24vw] landscape:text-[17vh] sm:text-[11rem]">${score}</div>
+                <div class="landscape:hidden text-[11px] sm:text-xs font-bold uppercase tracking-widest text-white/60">Chạm để +1</div>
             </button>
             <button type="button" onclick="refScore('${side}', -1)" class="absolute ${isA ? 'left-3' : 'right-3'} bottom-3 landscape:bottom-auto landscape:top-3 w-16 h-12 rounded-2xl bg-black/35 hover:bg-black/50 border border-white/25 font-black text-xl" aria-label="Trừ 1 điểm ${escapeHTML(team.name)}">−1</button>
         </div>`;
@@ -127,6 +132,7 @@ function renderRefereeConsole(fromRemote = false) {
 
     const halves = [buildRefTeamHalf(m, 'A', cfg, st), buildRefTeamHalf(m, 'B', cfg, st)];
     board.innerHTML = refConsole.swapped[m.id] ? halves.reverse().join('') : halves.join('');
+    if (typeof hydrateLazyAvatars === 'function') hydrateLazyAvatars(board);
 
     document.getElementById('ref-undo-btn').disabled = !refConsole.undo.some(u => u.sport === activeSportTourney && u.matchId === m.id);
     if (cfg.allowDraw) {
