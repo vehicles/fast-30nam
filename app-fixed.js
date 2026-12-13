@@ -1117,73 +1117,64 @@ function renderTournamentView() {
 
     const totEl = document.getElementById('tourney-total-registrations');
     if (totEl) totEl.textContent = totalRegs;
-    const fhnEl = document.getElementById('tourney-count-fhn');
-    if (fhnEl) fhnEl.textContent = branchCounts.FHN;
-    const fdnEl = document.getElementById('tourney-count-fdn');
-    if (fdnEl) fdnEl.textContent = branchCounts.FDN;
-    const fsgEl = document.getElementById('tourney-count-fsg');
-    if (fsgEl) fsgEl.textContent = branchCounts.FSG;
+    const maxBr = Math.max(1, branchCounts.FHN, branchCounts.FDN, branchCounts.FSG);
+    ['FHN', 'FDN', 'FSG'].forEach(br => {
+        const c = document.getElementById('tourney-count-' + br.toLowerCase());
+        if (c) c.textContent = branchCounts[br];
+        const bar = document.getElementById('tourney-bar-' + br.toLowerCase());
+        if (bar) bar.style.width = Math.round(branchCounts[br] / maxBr * 100) + '%';
+    });
 
     const cardsBox = document.getElementById('tournament-sports-cards');
     if (!cardsBox) return;
 
     const sportMeta = {
-        'Pickleball': {
-            icon: '🏓',
-            schedule: 'Sáng 10/07 · Sân Pickleball FLC',
-            desc: 'Danh sách 3 đội FHN – FDN – FSG & Điều hành giải MLP cuộn sóng chạm 45 điểm.',
-            actionLabel: 'Mở trang Pickleball',
-            extraBtn: ''
-        },
-        'Bóng đá': {
-            icon: '⚽',
-            schedule: '10–11/07 · Sân bóng FLC Quảng Bình',
-            desc: 'Danh sách 3 đội FHN – FDN – FSG & Điều hành giải đấu Bóng đá vòng tròn 3 miền.',
-            actionLabel: 'Mở trang Bóng đá',
-            extraBtn: ''
-        },
-        'Cầu lông': {
-            icon: '🏸',
-            schedule: 'Sáng 10/07 · Sân Cầu lông FLC',
-            desc: 'Danh sách 3 đội FHN – FDN – FSG & Điều hành giải đấu Cầu lông đồng đội 3 miền.',
-            actionLabel: 'Mở trang Cầu lông',
-            extraBtn: ''
-        }
+        'Pickleball': { icon: '🏓', theme: 'pb', date: 'Sáng 10/07', place: 'Sân Pickleball FLC', fmt: 'MLP cuộn sóng · chạm 45 điểm' },
+        'Bóng đá':   { icon: '⚽', theme: 'fb', date: '10–11/07',   place: 'Sân bóng FLC Quảng Bình', fmt: 'Vòng tròn 3 miền' },
+        'Cầu lông':  { icon: '🏸', theme: 'bm', date: 'Sáng 10/07', place: 'Sân Cầu lông FLC', fmt: 'Đồng đội 3 miền' }
     };
 
     cardsBox.innerHTML = SPORTS_LIST.map(sport => {
-        const meta = sportMeta[sport] || { icon: '🏅', schedule: '10–11/07/2027', desc: '', actionLabel: 'Xem chi tiết', extraBtn: '' };
+        const meta = sportMeta[sport] || { icon: '🏅', theme: 'pb', date: '10–11/07', place: '', fmt: '' };
         const athletes = allDelegatesData.filter(d => Array.isArray(d.sports) && d.sports.includes(sport));
-        const fhnC = athletes.filter(d => getMemberBranch(d) === 'FHN').length;
-        const fdnC = athletes.filter(d => getMemberBranch(d) === 'FDN').length;
-        const fsgC = athletes.filter(d => getMemberBranch(d) === 'FSG').length;
-        const cardClick = `openSportDisciplinePage('${escapeHTML(sport)}', false)`;
-
+        const cnt = { FHN: 0, FDN: 0, FSG: 0 };
+        athletes.forEach(d => { const b = getMemberBranch(d); if (cnt[b] !== undefined) cnt[b]++; });
+        const tot = Math.max(1, athletes.length);
+        const st = (typeof sportTournamentsData !== 'undefined' && sportTournamentsData[sport]) || null;
+        const ms = (st && Array.isArray(st.matches)) ? st.matches : [];
+        const done = ms.filter(m => (Number(m.scoreA) || 0) + (Number(m.scoreB) || 0) > 0 && !m.isLive).length;
+        const live = ms.some(m => m.isLive);
+        const status = live ? '<span class="ht-sc-live">● LIVE</span>'
+            : (ms.length ? `<span class="ht-sc-chip">${done}/${ms.length} trận</span>` : '<span class="ht-sc-chip">Sắp diễn ra</span>');
+        const seg = (b, c) => cnt[b] ? `<i style="width:${cnt[b] / tot * 100}%;background:${c}" title="${b}: ${cnt[b]}"></i>` : '';
         return `
-            <div onclick="${cardClick}" class="cursor-pointer bg-fast-card rounded-3xl p-6 border border-fast-border shadow-sm hover:border-fast-primary transition-all flex flex-col justify-between space-y-4 group">
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-2xl">${meta.icon}</span>
-                        <span class="px-3 py-1 rounded-full bg-fast-primary/10 text-fast-dark text-xs font-extrabold">${athletes.length} VĐV</span>
-                    </div>
-                    <h3 class="font-display font-extrabold text-xl text-fast-dark group-hover:text-fast-primary transition-colors">${escapeHTML(sport)}</h3>
-                    <div class="text-xs font-bold text-fast-primary">${escapeHTML(meta.schedule)}</div>
-                    <p class="text-xs text-fast-textMuted leading-relaxed">${escapeHTML(meta.desc)}</p>
-                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-center text-[11px]">
-                        <div class="p-1.5 rounded-xl bg-fast-body border border-fast-border"><strong class="text-fast-dark">FHN:</strong> ${fhnC}</div>
-                        <div class="p-1.5 rounded-xl bg-fast-body border border-fast-border"><strong class="text-fast-dark">FDN:</strong> ${fdnC}</div>
-                        <div class="p-1.5 rounded-xl bg-fast-body border border-fast-border"><strong class="text-fast-dark">FSG:</strong> ${fsgC}</div>
-                    </div>
+            <article onclick="openSportDisciplinePage(${jsArg(sport)}, false)" class="ht-sc ht-sc-${meta.theme}">
+                <div class="ht-sc-top">
+                    <div class="ht-sc-ic">${meta.icon}</div>
+                    ${status}
+                    <h3>${escapeHTML(sport)}</h3>
+                    <div class="ht-sc-fmt">${escapeHTML(meta.fmt)}</div>
                 </div>
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <button type="button" onclick="event.stopPropagation(); openSportDisciplinePage(${jsArg(sport)}, false);" class="flex-1 px-4 py-2.5 rounded-2xl bg-fast-dark hover:bg-fast-primary text-white text-xs font-extrabold transition">
-                        ${escapeHTML(meta.actionLabel)} →
+                <div class="ht-sc-body">
+                    <div class="ht-sc-meta">
+                        <span><i data-lucide="calendar-days" class="w-4 h-4"></i>${escapeHTML(meta.date)}</span>
+                        <span><i data-lucide="map-pin" class="w-4 h-4"></i>${escapeHTML(meta.place)}</span>
+                    </div>
+                    <div class="ht-sc-count"><b>${athletes.length}</b><span>vận động viên</span></div>
+                    <div class="ht-sc-stack">${seg('FHN', '#14B8A6')}${seg('FDN', '#FF6B35')}${seg('FSG', '#E5B92E')}</div>
+                    <div class="ht-sc-legend">
+                        <span><i style="background:#14B8A6"></i>FHN <b>${cnt.FHN}</b></span>
+                        <span><i style="background:#FF6B35"></i>FDN <b>${cnt.FDN}</b></span>
+                        <span><i style="background:#E5B92E"></i>FSG <b>${cnt.FSG}</b></span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); openSportDisciplinePage(${jsArg(sport)}, false);" class="ht-sc-btn">
+                        Vào trang ${escapeHTML(sport)} <span aria-hidden="true">→</span>
                     </button>
-                    ${meta.extraBtn}
                 </div>
-            </div>
+            </article>
         `;
     }).join('');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 function switchPageView(view, subTab = null) {
