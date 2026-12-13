@@ -7114,12 +7114,13 @@ function getRollingPairForSportTeam(sportName, branchCode, waveIndex) {
     const members = getOrderedTeamMembersForSport(sportName, branchCode);
     const n = members.length;
     if (n === 0) return { label: 'Chưa có VĐV', pairText: '—' };
-    if (n === 1) return { label: `#1`, pairText: members[0].name };
+    if (n === 1) return { label: `#1`, pairText: members[0].name, players: [members[0]] };
     const p1 = members[waveIndex % n];
     const p2 = members[(waveIndex + 1) % n];
     return {
         label: `#${p1.order} & #${p2.order}`,
-        pairText: `${p1.name} + ${p2.name}`
+        pairText: `${p1.name} + ${p2.name}`,
+        players: [p1, p2]
     };
 }
 
@@ -7430,7 +7431,7 @@ function renderSportTournamentView() {
     if (ptsBadge) ptsBadge.textContent = cfg.pointsRule;
     if (typeof htRenderFormatPanel === 'function') htRenderFormatPanel();
     const champBox = document.getElementById('st-champion-banner');
-    if (champBox) champBox.innerHTML = htChampionBannerHtml(activeSportTourney);
+    if (champBox) champBox.innerHTML = (typeof htKoBoardHtml === 'function' && htKoBoardHtml(activeSportTourney)) || htChampionBannerHtml(activeSportTourney);
 
     const standBody = document.getElementById('st-standings-body');
     if (standBody) {
@@ -7468,7 +7469,7 @@ function renderSportTournamentView() {
             }
             if (m.tie && !seenTies.has(m.tie)) {
                 seenTies.add(m.tie);
-                headerHtml += htTieHeaderHtml(activeSportTourney, cfg, m.tie);
+                headerHtml += htTieHeaderHtml(activeSportTourney, cfg, m.tie).replace('<div class="lg:col-span-2', `<div id="ht-card-${escapeHTML(m.tie)}" class="scroll-mt-28 lg:col-span-2`);
             }
             const target = sportMatchTarget(cfg, m);
             const sA = Number(m.scoreA) || 0;
@@ -7507,8 +7508,11 @@ function renderSportTournamentView() {
                     infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">🌊 Lượt #${waveIndex + 1} · Còn <strong>${toNext} điểm</strong> đổi cặp (Tổng: ${totalScore}/${cfg.winScore})</div>`;
                 }
 
-                pairAHtml = `<div class="pt-2 border-t border-slate-200/80 text-[11px] text-center"><span class="font-extrabold text-fast-orange">Cặp sân (${pA.label}): </span><span class="text-slate-600">${escapeHTML(pA.pairText)}</span></div>`;
-                pairBHtml = `<div class="pt-2 border-t border-slate-200/80 text-[11px] text-center"><span class="font-extrabold text-fast-primary">Cặp sân (${pB.label}): </span><span class="text-slate-600">${escapeHTML(pB.pairText)}</span></div>`;
+                const court = (p, color) => (p.players && typeof htCourtPlayersHtml === 'function')
+                    ? `<div class="pt-2 border-t border-slate-200/80 text-[11px] w-full space-y-1.5"><div class="font-extrabold ${color} text-left">Cặp sân (${p.label}):</div>${htCourtPlayersHtml(p.players)}</div>`
+                    : `<div class="pt-2 border-t border-slate-200/80 text-[11px] text-center"><span class="font-extrabold ${color}">Cặp sân (${p.label}): </span><span class="text-slate-600">${escapeHTML(p.pairText)}</span></div>`;
+                pairAHtml = court(pA, 'text-fast-orange');
+                pairBHtml = court(pB, 'text-fast-primary');
             } else if (cfg.allowDraw) {
                 const finishBtn = canScore
                     ? `<button type="button" onclick="toggleFootballMatchFinished(${jsArg(m.id)})" class="ml-2 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[11px] font-extrabold">${finished ? 'Mở lại trận' : 'Chốt kết quả'}</button>`
@@ -7553,7 +7557,7 @@ function renderSportTournamentView() {
             ` : '';
 
             return headerHtml + `
-                <div class="bg-fast-card rounded-3xl p-4 sm:p-6 border ${isLiveNow ? 'border-2 border-rose-500' : 'border-fast-border'} shadow-sm space-y-3.5">
+                <div ${m.tie ? '' : `id="ht-card-${escapeHTML(m.id)}" `}class="scroll-mt-28 bg-fast-card rounded-3xl p-4 sm:p-6 border ${isLiveNow ? 'border-2 border-rose-500' : 'border-fast-border'} shadow-sm space-y-3.5">
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <span class="px-3 py-1 rounded-xl bg-fast-dark text-white font-mono text-xs font-extrabold truncate">${escapeHTML(m.id)} · ${escapeHTML(m.round)}</span>
                         ${stateBadge}
@@ -7580,6 +7584,7 @@ function renderSportTournamentView() {
                 </div>
             `;
         }).join('');
+        hydrateLazyAvatars(matchesGrid);
     }
 }
 
