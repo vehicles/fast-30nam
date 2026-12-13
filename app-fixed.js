@@ -7500,7 +7500,7 @@ function renderSportTournamentView() {
                     const wName = sA > sB ? teamA.name : teamB.name;
                     infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold text-center">🏆 ${escapeHTML(wName)} THẮNG CHẠM ${cfg.winScore} ĐIỂM</div>`;
                 } else {
-                    infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">🌊 Lượt #${waveIndex + 1} · Còn <strong>${toNext} điểm</strong> đổi cặp (Tổng: ${totalScore}/${cfg.winScore})</div>`;
+                    infoBanner = ''; // không hiện dòng đếm điểm đổi cặp
                 }
 
                 const court = (p, color) => (p.players && typeof htCourtPlayersHtml === 'function')
