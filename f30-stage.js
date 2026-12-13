@@ -58,13 +58,31 @@
 .f30s-3d{position:relative;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(10deg);animation:f30sSway 10s ease-in-out infinite}
 .f30s-ext,.f30s-face,.f30s-shine{display:block;white-space:nowrap}
 .f30s-ext{position:absolute;inset:0;color:#A57C17;text-shadow:${depth.join(',')}}
-.f30s-face{position:relative;color:transparent;-webkit-text-fill-color:transparent;
+.f30s-face{position:relative;padding-top:.12em;margin-top:-.12em;color:transparent;-webkit-text-fill-color:transparent;
   background:linear-gradient(170deg,#FFFBE6 0%,#FDE68A 18%,#F5C542 38%,#D4AF37 55%,#9A7418 72%,#E9C766 88%,#FFF3B8 100%);
   -webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px rgba(255,248,214,.55)}
 .f30s-shine{position:absolute;inset:0;color:transparent;-webkit-text-fill-color:transparent;
   background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.95) 48%,transparent 60%) no-repeat;background-size:250% 100%;
   -webkit-background-clip:text;background-clip:text;animation:f30sShine 5.5s ease-in-out infinite;mix-blend-mode:screen}
 .f30s-years{display:block;text-align:center;font-size:.075em;letter-spacing:.42em;font-weight:800;color:#FDE68A;margin-top:.18em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+/* Biểu tượng "30 NĂM" khối 3D đặt ở góc slide (rõ, không đè nội dung) */
+.f30s-emb{position:absolute;display:flex;align-items:center;gap:.1em;font-family:'Plus Jakarta Sans','Be Vietnam Pro',sans-serif;font-weight:900;line-height:.8;
+  font-size:min(17vh,13vw);perspective:900px;z-index:2}
+.f30s-emb.tl{top:clamp(14px,3vh,34px);left:clamp(14px,2.5vw,40px)}
+.f30s-emb.inline{position:relative;font-size:clamp(46px,10vh,104px);text-align:left}
+.f30s-emb.br{bottom:clamp(14px,3vh,34px);right:clamp(14px,2.5vw,40px)}
+.f30s-emb::before{content:'';position:absolute;left:-.25em;top:-.35em;width:1.6em;height:1.6em;border-radius:50%;
+  background:radial-gradient(circle,rgba(253,224,71,.38),rgba(253,224,71,0) 65%);animation:f30sHalo 3.5s ease-in-out infinite;z-index:-1}
+.f30s-emb .f30s-3d{animation:f30sSwayS 7s ease-in-out infinite;letter-spacing:-.05em}
+.f30s-emb .f30s-ext{text-shadow:0.6px 0.75px 0 rgb(144,107,21),1.2px 1.50px 0 rgb(137,102,21),1.8px 2.25px 0 rgb(131,97,20),2.4px 3.00px 0 rgb(124,92,19),3.0px 3.75px 0 rgb(118,87,18),3.6px 4.50px 0 rgb(111,82,18),4.2px 5.25px 0 rgb(105,77,17),4.8px 6.00px 0 rgb(99,72,16),5.4px 6.75px 0 rgb(92,67,16),6.0px 7.50px 0 rgb(86,62,15),6.6px 8.25px 0 rgb(79,57,14),7.2px 9.00px 0 rgb(73,52,13),7.8px 9.75px 0 rgb(66,47,13),8.4px 10.50px 0 rgb(60,42,12),14px 18px 22px rgba(0,0,0,.55),0 0 40px rgba(253,224,71,.35)}
+.f30s-emb-side{display:flex;flex-direction:column;align-items:flex-start;gap:.08em;padding-left:.06em}
+.f30s-emb-side .a{font-size:.17em;letter-spacing:.42em;color:#CCFBF1;font-weight:800}
+.f30s-emb-side .b{font-size:.42em;line-height:1.15;padding-top:.08em;background:linear-gradient(180deg,#FFFBE6,#FDE047 50%,#D9A21B);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 #87620F) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.f30s-emb-side .c{font-size:.14em;letter-spacing:.3em;color:#FDE68A;font-weight:800;white-space:nowrap}
+@keyframes f30sHalo{50%{transform:scale(1.12);opacity:.7}}
+@keyframes f30sSwayS{0%,100%{transform:rotateY(-20deg) rotateX(8deg)}50%{transform:rotateY(-6deg) rotateX(4deg)}}
+@media (max-width:639px){.f30s-emb{font-size:min(11vh,19vw)}.f30s-emb.inline{font-size:46px}}
 @keyframes f30sSpin{to{transform:rotate(360deg)}}
 @keyframes f30sFloor{to{background-position:0 40px}}
 @keyframes f30sRise{to{background-position:0 -420px}}
@@ -82,7 +100,7 @@
   background:radial-gradient(ellipse at 50% 0%,rgba(253,224,71,.22),transparent 70%),rgba(0,36,38,.55);border:1.5px solid rgba(253,224,71,.45);
   box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.25)}
 .ld-ps-kicker{font:800 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#99F6E4}
-.ld-ps-name{white-space:nowrap;font:900 clamp(1.7rem,7vw,4.6rem)/1.15 'Plus Jakarta Sans',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:.25rem 0 .35rem;
+.ld-ps-name{white-space:nowrap;padding:.12em .1em .06em;font:900 clamp(1.7rem,7vw,4.6rem)/1.35 'Plus Jakarta Sans',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:.25rem 0 .35rem;
   background:linear-gradient(180deg,#FFFBE6 0%,#FDE047 45%,#E5A823 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 4px 0 rgba(120,80,10,.8)) drop-shadow(0 0 20px rgba(253,224,71,.3))}
 .ld-ps-kicker .ld-ps-icon{letter-spacing:0;margin-right:.35em;font-size:1.25em;vertical-align:-.1em}
@@ -105,7 +123,7 @@
 .ld-rung.is-done{background:#5EEAD4}.ld-rung.is-cur{background:#FDE047;box-shadow:0 0 10px rgba(253,224,71,.7)}
 @media (max-width:639px){.ld-ps{gap:.4rem}.ld-ps-main{padding:.7rem .5rem .8rem;border-radius:22px}.ld-ps-kicker{letter-spacing:.18em}.ld-dot{width:11px;height:11px}}
 /* ===== 5 DẤU ẤN KIẾN TẠO: dòng thời gian ===== */
-.da-gold{background:linear-gradient(180deg,#FFFBE6,#FDE047 50%,#E5A823);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 rgba(120,80,10,.8))}
+.da-gold{padding:.12em 0 .04em;background:linear-gradient(180deg,#FFFBE6,#FDE047 50%,#E5A823);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 rgba(120,80,10,.8))}
 .da-five{display:inline-block;font-size:1.5em;line-height:.8;vertical-align:-.12em;color:#FDE047;text-shadow:1px 1px 0 #C9971A,2px 2px 0 #B5861A,3px 3px 0 #9E7414,4px 4px 0 #87620F,5px 5px 0 #6E4F0B,8px 10px 18px rgba(0,0,0,.5)}
 .da-track{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:1.25rem}
 .da-wave{display:none}
@@ -151,6 +169,9 @@
 #dau-an-hanh-trinh .f30s-num{opacity:.3}
 @keyframes daDash{to{stroke-dashoffset:-36}}
 @media (prefers-reduced-motion:reduce){.da-step,.da-node,.da-card{opacity:1!important;transform:none!important;transition:none!important}.da-wave path,.da-node::after{animation:none!important}}
+.f30-shine{padding-top:.14em;padding-bottom:.04em}
+.f30-shine .f30-letter{padding:.24em .01em .08em;margin:-.24em -.01em -.08em}
+.f30-shine:has(.f30-letter){background:none!important;-webkit-text-fill-color:initial;animation:none!important}
 /* Khẩu hiệu "Dấu Ấn Hành Trình – Tỏa Sáng Tương Lai" nổi bật */
 .f30-slogan{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:.35rem auto 0;max-width:100%}
 .f30-slogan-line{flex:0 1 110px;height:2px;background:linear-gradient(90deg,transparent,#FDE047)}
@@ -159,7 +180,7 @@
   background:linear-gradient(90deg,rgba(0,40,42,.55),rgba(0,72,75,.75),rgba(0,40,42,.55));border:1.5px solid rgba(253,224,71,.65);
   box-shadow:0 0 0 4px rgba(253,224,71,.08),0 10px 30px rgba(0,0,0,.35),inset 0 0 24px rgba(253,224,71,.12);
   font:900 clamp(1rem,2vw,1.75rem)/1.25 'Plus Jakarta Sans',sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.f30-slogan-txt b{font-weight:900;background:linear-gradient(180deg,#FFFBE6 0%,#FDE047 45%,#E5A823 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+.f30-slogan-txt b{font-weight:900;padding:.14em 0 .04em;background:linear-gradient(180deg,#FFFBE6 0%,#FDE047 45%,#E5A823 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 3px 0 rgba(120,80,10,.85)) drop-shadow(0 0 14px rgba(253,224,71,.35))}
 .f30-slogan-txt b:last-child{background:linear-gradient(180deg,#fff 0%,#CCFBF1 50%,#5EEAD4 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 rgba(0,60,62,.9)) drop-shadow(0 0 14px rgba(94,234,212,.35))}
 .f30-slogan-txt i{font-style:normal;color:#FDE047;opacity:.8}
@@ -176,6 +197,8 @@
         document.head.appendChild(st);
     }
 
+    const EMB_INNER = '<div class="f30s-3d"><span class="f30s-ext">30</span><span class="f30s-face">30</span><span class="f30s-shine">30</span></div><div class="f30s-emb-side"><span class="a">FAST</span><span class="b">NĂM</span><span class="c">1997 – 2027</span></div>';
+
     function stageHtml(opt) {
         const logo = opt.logo && opt.logo !== 'none'
             ? `<div class="f30s-logo ${opt.logo}"><img src="${LOGO}" alt="FAST 30 năm"><span>Kỷ niệm 30 năm<b>1997 · 2027</b></span></div>` : '';
@@ -188,6 +211,7 @@
               <path d="M0,150 C260,60 520,190 800,110 C980,60 1100,90 1200,70" stroke="url(#f30sG)" stroke-width="3"/>
               <path d="M0,170 C300,90 540,200 820,135 C1000,95 1120,115 1200,100" stroke="#5EEAD4" stroke-opacity=".35" stroke-width="1.5"/>
             </svg>
+            ${opt.emb ? `<div class="f30s-emb ${opt.emb}">${EMB_INNER}</div>` : ''}
             ${opt.num === 'none' ? '' : `<div class="f30s-num ${opt.num || 'right'}"><div class="f30s-3d"><span class="f30s-ext">30</span><span class="f30s-face">30</span><span class="f30s-shine">30</span></div></div>`}
             ${logo}`;
     }
@@ -209,9 +233,10 @@
     };
 
     function mountAll() {
-        f30MountStage(document.getElementById('welcome-reel-wrapper'), { logo: 'none', num: 'right' });
-        f30MountStage(document.getElementById('honor-slide-modal'), { logo: 'bl', num: 'right' });
-        f30MountStage(document.getElementById('luckydraw-view'), { logo: 'none', num: 'right' });
+        f30MountStage(document.getElementById('welcome-reel-wrapper'), { logo: 'none', num: 'none' });
+        document.querySelectorAll('[data-f30-emb]').forEach(el => { injectCss(); el.innerHTML = EMB_INNER; });
+        f30MountStage(document.getElementById('honor-slide-modal'), { logo: 'bl', num: 'none', emb: 'tl' });
+        f30MountStage(document.getElementById('luckydraw-view'), { logo: 'none', num: 'none' });
         const da = document.getElementById('dau-an-hanh-trinh');
         if (da) {
             f30MountStage(da, { logo: 'none', num: 'right' });
@@ -223,7 +248,7 @@
             } else show();
         }
         const wall = document.getElementById('winners-wall-modal');
-        if (wall) f30MountStage(wall, { logo: 'bl', num: 'right' });
+        if (wall) f30MountStage(wall, { logo: 'bl', num: 'none', emb: 'br' });
     }
     window.f30MountAllStages = mountAll;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountAll);
