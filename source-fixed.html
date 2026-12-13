@@ -1521,66 +1521,52 @@
              VIEW D1: TRANG DANH SÁCH CBNV RIÊNG CÓ HEADER (#delegates-view)
         ------------------------------------------------------------------ -->
         <section id="delegates-view" class="hidden pt-20 bg-fast-body min-h-screen">
-            <!-- Header Hero đậm màu có thống kê tổng & từng chi nhánh như mẫu -->
-            <div class="fast-hero-gradient text-white py-10 sm:py-14 border-b border-fast-gold/40">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <!-- Hero: nền sân khấu chung, đồng bộ trang Hội thao -->
+            <div id="delegates-hero" class="relative overflow-hidden text-white py-10 sm:py-14 border-b border-fast-gold/40">
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
                     <nav aria-label="Breadcrumb" class="flex items-center justify-between flex-wrap gap-3 text-xs sm:text-sm text-white/85">
                         <div class="flex items-center gap-2">
                             <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-[#FDE047]">Trang chủ</a>
                             <span>/</span>
                             <span class="text-[#FDE047] font-bold">Danh sách</span>
                         </div>
-                        <div class="flex items-center gap-2 text-xs font-bold">
-                            <button type="button" onclick="switchPageView('tournament')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">🏆 Hội thao</button>
-                        </div>
+                        <button type="button" onclick="switchPageView('tournament')" class="ht-pill">🏆 Hội thao</button>
                     </nav>
 
-                    <div class="grid lg:grid-cols-12 gap-6 items-center">
-                        <div class="lg:col-span-7 space-y-2.5">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-fast-gold/60 text-amber-200 text-[11px] font-extrabold uppercase tracking-wider">
-                                <i data-lucide="users" class="w-3.5 h-3.5 text-[#FDE047]"></i>
-                                <span>ĐẠI GIA ĐÌNH FAST · FHN · FDN · FSG</span>
+                    <div class="grid lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-[#FDE047]/60 text-[#FDE047] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em]">
+                                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                                <span>Đại gia đình FAST · FHN · FDN · FSG</span>
                             </span>
-                            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
-                                Danh Sách
+                            <h1 class="ht-hub-title font-display font-black leading-[1.15]">
+                                <span class="block text-white">Danh Sách</span>
+                                <span class="block ht-hub-gold">FASTer 3 Miền</span>
                             </h1>
-                            <p class="text-sm sm:text-base text-teal-50/90 max-w-2xl leading-relaxed">
+                            <p class="text-sm sm:text-lg text-teal-50/90 max-w-2xl leading-relaxed">
                                 Danh sách cán bộ nhân viên nội bộ FAST tham dự sự kiện Kỷ niệm 30 năm tại FLC Quảng Bình (09–12/07/2027).
                             </p>
                             <div class="flex flex-wrap gap-3 pt-1">
-                                <button type="button" onclick="switchPageView('register')" class="px-5 py-2.5 rounded-2xl btn-fast-orange text-xs sm:text-sm font-extrabold shadow-md">
-                                    + Đăng ký tham dự
-                                </button>
-                                <button type="button" onclick="openLookupModal()" class="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-bold transition">
-                                    Tra cứu mã / thẻ
-                                </button>
+                                <button type="button" onclick="switchPageView('register')" class="ht-hub-cta"><i data-lucide="user-plus" class="w-4 h-4"></i> Đăng ký tham dự</button>
+                                <button type="button" onclick="openLookupModal()" class="ht-hub-cta ghost"><i data-lucide="search" class="w-4 h-4"></i> Tra cứu mã / thẻ</button>
                             </div>
                         </div>
 
-                        <!-- Khối thống kê tổng & 3 chi nhánh bên phải hero -->
-                        <div class="lg:col-span-5 bg-[#00282A]/75 border border-fast-gold/60 rounded-3xl p-5 sm:p-6 backdrop-blur-md space-y-3">
-                            <div class="flex items-baseline justify-between gap-2 border-b border-white/15 pb-3">
-                                <div>
-                                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-200">TỔNG CBNV THAM DỰ</div>
-                                    <div id="stats-detail" class="text-[11px] text-teal-100/85 mt-0.5">Đang tổng hợp...</div>
+                        <div class="lg:col-span-5">
+                            <div class="ht-hub-stat">
+                                <div class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-200">Tổng CBNV tham dự</div>
+                                <div class="flex items-end justify-between gap-3 mt-2">
+                                    <div>
+                                        <div id="count-all" class="ht-hub-big">0</div>
+                                        <span id="stats-text" class="sr-only"></span>
+                                        <div id="stats-detail" class="text-xs sm:text-sm text-teal-100 font-semibold">Đang tổng hợp...</div>
+                                    </div>
+                                    <div class="text-4xl sm:text-5xl leading-none" aria-hidden="true">🤝</div>
                                 </div>
-                                <div class="text-right">
-                                    <span id="count-all" class="text-3xl sm:text-4xl font-black text-[#FDE047] leading-none">0</span>
-                                    <span id="stats-text" class="sr-only"></span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2.5 text-center pt-1">
-                                <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[11px] font-bold text-amber-200">Hà Nội (FHN)</span>
-                                    <span id="count-fhn" class="text-lg font-black text-white">0</span>
-                                </div>
-                                <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[11px] font-bold text-amber-200">Đà Nẵng (FDN)</span>
-                                    <span id="count-fdn" class="text-lg font-black text-white">0</span>
-                                </div>
-                                <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[11px] font-bold text-amber-200">Sài Gòn (FSG)</span>
-                                    <span id="count-fsg" class="text-lg font-black text-white">0</span>
+                                <div class="space-y-2.5 mt-5">
+                                    <div class="ht-br" style="--c:#2DD4BF"><span class="n">Hà Nội</span><span class="bar"><i data-bar-for="count-fhn"></i></span><b id="count-fhn">0</b></div>
+                                    <div class="ht-br" style="--c:#FF8A5C"><span class="n">Đà Nẵng</span><span class="bar"><i data-bar-for="count-fdn"></i></span><b id="count-fdn">0</b></div>
+                                    <div class="ht-br" style="--c:#FDE047"><span class="n">Sài Gòn</span><span class="bar"><i data-bar-for="count-fsg"></i></span><b id="count-fsg">0</b></div>
                                 </div>
                             </div>
                         </div>
@@ -1722,8 +1708,8 @@
         ------------------------------------------------------------------ -->
         <section id="sport-tourney-view" class="hidden pt-20 bg-fast-body min-h-screen">
             <!-- Hero Header -->
-            <div class="fast-hero-gradient text-white py-10 sm:py-14 border-b border-fast-gold/40">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <div id="st-hero" class="relative overflow-hidden text-white py-10 sm:py-14 border-b border-fast-gold/40">
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
                     <nav aria-label="Breadcrumb" class="flex items-center justify-between flex-wrap gap-3 text-xs sm:text-sm text-white/85">
                         <div class="flex items-center gap-2">
                             <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-[#FDE047]">Trang chủ</a>
@@ -1741,10 +1727,10 @@
 
                     <div class="grid lg:grid-cols-12 gap-6 items-center">
                         <div class="lg:col-span-8 space-y-2.5">
-                            <span id="st-hero-eyebrow" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 border border-fast-gold/60 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
+                            <span id="st-hero-eyebrow" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-[#FDE047]/60 text-[#FDE047] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em]">
                                 🏓 F30N · PICKLEBALL CUP · FAST 30TH ANNIVERSARY
                             </span>
-                            <h1 id="st-hero-title" class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
+                            <h1 id="st-hero-title" class="ht-hub-title font-display font-black text-white leading-[1.15]">
                                 Giải Đấu Pickleball F30N
                             </h1>
                             <p id="st-hero-desc" class="hidden text-sm sm:text-base text-teal-50/90 max-w-2xl leading-relaxed"></p>
@@ -1769,26 +1755,23 @@
                             </div>
                         </div>
 
-                        <div class="lg:col-span-4 bg-[#00282A]/75 border border-fast-gold/60 rounded-3xl p-5 sm:p-6 backdrop-blur-md space-y-3">
-                            <div class="flex items-baseline justify-between border-b border-white/15 pb-3">
-                                <span id="st-stat-label" class="text-xs font-extrabold uppercase tracking-wider text-amber-200">TỔNG VĐV PICKLEBALL</span>
-                                <span id="st-total-athletes" class="text-3xl font-black text-[#FDE047]">0</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 text-center pt-1">
-                                <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-amber-200">Đội FHN</span>
-                                    <span id="st-count-FHN" class="text-base font-black text-white">0</span>
+                        <div class="lg:col-span-4">
+                            <div class="ht-hub-stat">
+                                <div id="st-stat-label" class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-200">TỔNG VĐV PICKLEBALL</div>
+                                <div class="flex items-end justify-between gap-3 mt-2">
+                                    <div>
+                                        <div id="st-total-athletes" class="ht-hub-big">0</div>
+                                        <div class="text-xs sm:text-sm text-teal-100 font-semibold">vận động viên 3 đội</div>
+                                    </div>
+                                    <div id="st-hero-icon" class="text-5xl sm:text-6xl leading-none" aria-hidden="true">🏓</div>
                                 </div>
-                                <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-amber-200">Đội FDN</span>
-                                    <span id="st-count-FDN" class="text-base font-black text-white">0</span>
-                                </div>
-                                <div class="p-2.5 rounded-2xl bg-white/10">
-                                    <span class="block text-[10px] font-bold text-amber-200">Đội FSG</span>
-                                    <span id="st-count-FSG" class="text-base font-black text-white">0</span>
+                                <div class="space-y-2.5 mt-5">
+                                    <div class="ht-br" style="--c:#2DD4BF"><span class="n">Đội FHN</span><span class="bar"><i data-bar-for="st-count-FHN"></i></span><b id="st-count-FHN">0</b></div>
+                                    <div class="ht-br" style="--c:#FF8A5C"><span class="n">Đội FDN</span><span class="bar"><i data-bar-for="st-count-FDN"></i></span><b id="st-count-FDN">0</b></div>
+                                    <div class="ht-br" style="--c:#FDE047"><span class="n">Đội FSG</span><span class="bar"><i data-bar-for="st-count-FSG"></i></span><b id="st-count-FSG">0</b></div>
                                 </div>
                             </div>
-                        </div>
+</div>
                     </div>
                 </div>
             </div>
@@ -2603,9 +2586,9 @@
     <!-- External Script JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
-    <script src="f30-stage.js?v=20261213-5"></script>
+    <script src="f30-stage.js?v=20261213-6"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
-    <script src="app-fixed.js?v=20261213-6"></script>
+    <script src="app-fixed.js?v=20261213-7"></script>
     <script src="extras.js?v=20261213-2"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>

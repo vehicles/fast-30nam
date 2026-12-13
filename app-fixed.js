@@ -2853,6 +2853,7 @@ function updateDelegatesUI() {
     if (countFdn) countFdn.textContent = fdnList.length;
     if (countFsg) countFsg.textContent = fsgList.length;
     if (countRelatives) countRelatives.textContent = withRelativesList.length;
+    if (window.f30SyncBars) f30SyncBars(document.getElementById('delegates-hero'));
 
     populateDepartmentOptions();
     populateTravelFilterOptions();
@@ -7324,7 +7325,13 @@ function renderSportTournamentView() {
     const eyeEl = document.getElementById('st-hero-eyebrow');
     if (eyeEl) eyeEl.textContent = cfg.eyebrow;
     const titleEl = document.getElementById('st-hero-title');
-    if (titleEl) titleEl.textContent = cfg.title;
+    if (titleEl) {
+        const t = String(cfg.title || '');
+        const k = t.toLowerCase().indexOf(activeSportTourney.toLowerCase());
+        titleEl.innerHTML = k >= 0
+            ? `${escapeHTML(t.slice(0, k))}<span class="ht-hub-gold">${escapeHTML(t.slice(k, k + activeSportTourney.length))}</span>${escapeHTML(t.slice(k + activeSportTourney.length))}`
+            : escapeHTML(t);
+    }
     const descEl = document.getElementById('st-hero-desc');
     if (descEl) { descEl.textContent = cfg.desc || ''; descEl.classList.toggle('hidden', !cfg.desc); }
 
@@ -7344,6 +7351,9 @@ function renderSportTournamentView() {
     if (cFdn) cFdn.textContent = mFDN.length;
     const cFsg = document.getElementById('st-count-FSG');
     if (cFsg) cFsg.textContent = mFSG.length;
+    if (window.f30SyncBars) f30SyncBars(document.getElementById('st-hero'));
+    const iconEl = document.getElementById('st-hero-icon');
+    if (iconEl) iconEl.textContent = ({ 'Pickleball': '🏓', 'Bóng đá': '⚽', 'Cầu lông': '🏸' })[activeSportTourney] || '🏅';
 
     // Tab active state
     const btnTeams = document.getElementById('st-tab-btn-teams');

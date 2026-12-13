@@ -167,7 +167,10 @@
   .da-track.in .da-card:hover{transform:translateY(-6px)}
 }
 #dau-an-hanh-trinh .f30s-num{opacity:.3}
-#ht-hub-hero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
+#ht-hub-hero .f30s-num,#delegates-hero .f30s-num,#st-hero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
+#delegates-hero .ht-br,#st-hero .ht-br{grid-template-columns:72px 1fr 48px}
+.ht-pill{padding:.45rem .9rem;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.ht-pill:hover{background:rgba(255,255,255,.22)}
 @keyframes daDash{to{stroke-dashoffset:-36}}
 @media (prefers-reduced-motion:reduce){.da-step,.da-node,.da-card{opacity:1!important;transform:none!important;transition:none!important}.da-wave path,.da-node::after{animation:none!important}}
 .f30-shine{padding-top:.14em;padding-bottom:.04em}
@@ -263,6 +266,14 @@
             ${logo}`;
     }
 
+    window.f30SyncBars = function (root) {
+        if (!root) return;
+        const bars = [...root.querySelectorAll('[data-bar-for]')];
+        const vals = bars.map(b => Number((document.getElementById(b.dataset.barFor) || {}).textContent) || 0);
+        const max = Math.max(1, ...vals);
+        bars.forEach((b, i) => { b.style.width = Math.round(vals[i] / max * 100) + '%'; });
+    };
+
     window.f30MountStage = function (el, opt) {
         if (!el) return null;
         injectCss();
@@ -295,6 +306,8 @@
             } else show();
         }
         f30MountStage(document.getElementById('ht-hub-hero'), { logo: 'none', num: 'right' });
+        f30MountStage(document.getElementById('delegates-hero'), { logo: 'none', num: 'right' });
+        f30MountStage(document.getElementById('st-hero'), { logo: 'none', num: 'right' });
         const wall = document.getElementById('winners-wall-modal');
         if (wall) f30MountStage(wall, { logo: 'bl', num: 'none', emb: 'br' });
     }
