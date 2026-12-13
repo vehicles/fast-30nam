@@ -1314,9 +1314,7 @@
         <!-- -----------------------------------------------------------------
              VIEW E: VÒNG QUAY LUCKY DRAW (#luckydraw-view)
         ------------------------------------------------------------------ -->
-        <section id="luckydraw-view" class="hidden pt-24 pb-16 min-h-screen text-white relative overflow-hidden fast-hero-gradient">
-            <div class="absolute top-16 right-10 w-80 h-80 bg-fast-gold/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute bottom-10 left-10 w-96 h-96 bg-fast-orange/20 rounded-full blur-3xl pointer-events-none"></div>
+        <section id="luckydraw-view" class="hidden pt-24 pb-16 min-h-screen text-white relative overflow-hidden">
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 relative z-10">
                 <!-- Thanh điều hướng trên cùng gọn gàng -->
@@ -1337,54 +1335,17 @@
                 <!-- SÂN KHẤU QUAY SỐ CHÍNH (Tích hợp thanh chọn 7 hạng giải gọn phía trên + Khung quay lớn) -->
                 <div class="bg-fast-deeper/75 border-2 border-fast-gold/65 rounded-[32px] p-5 sm:p-8 lg:p-10 shadow-2xl backdrop-blur-md space-y-6">
 
-                    <!-- Tiêu đề gọn + Thanh chọn 7 hạng giải dạng phân tầng rõ ràng -->
+                    <!-- Tiêu đề + Bộ chọn hạng giải dạng sân khấu (không dùng tab): ‹ Giải đang quay › -->
                     <div class="space-y-4 pb-5 border-b border-white/15">
-                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-                            <div class="flex items-center gap-3 flex-wrap">
-                                <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-fast-gold/60 text-amber-200 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
-                                    GALA F30N · 1997–2027
-                                </span>
-                                <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-tight">
-                                    Vòng Quay <span class="text-gradient-gold">May Mắn</span>
-                                </h2>
-                            </div>
-                            <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-100">
-                                <span>Đang chọn:</span>
-                                <span id="ld-selected-prize-pill" class="px-3 py-1 rounded-full bg-[#FDE047] text-[#00282A] font-extrabold shadow-xs">Giải Bảy (0/7)</span>
-                            </div>
+                        <div class="flex items-center justify-center gap-3 flex-wrap text-center">
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-fast-gold/60 text-amber-200 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                                GALA F30N · 1997–2027
+                            </span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-tight">
+                                Vòng Quay <span class="text-gradient-gold">May Mắn</span>
+                            </h2>
                         </div>
-
-                        <!-- 7 Nút chọn hạng giải thiết kế gọn, cân đối, phân cấp nổi bật -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-                            <button type="button" onclick="selectPrizeCard('Giải Bảy')" id="prize-card-Giải Bảy" class="prize-card cursor-pointer px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white transition-all hover:bg-white/20 flex flex-col items-center justify-center">
-                                <span class="text-[11px] uppercase font-bold text-teal-100">Giải Bảy</span>
-                                <span class="text-base sm:text-lg font-black leading-tight mt-0.5"><span class="drawn-count">0</span><span class="text-xs font-semibold text-white/70">/7</span></span>
-                            </button>
-                            <button type="button" onclick="selectPrizeCard('Giải Sáu')" id="prize-card-Giải Sáu" class="prize-card cursor-pointer px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white transition-all hover:bg-white/20 flex flex-col items-center justify-center">
-                                <span class="text-[11px] uppercase font-bold text-teal-100">Giải Sáu</span>
-                                <span class="text-base sm:text-lg font-black leading-tight mt-0.5"><span class="drawn-count">0</span><span class="text-xs font-semibold text-white/70">/6</span></span>
-                            </button>
-                            <button type="button" onclick="selectPrizeCard('Giải Năm')" id="prize-card-Giải Năm" class="prize-card cursor-pointer px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white transition-all hover:bg-white/20 flex flex-col items-center justify-center">
-                                <span class="text-[11px] uppercase font-bold text-teal-100">Giải Năm</span>
-                                <span class="text-base sm:text-lg font-black leading-tight mt-0.5"><span class="drawn-count">0</span><span class="text-xs font-semibold text-white/70">/5</span></span>
-                            </button>
-                            <button type="button" onclick="selectPrizeCard('Giải Tư')" id="prize-card-Giải Tư" class="prize-card cursor-pointer px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white transition-all hover:bg-white/20 flex flex-col items-center justify-center">
-                                <span class="text-[11px] uppercase font-bold text-teal-100">Giải Tư</span>
-                                <span class="text-base sm:text-lg font-black leading-tight mt-0.5"><span class="drawn-count">0</span><span class="text-xs font-semibold text-white/70">/4</span></span>
-                            </button>
-                            <button type="button" onclick="selectPrizeCard('Giải Ba')" id="prize-card-Giải Ba" class="prize-card cursor-pointer px-3 py-2.5 rounded-2xl bg-white/15 border border-[#FDE047]/45 text-white transition-all hover:bg-white/25 flex flex-col items-center justify-center">
-                                <span class="text-[11px] uppercase font-extrabold text-[#FDE047]">🥉 Giải Ba</span>
-                                <span class="text-base sm:text-lg font-black text-amber-100 leading-tight mt-0.5"><span class="drawn-count">0</span><span class="text-xs font-semibold text-amber-200/80">/3</span></span>
-                            </button>
-                            <button type="button" onclick="selectPrizeCard('Giải Nhì')" id="prize-card-Giải Nhì" class="prize-card cursor-pointer px-3 py-2.5 rounded-2xl bg-white/15 border border-[#FDE047]/55 text-white transition-all hover:bg-white/25 flex flex-col items-center justify-center">
-                                <span class="text-[11px] uppercase font-extrabold text-[#FDE047]">🥈 Giải Nhì</span>
-                                <span class="text-base sm:text-lg font-black text-amber-100 leading-tight mt-0.5"><span class="drawn-count">0</span><span class="text-xs font-semibold text-amber-200/80">/2</span></span>
-                            </button>
-                            <button type="button" onclick="selectPrizeCard('Giải Nhất')" id="prize-card-Giải Nhất" class="prize-card cursor-pointer px-3 py-2.5 rounded-2xl bg-gradient-to-br from-[#FDE047] via-amber-400 to-[#FF6B35] border-2 border-white text-[#00282A] shadow-lg transition-all flex flex-col items-center justify-center col-span-2 sm:col-span-2 lg:col-span-1">
-                                <span class="text-[11px] uppercase font-black tracking-wider">⭐ Giải Nhất</span>
-                                <span class="text-lg font-black leading-tight mt-0.5"><span class="drawn-count">0</span><span class="text-xs font-extrabold">/1 VIP</span></span>
-                            </button>
-                        </div>
+                        <div id="ld-prize-stage" class="ld-prize-stage"></div>
                     </div>
 
                     <!-- KHUNG QUAY SỐ CHÍNH PHÓNG TO TỐI ĐA CHO MÀN HÌNH LỚN -->
@@ -1397,7 +1358,7 @@
                                 FAST30-XXXX
                             </div>
                             <h3 id="draw-winner-name" class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white">Sẵn sàng quay số</h3>
-                            <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Chọn hạng giải phía trên rồi bấm "Bắt đầu quay số"</p>
+                            <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Dùng mũi tên ‹ › để đổi hạng giải rồi bấm "Bắt đầu quay số"</p>
                         </div>
                     </div>
 
@@ -1837,7 +1798,7 @@
                     </div>
 
                     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                        <div>
+                        <div class="hidden">
                             <span class="inline-block px-3.5 py-1 rounded-full bg-fast-primary/10 text-fast-dark text-xs font-extrabold uppercase tracking-wider mb-2">
                                 DANH SÁCH
                             </span>
@@ -2402,20 +2363,7 @@
 
     <!-- Modal 8: Clip Chào Mừng Fullscreen · Không Scroll · Thanh điều khiển ẩn mặc định, hover mới hiện -->
     <div id="welcome-reel-modal" class="fixed inset-0 z-50 hidden bg-[#001415] text-white h-[100dvh] w-screen overflow-hidden" role="dialog" aria-modal="true">
-        <div id="welcome-reel-wrapper" class="relative h-[100dvh] w-full flex flex-col justify-between overflow-hidden" style="background: radial-gradient(circle at 18% 15%, rgba(253, 224, 71, 0.22), transparent 42%), radial-gradient(circle at 85% 80%, rgba(255, 107, 53, 0.22), transparent 45%), linear-gradient(135deg, #003B3E 0%, #00686B 52%, #004245 100%);">
-
-            <div class="pointer-events-none absolute inset-0 z-0 opacity-20"
-                 style="background-image: radial-gradient(#FDE047 1px, transparent 1px), radial-gradient(#5EEAD4 1px, transparent 1px); background-size: 36px 36px; background-position: 0 0, 18px 18px;"></div>
-
-            <svg viewBox="0 0 1200 600" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-0 opacity-25" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M0,450 C260,370 460,530 760,430 C980,355 1100,410 1200,380 L1200,600 L0,600 Z" fill="#004A4D"/>
-                <path d="M0,490 C280,420 500,560 800,470 C990,415 1110,450 1200,430" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="8 8"/>
-                <circle cx="160" cy="140" r="110" fill="none" stroke="#FDE047" stroke-width="1.2"/>
-                <circle cx="1040" cy="160" r="135" fill="none" stroke="#5EEAD4" stroke-width="1.2"/>
-            </svg>
-
-            <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#FDE047]/10 blur-3xl z-0"></div>
-            <div class="pointer-events-none absolute -bottom-28 -left-28 w-96 h-96 rounded-full bg-[#00B5BC]/20 blur-3xl z-0"></div>
+        <div id="welcome-reel-wrapper" class="relative h-[100dvh] w-full flex flex-col justify-between overflow-hidden">
 
             <canvas id="welcome-reel-fireworks-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0 opacity-80"></canvas>
             <div id="reel-cd-pill" class="hidden fixed left-4 bottom-16 sm:bottom-20 z-40 px-3.5 py-2 rounded-full bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] shadow-xl backdrop-blur-md text-xs sm:text-sm font-bold tabular-nums"></div>
@@ -2554,7 +2502,7 @@
     </div>
 
     <!-- Modal 9: Trình Chiếu Slide Vinh Danh Theo Tên · Thanh điều khiển ẩn mặc định, hover mới hiện -->
-    <div id="honor-slide-modal" class="fixed inset-0 z-50 hidden bg-[#001415]/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8 text-white select-none" role="dialog" aria-modal="true">
+    <div id="honor-slide-modal" class="fixed inset-0 z-50 hidden flex flex-col justify-between p-4 sm:p-8 text-white select-none" role="dialog" aria-modal="true">
         <!-- Vùng kích hoạt trên cùng: Mặc định ẩn, đưa chuột vào mới hiện -->
         <div id="honor-slide-top-zone" class="group fixed top-0 inset-x-0 z-30 pt-2 px-3 sm:px-6 pb-5 pointer-events-auto">
             <div class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 bg-[#00282A]/90 border border-[#E5C158]/35 rounded-2xl px-3.5 py-2.5 backdrop-blur-md shadow-xl transition-all duration-300 opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0">
@@ -2649,9 +2597,10 @@
     <!-- External Script JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
+    <script src="f30-stage.js?v=20261213-1"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
-    <script src="app-fixed.js?v=20261213-4"></script>
-    <script src="extras.js"></script>
+    <script src="app-fixed.js?v=20261213-5"></script>
+    <script src="extras.js?v=20261213-1"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>
 </body>

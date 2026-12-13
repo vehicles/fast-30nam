@@ -503,7 +503,6 @@ function ensureWinnersWallModal() {
     modal.className = 'fixed inset-0 z-[70] hidden text-white overflow-hidden';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.style.background = 'radial-gradient(circle at 50% 0%, rgba(253,224,71,0.22), transparent 55%), linear-gradient(160deg, #001F20 0%, #00484B 55%, #00686B 100%)';
     modal.innerHTML = `
         <canvas id="winners-wall-canvas" class="pointer-events-none absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
         <div class="relative h-full flex flex-col">
@@ -521,6 +520,7 @@ function ensureWinnersWallModal() {
             <div id="winners-wall-body" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-10 pb-10 space-y-8"></div>
         </div>`;
     document.body.appendChild(modal);
+    if (window.f30MountStage) f30MountStage(modal, { logo: 'bl', num: 'right' });
     return modal;
 }
 
@@ -663,7 +663,7 @@ function buildReelCoverSlideHtml() {
             <div>
                 <div class="text-[10px] sm:text-sm font-extrabold uppercase tracking-[0.3em] text-amber-200/90">Kỷ niệm 30 năm thành lập · 1997 – 2027</div>
                 <h2 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-[1.25] pt-3 f30-shine">FAST 30 NĂM</h2>
-                <p class="text-sm sm:text-2xl text-teal-100 font-semibold">Dấu Ấn Hành Trình – Tỏa Sáng Tương Lai</p>
+                <p class="f30-slogan"><span class="f30-slogan-line"></span><span class="f30-slogan-txt"><b>Dấu Ấn Hành Trình</b><i>–</i><b>Tỏa Sáng Tương Lai</b></span><span class="f30-slogan-line r"></span></p>
             </div>
             <div>
                 <div data-reel-cd-label class="text-[10px] sm:text-sm font-bold uppercase tracking-[0.3em] text-amber-200 mb-2 sm:mb-3">Chương trình sẽ bắt đầu sau</div>

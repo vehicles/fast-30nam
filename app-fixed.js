@@ -1767,7 +1767,7 @@ function buildDelegateBadgeCardHtml(item) {
                             ${escapeHTML(item.role || item.group || 'CBNV FAST')}
                         </p>
                         <p class="text-xs sm:text-sm text-amber-200/95 font-medium">
-                            FLC Quảng Bình · 09–12/07/2027 (4N3Đ)
+                            FLC Quảng Bình · 09–12/07/2027
                         </p>
                     </div>
                 </div>
@@ -4561,28 +4561,85 @@ function setDrawGroup(groupKey, btnEl) {
     }
 }
 
+// ===== Bộ chọn hạng giải dạng sân khấu (không dùng tab): ‹ Giải đang quay › =====
+const LD_PRIZE_META = {
+    'Giải Bảy':  { icon: '🎁', tier: 1 },
+    'Giải Sáu':  { icon: '🎁', tier: 1 },
+    'Giải Năm':  { icon: '🎁', tier: 1 },
+    'Giải Tư':   { icon: '🎁', tier: 1 },
+    'Giải Ba':   { icon: '🥉', tier: 2 },
+    'Giải Nhì':  { icon: '🥈', tier: 2 },
+    'Giải Nhất': { icon: '⭐', tier: 3 }
+};
+function ldPrizeOrder() { return Object.keys(prizeConfig); }
+function ldPrizeLeft(name) { return Math.max(0, (prizeConfig[name]?.max || 0) - (prizeCounts[name] || 0)); }
+function ldNextOpenPrize(from) {
+    const order = ldPrizeOrder();
+    const i = order.indexOf(from);
+    for (let k = i + 1; k < order.length; k++) if (ldPrizeLeft(order[k]) > 0) return order[k];
+    return null;
+}
+
 function syncSelectedPrizePill() {
-    const pillEl = document.getElementById('ld-selected-prize-pill');
-    if (!pillEl) return;
+    const box = document.getElementById('ld-prize-stage');
+    const order = ldPrizeOrder();
+    const idx = Math.max(0, order.indexOf(currentPrize));
     const drawn = prizeCounts[currentPrize] || 0;
     const max = prizeConfig[currentPrize]?.max || 0;
-    pillEl.textContent = `${currentPrize} (${drawn}/${max})`;
+    const full = drawn >= max;
+    const meta = LD_PRIZE_META[currentPrize] || { icon: '🎁', tier: 1 };
+    const next = ldNextOpenPrize(currentPrize);
+    if (box) {
+        const dots = Array.from({ length: max }, (_, i) =>
+            `<span class="ld-dot ${i < drawn ? 'is-on' : ''} ${i === drawn && !full ? 'is-next' : ''}"></span>`).join('');
+        const ladder = order.map((n, i) => {
+            const st = ldPrizeLeft(n) === 0 ? 'is-done' : (i === idx ? 'is-cur' : '');
+            return `<span class="ld-rung ${st}" title="${escapeHTML(n)}: ${prizeCounts[n] || 0}/${prizeConfig[n].max}"></span>`;
+        }).join('');
+        const status = full
+            ? (next ? `✅ Đã trao đủ · Tiếp theo: <b>${escapeHTML(next)}</b>` : '🎉 Đã trao hết 28 giải')
+            : `Suất <b>${drawn + 1}</b> / ${max} · còn ${max - drawn} suất`;
+        box.innerHTML = `
+            <div class="ld-ps tier-${meta.tier} ${full ? 'is-full' : ''}">
+                <button type="button" class="ld-arrow" onclick="stepPrize(-1)" ${idx === 0 || isDrawing ? 'disabled' : ''} aria-label="Hạng giải trước">‹</button>
+                <div class="ld-ps-main">
+                    <div class="ld-ps-kicker"><span class="ld-ps-icon">${meta.icon}</span>${idx + 1}/${order.length} · Đang quay</div>
+                    <div class="ld-ps-name">${escapeHTML(currentPrize)}</div>
+                    <div class="ld-dots">${dots}</div>
+                    <div class="ld-ps-status">${status}</div>
+                </div>
+                <button type="button" class="ld-arrow" onclick="stepPrize(1)" ${idx === order.length - 1 || isDrawing ? 'disabled' : ''} aria-label="Hạng giải sau">›</button>
+            </div>
+            <div class="ld-ladder" aria-hidden="true">${ladder}</div>`;
+    }
+    const btn = document.getElementById('btn-start-draw');
+    const lbl = btn && btn.querySelector('span');
+    if (lbl && !isDrawing) lbl.textContent = full ? (next ? `Sang ${next} ›` : 'Đã trao hết giải') : `Quay ${currentPrize}`;
+}
+
+function stepPrize(dir) {
+    if (isDrawing) return;
+    const order = ldPrizeOrder();
+    const i = order.indexOf(currentPrize) + dir;
+    if (i < 0 || i >= order.length) return;
+    selectPrizeCard(order[i]);
 }
 
 function selectPrizeCard(prizeName) {
     if (isDrawing) return;
+    if (!prizeConfig[prizeName]) return;
     currentPrize = prizeName;
-    document.querySelectorAll('.prize-card').forEach(card => {
-        card.classList.remove('ring-4', 'ring-[#FDE047]', 'scale-[1.03]', 'shadow-2xl', 'border-white');
-        card.classList.add('border-white/15');
-    });
-    const activeCard = document.getElementById(`prize-card-${prizeName}`);
-    if (activeCard) {
-        activeCard.classList.remove('border-white/15');
-        activeCard.classList.add('ring-4', 'ring-[#FDE047]', 'scale-[1.03]', 'shadow-2xl', 'border-white');
-    }
     syncSelectedPrizePill();
 }
+
+document.addEventListener('keydown', (e) => {
+    const v = document.getElementById('luckydraw-view');
+    if (!v || v.classList.contains('hidden')) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if ([...document.querySelectorAll('[role="dialog"]')].some(d => !d.classList.contains('hidden') && getComputedStyle(d).display !== 'none')) return;
+    if (e.key === 'ArrowLeft') { stepPrize(-1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { stepPrize(1); e.preventDefault(); }
+});
 
 function renderLuckyDrawCardInSlot(person, prizeName, slotText, isWinner = false) {
     const slot = document.getElementById('draw-winner-card-slot');
@@ -4693,7 +4750,9 @@ function startLuckyDraw() {
     const maxAllowed = prizeConfig[currentPrize].max;
 
     if (currentDrawn >= maxAllowed) {
-        alert(`${currentPrize} đã quay đủ số lượng (${maxAllowed}/${maxAllowed} suất)!`);
+        const next = ldNextOpenPrize(currentPrize);
+        if (next) selectPrizeCard(next);
+        else showToast('🎉 Đã trao hết toàn bộ giải thưởng!');
         return;
     }
 
@@ -4716,6 +4775,7 @@ function startLuckyDraw() {
     isDrawing = true;
     const btnStart = document.getElementById('btn-start-draw');
     if (btnStart) btnStart.disabled = true;
+    syncSelectedPrizePill();
 
     const prizeName = currentPrize;
     const slotNum = currentDrawn + 1;
@@ -4777,6 +4837,7 @@ function startLuckyDraw() {
             .finally(() => {
                 isDrawing = false;
                 if (btnStart) btnStart.disabled = false;
+                syncSelectedPrizePill();
             });
     };
 
@@ -4832,11 +4893,6 @@ function updatePrizeCardsUI() {
     Object.keys(prizeConfig).forEach(prize => {
         const count = prizeCounts[prize] || 0;
         total += count;
-        const card = document.getElementById(`prize-card-${prize}`);
-        if (card) {
-            const span = card.querySelector('.drawn-count');
-            if (span) span.textContent = count;
-        }
     });
     const totalEl = document.getElementById('total-drawn-counter');
     if (totalEl) totalEl.textContent = `Đã trao: ${total} / 28 giải`;
@@ -7348,7 +7404,7 @@ function renderSportTournamentView() {
 
     // Render Tab 1: Danh sách 3 đội FHN, FDN, FSG
     const teamsHeading = document.getElementById('st-teams-heading');
-    if (teamsHeading) teamsHeading.textContent = `Danh Sách 3 Đội ${activeSportTourney} (FHN · FDN · FSG)`;
+    if (teamsHeading) teamsHeading.closest('div')?.classList.add('hidden');
 
     const teamsGrid = document.getElementById('st-teams-grid');
     if (teamsGrid) {
