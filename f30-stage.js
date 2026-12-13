@@ -145,6 +145,16 @@
 .da-kicker{font:800 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ac)}
 .da-card h3{font:800 1.2rem/1.3 'Plus Jakarta Sans',sans-serif;margin:.45rem 0 .5rem;color:#fff}
 .da-card p{font-size:.9rem;line-height:1.65;color:rgba(204,251,241,.88)}
+/* Nền riêng cho "5 dấu ấn": dùng dải teal thương hiệu (cùng tông hero và chân trang) thay vì nền gần đen */
+#dau-an-hanh-trinh.f30-stage-host{background:#00686B}
+#dau-an-hanh-trinh .f30s{background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(253,224,71,.20), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 100% 100%, rgba(0,178,184,.38), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 0% 85%, rgba(255,107,53,.14), transparent 70%),
+    linear-gradient(165deg,#005A5D 0%,#00686B 45%,#00797D 100%)}
+#dau-an-hanh-trinh .f30s-rays{opacity:.22}
+#dau-an-hanh-trinh .da-node{background:radial-gradient(circle at 35% 30%,#00979C,#004A4D 72%);box-shadow:0 0 0 6px rgba(255,255,255,.08),0 0 26px color-mix(in srgb,var(--ac) 50%,transparent),inset 0 0 14px rgba(0,0,0,.28)}
+#dau-an-hanh-trinh .da-card{background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.07));border-color:rgba(255,255,255,.26);box-shadow:0 14px 32px rgba(0,50,52,.30)}
 @media (max-width:1023px){
   .da-track::before{content:'';position:absolute;left:35px;top:20px;bottom:20px;width:3px;border-radius:3px;background:linear-gradient(#5EEAD4,#FDE047,#FF8A5C,#FDE047)}
 }
