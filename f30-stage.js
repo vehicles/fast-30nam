@@ -166,19 +166,19 @@
   .da-track.in .da-card{opacity:1;transform:none}
   .da-track.in .da-card:hover{transform:translateY(-6px)}
 }
-#dau-an-hanh-trinh .f30s-num{opacity:.3}
+.da-sec .f30s-num{opacity:.3}
 /* Dấu ấn: nền teal sáng cùng tông hero trang chủ (bớt tối) */
-#dau-an-hanh-trinh.f30-stage-host{background:#00979C}
-#dau-an-hanh-trinh .f30s{background:
+.da-sec.f30-stage-host{background:#00979C}
+.da-sec .f30s{background:
     radial-gradient(ellipse 70% 45% at 50% -8%, rgba(253,224,71,.30), transparent 70%),
     radial-gradient(ellipse 50% 45% at 100% 100%, rgba(212,175,55,.22), transparent 70%),
     radial-gradient(ellipse 50% 45% at 0% 85%, rgba(255,107,53,.18), transparent 70%),
     linear-gradient(165deg,#00686B 0%,#00979C 52%,#00B2B8 100%)}
-#dau-an-hanh-trinh .f30s-rays{opacity:.22}
-#dau-an-hanh-trinh .f30s-floor{opacity:.35}
-#dau-an-hanh-trinh .da-card{background:linear-gradient(160deg,rgba(0,72,75,.55),rgba(0,72,75,.35));border-color:rgba(255,255,255,.28);box-shadow:0 18px 40px rgba(0,60,62,.28)}
-#dau-an-hanh-trinh .da-card p{color:rgba(255,255,255,.92)}
-#dau-an-hanh-trinh .da-node{background:radial-gradient(circle at 35% 30%,#00979C,#00585B 72%)}
+.da-sec .f30s-rays{opacity:.22}
+.da-sec .f30s-floor{opacity:.35}
+.da-sec .da-card{background:linear-gradient(160deg,rgba(0,72,75,.55),rgba(0,72,75,.35));border-color:rgba(255,255,255,.28);box-shadow:0 18px 40px rgba(0,60,62,.28)}
+.da-sec .da-card p{color:rgba(255,255,255,.92)}
+.da-sec .da-node{background:radial-gradient(circle at 35% 30%,#00979C,#00585B 72%)}
 #ht-hub-hero .f30s-num,#delegates-hero .f30s-num,#st-hero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
 #delegates-hero .ht-br,#st-hero .ht-br{grid-template-columns:72px 1fr 48px}
 .ht-pill{padding:.45rem .9rem;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
@@ -249,6 +249,31 @@
 @media (min-width:640px){.f30-slogan-txt{white-space:nowrap;flex-wrap:nowrap}}
 @media (max-width:639px){.f30-slogan-line,.f30-slogan-txt i{display:none}.f30-slogan-txt{padding:.3em .8em}}
 @media (prefers-reduced-motion:reduce){.f30s *{animation:none!important}}
+/* ===== Tổng quan chương trình: 4 ngày trên cùng kiểu dòng thời gian ===== */
+.da-card ul{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:.55rem}
+.da-card li{font-size:.86rem;line-height:1.55;color:rgba(255,255,255,.92);padding-left:.9rem;position:relative}
+.da-card li::before{content:'';position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--ac)}
+.da-card li b{display:block;font:800 .78rem/1.3 'Plus Jakarta Sans',sans-serif;color:#FDE047;letter-spacing:.02em}
+.da-card .da-hl{color:#FFD3BF}
+.da-day{font:900 12px/1 'Plus Jakarta Sans',sans-serif;color:#FDE047;letter-spacing:.08em;margin-top:2px;opacity:.9}
+.da-node.da-node-day{flex-direction:column;gap:0}
+@media (min-width:1024px){
+  .da-track.da-4{grid-template-columns:repeat(4,1fr)}
+}
+.da-gala{margin-top:2.5rem;border-radius:28px;padding:1.6rem 1.5rem;display:flex;flex-direction:column;gap:1.2rem;
+  background:linear-gradient(120deg,rgba(0,40,42,.72),rgba(0,88,91,.55));border:1.5px solid rgba(253,224,71,.55);box-shadow:0 20px 44px rgba(0,50,52,.35)}
+@media (min-width:1024px){.da-gala{flex-direction:row;align-items:center;justify-content:space-between;padding:2.2rem 2.5rem}}
+/* ===== Cuộn mượt: dừng hiệu ứng nền khi khuất, giảm tải trên điện thoại ===== */
+.f30s{contain:strict}
+.f30s-off .f30s *,.f30s-off .f30s{animation-play-state:paused!important}
+.f30s-off .da-node::after,.f30s-off .da-wave path{animation-play-state:paused!important}
+@media (max-width:1023px),(pointer:coarse){
+  .f30s-rays,.f30s-floor,.f30s-sparks,.f30s-sparks2,.f30s-3d,.f30s-shine,.f30s-halo{animation:none!important}
+  .f30s-shine{display:none}
+  .da-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .da-node::after{animation:none!important}
+  .da-card,.da-node{will-change:auto}
+}
 `;
 
     function injectCss() {
@@ -307,21 +332,26 @@
         document.querySelectorAll('[data-f30-emb]').forEach(el => { injectCss(); el.innerHTML = EMB_INNER; });
         f30MountStage(document.getElementById('honor-slide-modal'), { logo: 'bl', num: 'none', emb: 'tl' });
         f30MountStage(document.getElementById('luckydraw-view'), { logo: 'none', num: 'none' });
-        const da = document.getElementById('dau-an-hanh-trinh');
-        if (da) {
-            f30MountStage(da, { logo: 'none', num: 'right' });
+        document.querySelectorAll('.da-sec').forEach(da => {
+            f30MountStage(da, { logo: 'none', num: da.dataset.num || 'right' });
             const track = da.querySelector('.da-track');
+            if (!track) return;
             const show = () => { track.classList.add('in'); da.querySelectorAll('.da-step').forEach(x => x.classList.add('in')); };
             if ('IntersectionObserver' in window) {
                 const io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) { show(); io.disconnect(); } }, { threshold: 0.15 });
                 io.observe(track);
             } else show();
-        }
+        });
         f30MountStage(document.getElementById('ht-hub-hero'), { logo: 'none', num: 'right' });
         f30MountStage(document.getElementById('delegates-hero'), { logo: 'none', num: 'right' });
         f30MountStage(document.getElementById('st-hero'), { logo: 'none', num: 'right' });
         const wall = document.getElementById('winners-wall-modal');
         if (wall) f30MountStage(wall, { logo: 'bl', num: 'none', emb: 'br' });
+        // Nền sân khấu đang khuất màn hình thì dừng hiệu ứng để cuộn không giật
+        if ('IntersectionObserver' in window) {
+            const vis = new IntersectionObserver((es) => es.forEach(e => e.target.classList.toggle('f30s-off', !e.isIntersecting)), { rootMargin: '80px 0px' });
+            document.querySelectorAll('.f30-stage-host').forEach(h => { if (!h.dataset.f30sObs) { h.dataset.f30sObs = '1'; vis.observe(h); } });
+        }
     }
     window.f30MountAllStages = mountAll;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountAll);
