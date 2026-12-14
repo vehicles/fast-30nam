@@ -368,8 +368,8 @@
         document.querySelectorAll('[data-f30-emb]').forEach(el => { injectCss(); el.innerHTML = EMB_INNER; });
         f30MountStage(document.getElementById('honor-slide-modal'), { logo: 'none', num: 'none', emb: 'none' });
         f30MountStage(document.getElementById('luckydraw-view'), { logo: 'none', num: 'none' });
-        document.querySelectorAll('.da-sec').forEach(da => {
-            f30MountStage(da, { logo: 'none', num: da.dataset.num || 'right' });
+        document.querySelectorAll('.da-sec, .da-plain').forEach(da => {
+            if (da.classList.contains('da-sec')) f30MountStage(da, { logo: 'none', num: da.dataset.num || 'right' });
             const track = da.querySelector('.da-track');
             if (!track) return;
             const show = () => { track.classList.add('in'); da.querySelectorAll('.da-step').forEach(x => x.classList.add('in')); };

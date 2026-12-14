@@ -32,8 +32,8 @@
     <script src="assets/vendor/icons.js?v=20261214-1"></script>
 
     <!-- CSS tĩnh build từ assets/css/f30n.input.css (tools/build-css.mjs) — không còn Tailwind CDN -->
-    <link rel="stylesheet" href="assets/css/f30n.css?v=20261214-1">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/f30n.css?v=20261214-2">
+    <link rel="stylesheet" href="style.css?v=20261214-2">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -792,36 +792,46 @@
         <!-- -----------------------------------------------------------------
              VIEW B: CHƯƠNG TRÌNH CHI TIẾT 4N3Đ (#program-view)
         ------------------------------------------------------------------ -->
-        <section id="program-view" class="hidden pt-20 bg-white min-h-screen">
+        <section id="program-view" class="hidden pt-20 bg-[#FFFFFF] min-h-screen">
 
-            <!-- 1. Hero: khung trang con chung -->
-            <div id="program-hero" class="f30-subhero relative overflow-hidden text-white py-10 sm:py-14 border-b border-fast-gold/40">
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-                    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-white/85">
-                        <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-fast-sun">Trang chủ</a>
-                        <span>/</span>
-                        <span class="text-fast-sun font-bold">Chương trình</span>
+            <!-- 1. Hero Banner -->
+            <div class="program-resort-banner text-white relative overflow-hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10">
+                    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-white/85 mb-6">
+                        <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-white transition-colors">Trang chủ</a>
+                        <span class="text-white/60">/</span>
+                        <span class="text-white font-semibold">Chương trình</span>
                     </nav>
-                    <div class="max-w-3xl space-y-4">
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs font-extrabold uppercase tracking-[0.18em]">
-                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-                            <span>4 ngày 3 đêm · 09–12/07/2027</span>
+
+                    <div class="inline-flex items-center gap-2.5 mb-4">
+                        <span class="w-6 h-3.5 rounded-md bg-[#FF6B35] inline-block shadow-sm"></span>
+                        <span class="font-display font-extrabold text-xs sm:text-sm uppercase tracking-[0.14em] text-[#FDE047]">
+                            FAST 30 NĂM · 2027 · 4 NGÀY 3 ĐÊM
                         </span>
-                        <h1 class="ht-hub-title font-display font-black leading-[1.15]">
-                            <span class="block text-white">Chương Trình</span>
-                            <span class="block ht-hub-gold">Chi Tiết 4N3Đ</span>
-                        </h1>
-                        <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed">FLC Quang Binh Beach &amp; Golf Resort, Quảng Bình.</p>
-                        <div class="on-dark flex flex-wrap items-center gap-3 pt-1">
-                            <button type="button" onclick="downloadICS()" class="btn btn-primary">
-                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                                <span>Lưu vào lịch</span>
-                            </button>
-                            <a href="https://www.flc.vn/du-an/quan-the-du-lich-nghi-duong-sinh-thai-flc-quang-binh/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                                <span>Về khu nghỉ dưỡng</span>
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
-                            </a>
-                        </div>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] tracking-tight text-white leading-[1.12] mb-4">
+                        Chương trình chi tiết
+                    </h1>
+
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-base sm:text-lg text-white/95 mb-8">
+                        <span class="font-bold">09/07 – 12/07/2027</span>
+                        <span class="text-white/85">FLC Quang Binh Beach & Golf Resort</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 sm:gap-6 mb-6">
+                        <button type="button" onclick="downloadICS()" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full btn-fast-orange font-display font-bold text-sm sm:text-base shadow-lg">
+                            <span>Lưu chương trình vào lịch</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <a href="https://www.flc.vn/du-an/quan-the-du-lich-nghi-duong-sinh-thai-flc-quang-binh/" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-semibold text-white underline underline-offset-4 hover:text-amber-200 transition-colors">
+                            Thông tin khu nghỉ dưỡng FLC Quảng Bình ↗
+                        </a>
+
+                        <button type="button" onclick="switchPageView('home')" class="text-sm sm:text-base font-semibold text-white underline underline-offset-4 hover:text-amber-200 transition-colors">
+                            Về trang chủ
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1817,12 +1827,12 @@
             </div>
 
             <!-- A2. 5 DẤU ẤN KIẾN TẠO: dòng thời gian trên nền sân khấu chung -->
-            <section id="dau-an-hanh-trinh" class="da-sec relative overflow-hidden py-20 sm:py-24 text-white">
+            <section id="dau-an-hanh-trinh" class="da-plain relative overflow-hidden py-16 sm:py-20 text-fast-textMain">
                 <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-                        <span class="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Dấu ấn hành trình</span>
-                        <h2 class="da-title font-display font-black text-3xl sm:text-5xl leading-tight mb-4"><span class="da-five">5</span> dấu ấn kiến tạo <span class="da-gold">30 năm FAST</span></h2>
-                        <p class="text-teal-100/90 text-base sm:text-lg">Từ những dòng mã nguồn kế toán đầu tiên năm 1997 đến hệ sinh thái quản trị doanh nghiệp toàn diện.</p>
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/40 text-fast-dark text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Dấu ấn hành trình</span>
+                        <h2 class="da-title font-display font-black text-fast-dark text-3xl sm:text-5xl leading-tight mb-4"><span class="da-five">5</span> dấu ấn kiến tạo <span class="da-gold">30 năm FAST</span></h2>
+                        <p class="text-fast-textMuted text-base sm:text-lg">Từ những dòng mã nguồn kế toán đầu tiên năm 1997 đến hệ sinh thái quản trị doanh nghiệp toàn diện.</p>
                     </div>
                     <ol class="da-track">
                         <svg class="da-wave" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C100,0 150,60 250,30 S400,0 500,30 S650,60 750,30 S900,0 1000,30"/></svg>
@@ -1989,6 +1999,7 @@
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#ve-f30n" onclick="switchPageView('about'); return false;" class="hover:text-fast-sun">Về F30N</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#hoi-thao" onclick="switchPageView('tournament'); return false;" class="hover:text-fast-sun">Hội thao</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#danh-sach" onclick="switchPageView('delegates'); return false;" class="hover:text-fast-sun">Danh sách</a></li>
+                        <li class="hidden lg:flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#quan-tri" onclick="openAdminModal(); return false;" class="hover:text-fast-sun">Quản trị BTC</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#luckydraw" onclick="switchPageView('luckydraw'); return false;" class="hover:text-fast-sun">Lucky Draw</a></li>
                     </ul>
                 </div>
@@ -2091,7 +2102,7 @@
             <!-- Hàng dưới -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-teal-100/80">
                 <p>© 2027 FAST Software Company</p>
-                <a href="#quan-tri" onclick="openAdminModal(); return false;" class="underline underline-offset-4 hover:text-white">Quản trị BTC</a>
+                <a href="#quan-tri" onclick="openAdminModal(); return false;" class="lg:hidden underline underline-offset-4 hover:text-white">Quản trị BTC</a>
             </div>
         </div>
     </footer>
@@ -2631,7 +2642,7 @@
     <!-- External Script JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
-    <script src="f30-stage.js?v=20261214-sl1"></script>
+    <script src="f30-stage.js?v=20261214-2"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
     <script src="app-fixed.js?v=20261213-ux1"></script>
     <script src="extras.js?v=20261213-2"></script>
