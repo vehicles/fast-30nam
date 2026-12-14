@@ -306,6 +306,10 @@
   .da-node::after{animation:none!important}
   .da-card,.da-node{will-change:auto}
 }
+/* ===== Nền chung = nền hero trang chủ (.fast-hero-gradient) cho mọi trang trong + slide ===== */
+.f30-stage-host{background:#00979C}
+.f30s{background-image:radial-gradient(at 88% 12%,rgba(212,175,55,.24) 0,transparent 48%),radial-gradient(at 10% 90%,rgba(255,107,53,.22) 0,transparent 50%),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(135deg,#00686b 0,#00979c 52%,#00b2b8 100%)!important;background-size:100% 100%,100% 100%,44px 44px,44px 44px,100% 100%!important}
+.f30s-rays,.f30s-floor,.f30s-ribbon,.f30s-num,.f30s-emb,[data-f30-emb],.f30s-sparks,.f30s-sparks2{display:none!important}
 `;
 
     function injectCss() {
