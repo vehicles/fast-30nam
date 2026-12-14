@@ -366,7 +366,7 @@
     function mountAll() {
         f30MountStage(document.getElementById('welcome-reel-wrapper'), { logo: 'none', num: 'none' });
         document.querySelectorAll('[data-f30-emb]').forEach(el => { injectCss(); el.innerHTML = EMB_INNER; });
-        f30MountStage(document.getElementById('honor-slide-modal'), { logo: 'bl', num: 'none', emb: 'tl' });
+        f30MountStage(document.getElementById('honor-slide-modal'), { logo: 'none', num: 'none', emb: 'none' });
         f30MountStage(document.getElementById('luckydraw-view'), { logo: 'none', num: 'none' });
         document.querySelectorAll('.da-sec').forEach(da => {
             f30MountStage(da, { logo: 'none', num: da.dataset.num || 'right' });
