@@ -585,6 +585,10 @@ function renderWinnersWall(onlyIfOpen = false) {
 }
 
 function openWinnersWall() {
+    if (typeof isAdminLoggedIn !== 'undefined' && !isAdminLoggedIn) {   // chỉ BTC được trình chiếu bảng vàng
+        if (typeof showToast === 'function') showToast('Trình chiếu bảng vàng chỉ dành cho BTC. Vui lòng đăng nhập.');
+        return;
+    }
     const modal = ensureWinnersWallModal();
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
