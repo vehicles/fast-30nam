@@ -604,7 +604,7 @@ auth.onAuthStateChanged(async (user) => {
         if (loggedInBox) loggedInBox.classList.add('hidden');
         if (currentEmailEl) currentEmailEl.textContent = '';
         if (headerAdminBtn) {
-            headerAdminBtn.classList.add('text-fast-textMuted', 'hidden');
+            headerAdminBtn.classList.add('text-fast-textMuted');   // luôn hiện icon đăng nhập BTC trên máy tính
             headerAdminBtn.classList.remove('text-emerald-600', 'bg-emerald-50');
             headerAdminBtn.title = 'Quản trị BTC';
         }
@@ -3816,8 +3816,9 @@ function updateSlideSoundButtons() {
     document.querySelectorAll('.slide-sound-btn').forEach(btn => {
         btn.querySelector('.snd-on')?.classList.toggle('hidden', !on);
         btn.querySelector('.snd-off')?.classList.toggle('hidden', on);
-        const hint = btn.querySelector('.snd-hint');
-        if (hint) hint.textContent = (reelMusicEnabled && slideAudioBlocked) ? 'Nhấn để bật âm thanh' : (on ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+        const label = (reelMusicEnabled && slideAudioBlocked) ? 'Nhấn để bật âm thanh' : (on ? 'Đang bật âm thanh – nhấn để tắt (M)' : 'Đang tắt âm thanh – nhấn để bật (M)');
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
         btn.classList.toggle('f30-pulse', reelMusicEnabled && slideAudioBlocked);
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });

@@ -29,11 +29,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     
     <!-- Icon Lucide tự host (chỉ gồm icon đang dùng; sinh bằng tools/build-icons.js) -->
-    <script src="assets/vendor/icons.js?v=20261214-1"></script>
+    <script src="assets/vendor/icons.js?v=20261214-5"></script>
 
     <!-- CSS tĩnh build từ assets/css/f30n.input.css (tools/build-css.mjs) — không còn Tailwind CDN -->
-    <link rel="stylesheet" href="assets/css/f30n.css?v=20261214-3">
-    <link rel="stylesheet" href="style.css?v=20261214-4">
+    <link rel="stylesheet" href="assets/css/f30n.css?v=20261214-5">
+    <link rel="stylesheet" href="style.css?v=20261214-5">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -90,7 +90,6 @@
                     <a href="#chuong-trinh" id="nav-link-program" onclick="switchPageView('program'); return false;" class="hover:text-fast-primary transition-colors py-2">Chương trình</a>
                     <a href="#dia-diem" id="nav-link-dia-diem" onclick="navigateToHomeSection('dia-diem'); return false;" class="hover:text-fast-primary transition-colors py-2">Địa điểm</a>
                     <a href="#an-pham" id="nav-link-an-pham" onclick="navigateToHomeSection('an-pham'); return false;" class="hover:text-fast-primary transition-colors py-2">Ấn phẩm</a>
-                    <a href="#con-nguoi-fast" id="nav-link-vinh-danh" onclick="navigateToHomeSection('vinh-danh'); return false;" class="hover:text-fast-primary transition-colors py-2">Con người FAST</a>
                     <a href="#ve-f30n" id="nav-link-about" onclick="switchPageView('about'); return false;" class="hover:text-fast-primary transition-colors py-2">Về F30N</a>
                     <div id="desktop-explore-dropdown" class="relative py-2">
                         <button type="button" id="nav-link-explore" onclick="toggleDesktopExploreMenu(event)" class="inline-flex items-center gap-1 hover:text-fast-primary transition-colors font-bold text-sm">
@@ -121,7 +120,7 @@
                         <i data-lucide="ticket" class="w-4 h-4"></i>
                         <span>Đăng ký</span>
                     </button>
-                    <button type="button" onclick="openAdminModal()" id="header-admin-btn" title="Quản trị BTC" class="hidden p-2.5 rounded-2xl text-fast-textMuted hover:text-fast-dark hover:bg-fast-lightBg/60 transition-colors">
+                    <button type="button" onclick="openAdminModal()" id="header-admin-btn" title="Quản trị BTC" aria-label="Quản trị BTC" class="p-2.5 rounded-2xl text-fast-textMuted hover:text-fast-dark hover:bg-fast-lightBg/60 transition-colors">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -141,7 +140,6 @@
                 <a href="#chuong-trinh" onclick="closeMobileMenu(); switchPageView('program'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Chương trình chi tiết</a>
                 <a href="#dia-diem" onclick="closeMobileMenu(); navigateToHomeSection('dia-diem'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Địa điểm</a>
                 <a href="#an-pham" onclick="closeMobileMenu(); navigateToHomeSection('an-pham'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Ấn phẩm</a>
-                <a href="#con-nguoi-fast" onclick="closeMobileMenu(); navigateToHomeSection('vinh-danh'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Con người FAST</a>
                 <a href="#ve-f30n" onclick="closeMobileMenu(); switchPageView('about'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Về F30N</a>
                 <div class="rounded-xl bg-fast-body/70 border border-fast-border/70 p-1.5 space-y-0.5">
                     <button type="button" onclick="toggleMobileExploreSubmenu()" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-fast-dark hover:bg-white transition">
@@ -519,55 +517,98 @@
 
 
             <!-- A7b. CẨM NANG DI CHUYỂN, VẬT DỤNG NÊN MANG & HỎI ĐÁP NHANH NỘI BỘ -->
-            <section id="cam-nang-faq" class="py-20 bg-fast-body border-t border-fast-border">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-                    <!-- Cẩm nang di chuyển & vật dụng nên mang -->
-                    <div class="grid lg:grid-cols-12 gap-6">
-                        <div class="lg:col-span-7 bg-fast-card rounded-3xl p-6 sm:p-8 border border-fast-border shadow-sm space-y-4">
-                            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-fast-primary/10 text-fast-dark text-xs font-extrabold uppercase tracking-wider">
-                                <i data-lucide="route" class="w-4 h-4 text-fast-primary"></i>
-                                <span>Di Chuyển & Điều Phối Đoàn</span>
-                            </div>
-                            <h3 class="font-display font-extrabold text-2xl text-fast-dark">
-                                Lưu Ý Di Chuyển 3 Miền & Tại FLC Quảng Bình
-                            </h3>
-                            <ul class="space-y-2.5 text-sm text-fast-textMain leading-relaxed">
-                                <li>• <strong>Đón/tiễn đoàn:</strong> Các chi nhánh FHN, FDN, FSG di chuyển theo kế hoạch của từng đoàn (máy bay, tàu hỏa hoặc tự túc) và tập trung nhận phòng/Welcome Kit tại FLC Quảng Bình trong ngày <strong>09/07/2027</strong>.</li>
-                                <li>• <strong>Xe 45 chỗ nội bộ:</strong> BTC phân xe theo chi nhánh và phòng ban (tính cả người thân đi kèm) để thuận tiện di chuyển tham quan, hội thao và sự kiện tại resort.</li>
-                                <li>• <strong>Thay đổi lịch trình:</strong> Nếu có thay đổi giờ đến/đi hoặc cần hỗ trợ điều phối, báo sớm cho đầu mối chi nhánh hoặc Ban Chỉ Đạo để sắp xếp kịp thời.</li>
-                            </ul>
-                        </div>
-
-                        <div class="lg:col-span-5 bg-fast-card rounded-3xl p-6 sm:p-8 border border-fast-border shadow-sm space-y-4">
-                            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-fast-orange/10 text-fast-orange text-xs font-extrabold uppercase tracking-wider">
-                                <i data-lucide="briefcase" class="w-4 h-4"></i>
-                                <span>Hành Lý 4 Ngày 3 Đêm</span>
-                            </div>
-                            <h3 class="font-display font-extrabold text-2xl text-fast-dark">
-                                Vật Dụng Nên Mang Theo
-                            </h3>
-                            <ul class="space-y-2 text-sm text-fast-textMain leading-relaxed">
-                                <li>• <strong>Giấy tờ cá nhân:</strong> CCCD/CMND bản gốc (và giấy khai sinh/giấy tờ tùy thân cho trẻ em đi cùng nếu có).</li>
-                                <li>• <strong>Trang phục theo hoạt động:</strong> Áo đồng phục sự kiện, trang phục lịch sự/chỉn chu cho đêm Gala Dinner, đồ thể thao/giày chạy hoặc giày bệt tham quan Phong Nha, đồ bơi & kem chống nắng.</li>
-                                <li>• <strong>Đồ dùng cá nhân:</strong> Mũ/nón, kính mát, áo khoác nhẹ, sạc dự phòng và thuốc cá nhân thông dụng.</li>
-                            </ul>
-                        </div>
+            <section id="cam-nang-faq" class="py-16 sm:py-20 bg-fast-body border-t border-fast-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                    <div class="text-center max-w-3xl mx-auto space-y-3">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/30 text-fast-dark text-xs font-extrabold uppercase tracking-[0.2em]">
+                            <i data-lucide="compass" class="w-4 h-4"></i> Cẩm nang tham dự
+                        </span>
+                        <h2 class="font-display font-black text-3xl sm:text-4xl text-fast-dark leading-tight">Sẵn sàng cho <span class="text-fast-primary">4 ngày 3 đêm</span> tại Quảng Bình</h2>
+                        <p class="text-fast-textMuted text-base sm:text-lg">Những điều cần biết về di chuyển, hành lý và các câu hỏi thường gặp.</p>
                     </div>
 
-                    <!-- Hỏi đáp nhanh nội bộ (FAQ) -->
-                    <div class="bg-fast-card rounded-3xl p-6 sm:p-8 border border-fast-border shadow-sm space-y-6">
-                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 pb-4">
-                            <div>
-                                <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 text-xs font-extrabold uppercase tracking-wider mb-1.5">
-                                    HỎI ĐÁP NHANH NỘI BỘ (FAQ)
-                                </span>
-                                <h3 class="font-display font-extrabold text-2xl text-fast-dark">
-                                    Giải Đáp Nhanh Cho CBNV FAST
-                                </h3>
+                    <!-- Di chuyển & hành lý -->
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <article class="cn-card">
+                            <div class="cn-head cn-teal">
+                                <span class="cn-head-ic"><i data-lucide="route" class="w-6 h-6"></i></span>
+                                <div>
+                                    <span class="cn-kicker">Di chuyển &amp; điều phối đoàn</span>
+                                    <h3 class="font-display font-extrabold text-xl sm:text-2xl">Lưu ý di chuyển 3 miền</h3>
+                                </div>
                             </div>
-                        </div>
+                            <ul class="p-6 sm:p-7 space-y-5">
+                            <li class="flex gap-4">
+                                <span class="cn-ic cn-ic-teal"><i data-lucide="plane" class="w-5 h-5"></i></span>
+                                <div>
+                                    <p class="font-display font-bold text-fast-dark">Đón/tiễn đoàn</p>
+                                    <p class="text-sm text-fast-textMuted leading-relaxed mt-0.5">Các chi nhánh FHN, FDN, FSG di chuyển theo kế hoạch của từng đoàn (máy bay, tàu hỏa hoặc tự túc) và tập trung nhận phòng/Welcome Kit tại FLC Quảng Bình trong ngày <strong>09/07/2027</strong>.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="cn-ic cn-ic-teal"><i data-lucide="bus" class="w-5 h-5"></i></span>
+                                <div>
+                                    <p class="font-display font-bold text-fast-dark">Xe 45 chỗ nội bộ</p>
+                                    <p class="text-sm text-fast-textMuted leading-relaxed mt-0.5">BTC phân xe theo chi nhánh và phòng ban (tính cả người thân đi kèm) để thuận tiện di chuyển tham quan, hội thao và sự kiện tại resort.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="cn-ic cn-ic-teal"><i data-lucide="calendar-clock" class="w-5 h-5"></i></span>
+                                <div>
+                                    <p class="font-display font-bold text-fast-dark">Thay đổi lịch trình</p>
+                                    <p class="text-sm text-fast-textMuted leading-relaxed mt-0.5">Nếu có thay đổi giờ đến/đi hoặc cần hỗ trợ điều phối, báo sớm cho đầu mối chi nhánh hoặc Ban Chỉ Đạo để sắp xếp kịp thời.</p>
+                                </div>
+                            </li>
+                            </ul>
+                        </article>
+                        <article class="cn-card">
+                            <div class="cn-head cn-orange">
+                                <span class="cn-head-ic"><i data-lucide="briefcase" class="w-6 h-6"></i></span>
+                                <div>
+                                    <span class="cn-kicker">Hành lý 4 ngày 3 đêm</span>
+                                    <h3 class="font-display font-extrabold text-xl sm:text-2xl">Vật dụng nên mang theo</h3>
+                                </div>
+                            </div>
+                            <ul class="p-6 sm:p-7 space-y-5">
+                            <li class="flex gap-4">
+                                <span class="cn-ic cn-ic-orange"><i data-lucide="id-card" class="w-5 h-5"></i></span>
+                                <div>
+                                    <p class="font-display font-bold text-fast-dark">Giấy tờ cá nhân</p>
+                                    <p class="text-sm text-fast-textMuted leading-relaxed mt-0.5">CCCD/CMND bản gốc (và giấy khai sinh/giấy tờ tùy thân cho trẻ em đi cùng nếu có).</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="cn-ic cn-ic-orange"><i data-lucide="shirt" class="w-5 h-5"></i></span>
+                                <div>
+                                    <p class="font-display font-bold text-fast-dark">Trang phục theo hoạt động</p>
+                                    <p class="text-sm text-fast-textMuted leading-relaxed mt-0.5">Áo đồng phục sự kiện, trang phục lịch sự/chỉn chu cho đêm Gala Dinner, đồ thể thao/giày chạy hoặc giày bệt tham quan Phong Nha, đồ bơi & kem chống nắng.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="cn-ic cn-ic-orange"><i data-lucide="sun" class="w-5 h-5"></i></span>
+                                <div>
+                                    <p class="font-display font-bold text-fast-dark">Đồ dùng cá nhân</p>
+                                    <p class="text-sm text-fast-textMuted leading-relaxed mt-0.5">Mũ/nón, kính mát, áo khoác nhẹ, sạc dự phòng và thuốc cá nhân thông dụng.</p>
+                                </div>
+                            </li>
+                            </ul>
+                        </article>
+                    </div>
 
-                        <div class="divide-y divide-fast-border border-y border-fast-border text-sm">
+                    <!-- Hỏi đáp nhanh (FAQ) -->
+                    <div class="grid lg:grid-cols-12 gap-6 items-start">
+                        <aside class="cn-help on-dark lg:col-span-4">
+                            <span class="cn-head-ic"><i data-lucide="circle-question-mark" class="w-6 h-6"></i></span>
+                            <span class="cn-kicker text-fast-sun">Hỏi đáp nhanh nội bộ</span>
+                            <h3 class="font-display font-extrabold text-2xl leading-snug">Giải đáp nhanh cho CBNV FAST</h3>
+                            <p class="text-sm text-teal-50/90 leading-relaxed">Chưa thấy câu trả lời? Tra cứu mã đăng ký của bạn hoặc liên hệ đầu mối chi nhánh để được hỗ trợ.</p>
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                <button type="button" onclick="switchPageView('register')" class="btn btn-primary"><i data-lucide="user-plus" class="w-4 h-4"></i> Đăng ký</button>
+                                <button type="button" onclick="openLookupModal()" class="btn btn-secondary"><i data-lucide="search" class="w-4 h-4"></i> Tra cứu</button>
+                            </div>
+                        </aside>
+                        <div class="lg:col-span-8 bg-fast-card rounded-3xl px-5 sm:px-7 py-2 border border-fast-border shadow-sm">
+                            <div class="divide-y divide-fast-border text-sm">
                             <details class="faq-item group" open>
                                 <summary class="faq-summary">
                                     <span class="font-display font-bold text-fast-dark">1. Làm sao đăng ký và tra cứu lại mã của mình?</span>
@@ -613,6 +654,7 @@
                                     Mở thẻ của bạn (sau khi đăng ký hoặc qua <strong>Tra cứu</strong>) và bấm <strong>📥 Tải thẻ (PNG)</strong>. Ảnh thẻ có mã QR để BTC quét nhanh khi đón đoàn.
                                 </p>
                             </details>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -843,7 +885,6 @@
                             <span class="block text-white">Đăng Ký</span>
                             <span class="block ht-hub-gold">Tham Dự Sự Kiện</span>
                         </h1>
-                        <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed">Chọn Chi nhánh để tự động hiển thị danh sách Phòng ban chuẩn; hệ thống sẽ đề xuất xe 45 chỗ dự kiến ngay khi xác nhận.</p>
                     </div>
                 </div>
             </div>
@@ -1996,7 +2037,6 @@
                     <ul class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1.5 text-xs sm:text-sm text-white/90">
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#" onclick="switchPageView('home'); return false;" class="hover:text-fast-sun">Trang chủ</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#chuong-trinh" onclick="switchPageView('program'); return false;" class="hover:text-fast-sun">Chương trình</a></li>
-                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#con-nguoi-fast" onclick="navigateToHomeSection('vinh-danh'); return false;" class="hover:text-fast-sun">Con người FAST</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#ve-f30n" onclick="switchPageView('about'); return false;" class="hover:text-fast-sun">Về F30N</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#hoi-thao" onclick="switchPageView('tournament'); return false;" class="hover:text-fast-sun">Hội thao</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#danh-sach" onclick="switchPageView('delegates'); return false;" class="hover:text-fast-sun">Danh sách</a></li>
@@ -2386,10 +2426,9 @@
             <canvas id="welcome-reel-fireworks-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0 opacity-80"></canvas>
             <div id="reel-cd-pill" class="hidden fixed left-4 bottom-16 sm:bottom-20 z-40 px-3.5 py-2 rounded-full bg-fast-ink/85 border border-fast-sun/50 text-fast-sun shadow-xl backdrop-blur-md text-xs sm:text-sm font-bold tabular-nums"></div>
         <!-- Nút loa: luôn hiện khi vào màn trình chiếu (phím M) -->
-        <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-16 sm:bottom-20 z-40 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-fast-ink/85 border border-fast-sun/50 text-fast-sun shadow-xl backdrop-blur-md hover:bg-fast-ink hover:border-fast-sun transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
-            <span class="snd-on inline-flex"><i data-lucide="volume-2" class="w-5 h-5"></i></span>
-            <span class="snd-off hidden inline-flex"><i data-lucide="volume-x" class="w-5 h-5"></i></span>
-            <span class="snd-hint text-xs font-bold">Âm thanh: Bật</span>
+        <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-16 sm:bottom-20 z-40 inline-flex items-center justify-center w-12 h-12 rounded-full bg-fast-ink/85 border border-fast-sun/50 text-fast-sun shadow-xl backdrop-blur-md hover:bg-fast-ink hover:border-fast-sun transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
+            <span class="snd-on"><i data-lucide="volume-2" class="w-6 h-6"></i></span>
+            <span class="snd-off hidden"><i data-lucide="volume-x" class="w-6 h-6"></i></span>
         </button>
 
             <!-- Vùng kích hoạt trên cùng: Mặc định ẩn, đưa chuột vào mới hiện -->
@@ -2542,10 +2581,9 @@
 
         <canvas id="honor-slide-fireworks-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
         <!-- Nút loa: luôn hiện khi vào màn trình chiếu (phím M) -->
-        <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-16 sm:bottom-20 z-40 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-fast-ink/85 border border-fast-sun/50 text-fast-sun shadow-xl backdrop-blur-md hover:bg-fast-ink hover:border-fast-sun transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
-            <span class="snd-on inline-flex"><i data-lucide="volume-2" class="w-5 h-5"></i></span>
-            <span class="snd-off hidden inline-flex"><i data-lucide="volume-x" class="w-5 h-5"></i></span>
-            <span class="snd-hint text-xs font-bold">Âm thanh: Bật</span>
+        <button type="button" onclick="toggleReelMusic()" class="slide-sound-btn fixed right-4 bottom-16 sm:bottom-20 z-40 inline-flex items-center justify-center w-12 h-12 rounded-full bg-fast-ink/85 border border-fast-sun/50 text-fast-sun shadow-xl backdrop-blur-md hover:bg-fast-ink hover:border-fast-sun transition" title="Bật/tắt âm thanh (phím M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
+            <span class="snd-on"><i data-lucide="volume-2" class="w-6 h-6"></i></span>
+            <span class="snd-off hidden"><i data-lucide="volume-x" class="w-6 h-6"></i></span>
         </button>
         <!-- Logo trên cùng giống màn trình chiếu chào mừng -->
         <div class="relative z-10 flex items-center justify-center pb-3 sm:pb-4 border-b border-fast-gold/30 shrink-0">
@@ -2645,7 +2683,7 @@
     <script src="fx.js"></script>
     <script src="f30-stage.js?v=20261214-2"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
-    <script src="app-fixed.js?v=20261213-ux1"></script>
+    <script src="app-fixed.js?v=20261214-5"></script>
     <script src="extras.js?v=20261213-2"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>
