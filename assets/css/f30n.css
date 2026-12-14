@@ -1509,6 +1509,9 @@ background-color: rgba(0,40,42,0.95);
 .bg-fast-lightBg {
 background-color: var(--color-fast-lightBg);
 }
+.bg-fast-lightBg\/50 {
+background-color: rgba(234,230,223,0.5);
+}
 .bg-fast-lightBg\/60 {
 background-color: rgba(234,230,223,0.6);
 }
@@ -3161,9 +3164,6 @@ padding-block: calc(var(--spacing) * 16);
 }
 .sm\:py-20 {
 padding-block: calc(var(--spacing) * 20);
-}
-.sm\:py-24 {
-padding-block: calc(var(--spacing) * 24);
 }
 .sm\:pt-6 {
 padding-top: calc(var(--spacing) * 6);

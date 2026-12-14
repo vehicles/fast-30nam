@@ -13,3 +13,11 @@
 .da-plain .da-kicker{color:var(--fast-dark)}
 .da-plain .da-node{background:radial-gradient(circle at 35% 30%,#00979C,#00585B 72%)}
 .da-plain .da-wave path{stroke:#D4AF37;filter:none}
+/* Tổng quan chương trình (trang chủ) bản nền sáng */
+.da-plain .da-card li{color:var(--text-main)}
+.da-plain .da-card li b{color:var(--fast-dark)}
+.da-plain .da-card .da-hl{color:#C2410C;font-weight:700}
+.da-plain .da-is-gala .da-card{background:#FFFBE6;border:1.5px solid #D4AF37;box-shadow:0 14px 34px rgba(212,175,55,.25)}
+.da-plain .da-is-gala .da-card h3{color:#8A5A00}
+.da-plain .da-gala{background:linear-gradient(120deg,#004A4D,#00686B);border-color:#D4AF37}
+.da-plain .da-gala .da-gold{color:#FDE047;-webkit-text-fill-color:#FDE047}
