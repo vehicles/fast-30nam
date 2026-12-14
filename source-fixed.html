@@ -1131,10 +1131,8 @@
                 <div class="bg-fast-deeper/75 rounded-3xl p-6 sm:p-8 border border-fast-gold/50 shadow-xl space-y-6 backdrop-blur-md">
                     <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/15 pb-3">
                         <h3 class="font-display font-bold text-fast-sun text-base uppercase tracking-wider">🏆 Bảng vàng trúng thưởng</h3>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="openWinnersWall()" class="px-3.5 py-1.5 rounded-full bg-fast-sun hover:bg-amber-300 text-fast-ink text-xs font-extrabold shadow">🖼️ Trình chiếu bảng vàng</button>
-                            <button type="button" onclick="openWelcomeReelModal()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold">🎬 Clip trình chiếu</button>
-                        </div>
+                        <!-- Chỉ hiện khi BTC đã đăng nhập (bật/tắt trong app-fixed.js) -->
+                        <button type="button" id="btn-winners-wall" onclick="openWinnersWall()" class="hidden px-3.5 py-1.5 rounded-full bg-fast-sun hover:bg-amber-300 text-fast-ink text-xs font-extrabold shadow">🖼️ Trình chiếu bảng vàng</button>
                         <span id="overall-winner-count" class="text-xs font-extrabold px-4 py-1.5 rounded-full bg-white/15 text-white border border-white/20">Tổng đã trao: 0 / 28 giải</span>
                     </div>
 
@@ -2668,8 +2666,8 @@
     <script src="fx.js"></script>
     <script src="f30-stage.js?v=20261214-2"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
-    <script src="app-fixed.js?v=20261214-8"></script>
-    <script src="extras.js?v=20261213-2"></script>
+    <script src="app-fixed.js?v=20261214-9"></script>
+    <script src="extras.js?v=20261214-9"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>
 </body>

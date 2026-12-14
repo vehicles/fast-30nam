@@ -565,6 +565,7 @@ auth.onAuthStateChanged(async (user) => {
     onAuthRoleChangedForDb();
     if (currentPageView === 'sportTourney') renderSportTournamentView();   // hiện/ẩn bảng thể thức BTC
     document.getElementById('admin-tools-panel')?.classList.toggle('hidden', !isAdminLoggedIn);
+    document.getElementById('btn-winners-wall')?.classList.toggle('hidden', !isAdminLoggedIn);   // Trình chiếu bảng vàng: chỉ BTC
     applyRefereeButtonsVisibility();
     applyRegistrationOpenUI();
 
