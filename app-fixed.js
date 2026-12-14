@@ -1274,9 +1274,11 @@ function switchPageView(view, subTab = null) {
 
     if (targetView === 'home') {
         setActiveDesktopNav(null);
-        renderHonorView();
     } else {
         setActiveDesktopNav(`nav-link-${targetView}`);
+    }
+    if (targetView === 'about') {
+        renderHonorView();   // Con người FAST (vinh danh) nằm ở trang Về F30N
     }
 
     if (targetView === 'register') {
@@ -1350,7 +1352,7 @@ function navigateToHomeSection(sectionId) {
     }, 60);
 }
 
-const HOME_SCROLL_SECTIONS = ['dia-diem', 'an-pham', 'vinh-danh'];
+const HOME_SCROLL_SECTIONS = ['dia-diem', 'an-pham'];
 let scrollSpyTicking = false;
 
 function updateDesktopNavOnScroll() {
@@ -5770,13 +5772,13 @@ function toggleHonorAdminTable() {
 function startHonorShowcaseRotation() {
     if (honorShowcaseTimerId) clearInterval(honorShowcaseTimerId);
     honorShowcaseTimerId = setInterval(() => {
-        if (currentPageView !== 'home') return;
+        if (currentPageView !== 'about') return;
         if (document.hidden) return;
         HONOR_MILESTONES.forEach((m, i) => {
             const list = getHonorFilteredList(m, 'ALL', '');
             if (list.length > 1) {
                 setTimeout(() => {
-                    if (currentPageView !== 'home' || document.hidden) return;
+                    if (currentPageView !== 'about' || document.hidden) return;
                     honorShowcaseIndices[m] = (honorShowcaseIndices[m] + 1) % list.length;
                     smoothUpdateSingleHonorCard(m);
                 }, i * 140);

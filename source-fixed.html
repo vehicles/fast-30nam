@@ -32,8 +32,8 @@
     <script src="assets/vendor/icons.js?v=20261214-1"></script>
 
     <!-- CSS tĩnh build từ assets/css/f30n.input.css (tools/build-css.mjs) — không còn Tailwind CDN -->
-    <link rel="stylesheet" href="assets/css/f30n.css?v=20261214-1">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/f30n.css?v=20261214-3">
+    <link rel="stylesheet" href="style.css?v=20261214-4">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -284,12 +284,12 @@
 
 
             <!-- A3. TỔNG QUAN CHƯƠNG TRÌNH 4N3Đ & GALA: dòng thời gian 4 ngày, cùng kiểu "5 dấu ấn" -->
-            <section id="chuong-trinh-preview" class="da-sec relative overflow-hidden py-20 sm:py-24 text-white" data-num="none">
+            <section id="chuong-trinh-preview" class="da-plain relative overflow-hidden py-16 sm:py-20 bg-fast-lightBg/50 border-y border-fast-border text-fast-textMain" data-num="none">
                 <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-                        <span class="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Lịch trình 4 ngày 3 đêm</span>
-                        <h2 class="da-title font-display font-black text-3xl sm:text-5xl leading-tight mb-4">Tổng quan <span class="da-gold">chương trình sự kiện</span></h2>
-                        <p class="text-teal-50/90 text-base sm:text-lg">09 – 12/07/2027 · FLC Quảng Bình</p>
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/40 text-fast-dark text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Lịch trình 4 ngày 3 đêm</span>
+                        <h2 class="da-title font-display font-black text-fast-dark text-3xl sm:text-5xl leading-tight mb-4">Tổng quan <span class="da-gold">chương trình sự kiện</span></h2>
+                        <p class="text-fast-textMuted text-base sm:text-lg">09 – 12/07/2027 · FLC Quảng Bình</p>
                     </div>
                     <ol class="da-track da-4">
                         <svg class="da-wave" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C80,0 170,60 250,30 S420,0 500,30 S670,60 750,30 S920,0 1000,30"/></svg>
@@ -516,175 +516,6 @@
                 </div>
             </section>
 
-            <!-- A6. VINH DANH THÂM NIÊN FAST (6 Ô TƯƠNG TỰ ẤN PHẨM, TỰ ĐỔI ẢNH SAU 5S, NHẤN VÀO TRÌNH CHIẾU) -->
-            <section id="vinh-danh" class="py-20 bg-fast-body">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-                    <div class="text-center max-w-3xl mx-auto">
-                        <span class="inline-block px-4 py-1.5 rounded-full bg-fast-card text-fast-dark text-xs font-bold uppercase tracking-wider mb-3 border border-fast-gold/60">
-                            Con Người FAST
-                        </span>
-                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-fast-dark mb-3">
-                            Vinh danh gắn bó · E-Magazine
-                        </h2>
-                        <div class="mt-4 inline-flex rounded-2xl bg-fast-card p-1 border border-fast-border shadow-2xs gap-1">
-                            <button type="button" id="cnfast-subtab-honor" onclick="switchConNguoiFastSection('honor')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-fast-dark text-white transition">🏅 Vinh danh</button>
-                            <button type="button" id="cnfast-subtab-emag" onclick="switchConNguoiFastSection('emag')" class="px-4 py-2 rounded-xl text-xs font-extrabold text-fast-textMain hover:bg-fast-body transition">📖 E-Magazine</button>
-                        </div>
-                        <p class="text-fast-textMain text-base">
-                            Tôn vinh các FASTer đồng hành cùng chặng đường 30 năm.
-                        </p>
-
-                        <!-- Thanh công cụ chỉ hiện với chế độ BTC -->
-                        <div id="honor-admin-toolbar" class="hidden mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                            <button type="button" id="btn-honor-mapper" onclick="toggleHonorMapperPanel()" class="px-4 py-2.5 rounded-2xl bg-fast-card hover:bg-fast-body text-fast-dark border border-fast-border text-xs sm:text-sm font-bold shadow-xs inline-flex items-center gap-2 transition">
-                                <i data-lucide="link-2" class="w-4 h-4 text-fast-primary"></i>
-                                <span>Map danh sách có sẵn</span>
-                            </button>
-                            <button type="button" id="btn-honor-btc-table" onclick="toggleHonorAdminTable()" class="px-4 py-2.5 rounded-2xl bg-fast-card hover:bg-fast-body text-fast-dark border border-fast-border text-xs sm:text-sm font-bold shadow-xs inline-flex items-center gap-2 transition">
-                                <i data-lucide="list-checks" class="w-4 h-4 text-fast-orange"></i>
-                                <span id="honor-btc-table-label">Xem bảng đối chiếu (BTC)</span>
-                            </button>
-                            <button type="button" onclick="clearAllHonorEntries()" class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-bold shadow-xs inline-flex items-center gap-1.5 transition">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                <span>Xóa danh sách vinh danh</span>
-                            </button>
-                            <button type="button" onclick="openHonorSlideModal()" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2.5 rounded-2xl btn-fast-orange shadow-md inline-flex items-center justify-center">
-                                <i data-lucide="presentation" class="w-5 h-5"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Khung Map Danh sách Thâm niên có sẵn (chỉ hiện với chế độ BTC) -->
-                    <div id="honor-mapper-panel" class="hidden max-w-4xl mx-auto bg-fast-card rounded-3xl border border-fast-border p-5 sm:p-6 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                            <div>
-                                <h3 class="font-display font-extrabold text-base text-fast-dark">
-                                    🔗 Map Danh Sách Dấu Chân Gắn Bó Có Sẵn Với Thông Tin Đăng Ký
-                                </h3>
-                                <p class="text-xs text-fast-textMuted">
-                                    Nhập từng dòng theo định dạng <code class="px-1.5 py-0.5 rounded bg-slate-100 text-fast-dark font-mono">Họ và tên | Mốc (5, 10, 15, 20, 25 hoặc 30)</code>. Hệ thống đối chiếu theo tên chuẩn hóa (không phân biệt dấu/hoa thường) với danh sách đăng ký.
-                                </p>
-                            </div>
-                            <button type="button" onclick="toggleHonorMapperPanel()" class="text-xs font-bold text-slate-500 hover:text-fast-dark">Ẩn khung</button>
-                        </div>
-
-                        <textarea id="honor-raw-list-input" rows="5" placeholder="Ví dụ:&#10;Nguyễn Văn An | 15&#10;Trần Thị Bình | 10 năm&#10;Lê Minh Cường | 20&#10;Phạm Thu Hà | 5" class="w-full p-3.5 rounded-2xl border border-fast-border bg-fast-body text-xs sm:text-sm font-mono outline-none focus:border-fast-primary"></textarea>
-
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <span id="honor-map-summary" class="text-xs font-semibold text-fast-textMuted"></span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="previewAndApplyHonorMapping(false)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-fast-dark text-xs font-extrabold">
-                                    Xem trước kết quả map
-                                </button>
-                                <button type="button" onclick="previewAndApplyHonorMapping(true)" class="px-4 py-2.5 rounded-xl btn-fast-primary text-xs font-extrabold shadow-xs">
-                                    Lưu map lên Firebase (BTC)
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 6 Ô Vinh Danh Thâm Niên (5, 10, 15, 20, 25, 30 năm) - Tương tự Tab Ấn phẩm -->
-                    <div id="cnfast-honor-block" class="space-y-8"><div id="honor-showcase-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div></div>
-
-                    <!-- Bảng đối chiếu chi tiết (chỉ hiện khi BTC bật kiểm tra) -->
-                    <div id="honor-admin-table-panel" class="hidden space-y-5 pt-4 border-t border-fast-border/70">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div id="honor-tabs" class="flex flex-wrap gap-2">
-                                <button type="button" onclick="selectHonorTab('5 năm')" id="honor-tab-5 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-dark text-white shadow transition">
-                                    🏅 5 năm (<span id="honor-count-5 năm">0</span>)
-                                </button>
-                                <button type="button" onclick="selectHonorTab('10 năm')" id="honor-tab-10 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
-                                    🏅 10 năm (<span id="honor-count-10 năm">0</span>)
-                                </button>
-                                <button type="button" onclick="selectHonorTab('15 năm')" id="honor-tab-15 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
-                                    🏅 15 năm (<span id="honor-count-15 năm">0</span>)
-                                </button>
-                                <button type="button" onclick="selectHonorTab('20 năm')" id="honor-tab-20 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
-                                    🏅 20 năm (<span id="honor-count-20 năm">0</span>)
-                                </button>
-                                <button type="button" onclick="selectHonorTab('25 năm')" id="honor-tab-25 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
-                                    🏅 25 năm (<span id="honor-count-25 năm">0</span>)
-                                </button>
-                                <button type="button" onclick="selectHonorTab('30 năm')" id="honor-tab-30 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
-                                    👑 30 năm (<span id="honor-count-30 năm">0</span>)
-                                </button>
-                            </div>
-                            <input type="text" id="honor-search-input" oninput="handleHonorSearchInput(event)" placeholder="Tìm theo tên CBNV..." class="w-full sm:w-64 px-4 py-2 rounded-2xl border border-fast-border focus:border-fast-primary outline-none text-xs bg-fast-card">
-                        </div>
-
-                        <div class="bg-fast-card rounded-3xl border border-fast-border shadow-sm overflow-hidden">
-                            <div class="px-6 py-4 bg-slate-50 border-b border-fast-border flex flex-wrap items-center justify-between gap-3">
-                                <h3 id="honor-current-title" class="font-display font-extrabold text-base text-fast-dark">
-                                    Vinh danh FASTer thâm niên 5 năm
-                                </h3>
-                                <div class="flex items-center gap-2.5">
-                                    <button type="button" onclick="deleteHonorMilestone()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold inline-flex items-center gap-1 transition">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                        <span>Xóa mốc này</span>
-                                    </button>
-                                    <button type="button" onclick="openHonorSlideModal()" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 transition inline-flex items-center justify-center">
-                                        <i data-lucide="presentation" class="w-4 h-4"></i>
-                                    </button>
-                                    <span id="honor-filtered-total" class="text-xs font-bold text-fast-primary">0 CBNV</span>
-                                </div>
-                            </div>
-                            <div class="hidden md:block overflow-x-auto">
-                                <table class="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-fast-border">
-                                            <th class="p-4 pl-6">STT</th>
-                                            <th class="p-4">Họ và tên</th>
-                                            <th class="p-4">Trạng thái đăng ký / Gala</th>
-                                            <th class="p-4">Bộ phận / Chi nhánh</th>
-                                            <th class="p-4">Mốc vinh danh</th>
-                                            <th class="p-4 pr-6 text-right">Thao tác</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="honor-table-body"></tbody>
-                                </table>
-                            </div>
-                            <div id="honor-mobile-list" class="md:hidden p-4 space-y-3 bg-fast-body/50"></div>
-                        </div>
-                    </div>
-
-                    <!-- Khối E-Magazine Con Người FAST -->
-                    <div id="cnfast-emag-block" class="space-y-6">
-                    <div class="rounded-3xl overflow-hidden bg-gradient-to-br from-fast-deeper via-fast-dark to-fast-primary border-2 border-fast-gold/70 shadow-xl text-white">
-                        <div class="grid lg:grid-cols-12 gap-6 items-center p-6 sm:p-8 lg:p-10">
-                            <div class="lg:col-span-5">
-                                <div onclick="openStoryReader('ba-thap-ky-xoay-van')" class="cursor-pointer rounded-2xl overflow-hidden border-2 border-fast-sun/60 relative group shadow-lg bg-fast-ink">
-                                    <img loading="lazy" decoding="async" src="assets/phongnd.webp" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80';" alt="Ba thập kỷ xoay vần - Con người FAST" class="w-full h-56 sm:h-64 object-cover group-hover:scale-105 transition-transform duration-500">
-                                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-fast-ink/85 border border-fast-sun/60 text-fast-sun text-xs font-extrabold uppercase tracking-wider backdrop-blur-sm">
-                                        E-MAGAZINE · 10 ẢNH
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="lg:col-span-7 space-y-3.5">
-                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 border border-fast-sun/50 text-fast-sun text-xs font-extrabold uppercase tracking-wider">
-                                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-                                    <span>CON NGƯỜI FAST · KỶ YẾU 30 NĂM</span>
-                                </span>
-                                <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white leading-snug">
-                                    Ba Thập Kỷ Xoay Vần: Chuyện Về Những Mái Đầu Muối Tiêu Và Ngọn Lửa Bất Biến Tại FAST
-                                </h3>
-                                <p class="text-sm text-teal-50/95 leading-relaxed">
-                                    Từ những hạt mầm gian khó năm 1997, câu chuyện đầy xúc cảm về anh Nguyễn Đông Phong (anh PhongNĐ) đến sự trưởng thành của "Tứ trụ" Kinh doanh – Lập trình – Triển khai – Bảo hành hôm nay.
-                                </p>
-                                <div class="flex flex-wrap items-center gap-3 pt-1">
-                                    <button type="button" onclick="openStoryReader('ba-thap-ky-xoay-van')" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl btn-fast-orange font-display font-bold text-sm shadow-lg">
-                                        <span>Đọc bài viết đầy đủ</span>
-                                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                                    </button>
-                                    <button type="button" onclick="switchPageView('stories')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs sm:text-sm transition">
-                                        <span>Chuyên mục Con người FAST</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                </div>
-            </section>
 
 
             <!-- A7b. CẨM NANG DI CHUYỂN, VẬT DỤNG NÊN MANG & HỎI ĐÁP NHANH NỘI BỘ -->
@@ -792,36 +623,46 @@
         <!-- -----------------------------------------------------------------
              VIEW B: CHƯƠNG TRÌNH CHI TIẾT 4N3Đ (#program-view)
         ------------------------------------------------------------------ -->
-        <section id="program-view" class="hidden pt-20 bg-white min-h-screen">
+        <section id="program-view" class="hidden pt-20 bg-[#FFFFFF] min-h-screen">
 
-            <!-- 1. Hero: khung trang con chung -->
-            <div id="program-hero" class="f30-subhero relative overflow-hidden text-white py-10 sm:py-14 border-b border-fast-gold/40">
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-                    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-white/85">
-                        <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-fast-sun">Trang chủ</a>
-                        <span>/</span>
-                        <span class="text-fast-sun font-bold">Chương trình</span>
+            <!-- 1. Hero Banner -->
+            <div class="program-resort-banner text-white relative overflow-hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10">
+                    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-white/85 mb-6">
+                        <a href="#" onclick="switchPageView('home'); return false;" class="underline underline-offset-4 hover:text-white transition-colors">Trang chủ</a>
+                        <span class="text-white/60">/</span>
+                        <span class="text-white font-semibold">Chương trình</span>
                     </nav>
-                    <div class="max-w-3xl space-y-4">
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs font-extrabold uppercase tracking-[0.18em]">
-                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-                            <span>4 ngày 3 đêm · 09–12/07/2027</span>
+
+                    <div class="inline-flex items-center gap-2.5 mb-4">
+                        <span class="w-6 h-3.5 rounded-md bg-[#FF6B35] inline-block shadow-sm"></span>
+                        <span class="font-display font-extrabold text-xs sm:text-sm uppercase tracking-[0.14em] text-[#FDE047]">
+                            FAST 30 NĂM · 2027 · 4 NGÀY 3 ĐÊM
                         </span>
-                        <h1 class="ht-hub-title font-display font-black leading-[1.15]">
-                            <span class="block text-white">Chương Trình</span>
-                            <span class="block ht-hub-gold">Chi Tiết 4N3Đ</span>
-                        </h1>
-                        <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed">FLC Quang Binh Beach &amp; Golf Resort, Quảng Bình.</p>
-                        <div class="on-dark flex flex-wrap items-center gap-3 pt-1">
-                            <button type="button" onclick="downloadICS()" class="btn btn-primary">
-                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                                <span>Lưu vào lịch</span>
-                            </button>
-                            <a href="https://www.flc.vn/du-an/quan-the-du-lich-nghi-duong-sinh-thai-flc-quang-binh/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                                <span>Về khu nghỉ dưỡng</span>
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
-                            </a>
-                        </div>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] tracking-tight text-white leading-[1.12] mb-4">
+                        Chương trình chi tiết
+                    </h1>
+
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-base sm:text-lg text-white/95 mb-8">
+                        <span class="font-bold">09/07 – 12/07/2027</span>
+                        <span class="text-white/85">FLC Quang Binh Beach & Golf Resort</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 sm:gap-6 mb-6">
+                        <button type="button" onclick="downloadICS()" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full btn-fast-orange font-display font-bold text-sm sm:text-base shadow-lg">
+                            <span>Lưu chương trình vào lịch</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <a href="https://www.flc.vn/du-an/quan-the-du-lich-nghi-duong-sinh-thai-flc-quang-binh/" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-semibold text-white underline underline-offset-4 hover:text-amber-200 transition-colors">
+                            Thông tin khu nghỉ dưỡng FLC Quảng Bình ↗
+                        </a>
+
+                        <button type="button" onclick="switchPageView('home')" class="text-sm sm:text-base font-semibold text-white underline underline-offset-4 hover:text-amber-200 transition-colors">
+                            Về trang chủ
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1811,18 +1652,18 @@
                             <span class="block text-white">Hành Trình 30 Năm</span>
                             <span class="block ht-hub-gold">&amp; Ban Chỉ Đạo F30N</span>
                         </h1>
-                        <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed">5 dấu ấn kiến tạo FAST, lời nhắn từ Ban chỉ đạo và đội ngũ phụ trách sự kiện.</p>
+                        <p class="text-sm sm:text-lg text-teal-50/90 leading-relaxed">5 dấu ấn kiến tạo FAST, lời nhắn Ban chỉ đạo, Con người FAST (vinh danh thâm niên, E-Magazine) và thành viên Ban chỉ đạo F30N.</p>
                     </div>
                 </div>
             </div>
 
             <!-- A2. 5 DẤU ẤN KIẾN TẠO: dòng thời gian trên nền sân khấu chung -->
-            <section id="dau-an-hanh-trinh" class="da-sec relative overflow-hidden py-20 sm:py-24 text-white">
+            <section id="dau-an-hanh-trinh" class="da-plain relative overflow-hidden py-16 sm:py-20 text-fast-textMain">
                 <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-                        <span class="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Dấu ấn hành trình</span>
-                        <h2 class="da-title font-display font-black text-3xl sm:text-5xl leading-tight mb-4"><span class="da-five">5</span> dấu ấn kiến tạo <span class="da-gold">30 năm FAST</span></h2>
-                        <p class="text-teal-100/90 text-base sm:text-lg">Từ những dòng mã nguồn kế toán đầu tiên năm 1997 đến hệ sinh thái quản trị doanh nghiệp toàn diện.</p>
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/40 text-fast-dark text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Dấu ấn hành trình</span>
+                        <h2 class="da-title font-display font-black text-fast-dark text-3xl sm:text-5xl leading-tight mb-4"><span class="da-five">5</span> dấu ấn kiến tạo <span class="da-gold">30 năm FAST</span></h2>
+                        <p class="text-fast-textMuted text-base sm:text-lg">Từ những dòng mã nguồn kế toán đầu tiên năm 1997 đến hệ sinh thái quản trị doanh nghiệp toàn diện.</p>
                     </div>
                     <ol class="da-track">
                         <svg class="da-wave" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C100,0 150,60 250,30 S400,0 500,30 S650,60 750,30 S900,0 1000,30"/></svg>
@@ -1898,6 +1739,176 @@
                             </button>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- A6. VINH DANH THÂM NIÊN FAST (6 Ô TƯƠNG TỰ ẤN PHẨM, TỰ ĐỔI ẢNH SAU 5S, NHẤN VÀO TRÌNH CHIẾU) -->
+            <section id="vinh-danh" class="py-20 bg-fast-body">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                    <div class="text-center max-w-3xl mx-auto">
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-fast-card text-fast-dark text-xs font-bold uppercase tracking-wider mb-3 border border-fast-gold/60">
+                            Con Người FAST
+                        </span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-fast-dark mb-3">
+                            Vinh danh gắn bó · E-Magazine
+                        </h2>
+                        <div class="mt-4 inline-flex rounded-2xl bg-fast-card p-1 border border-fast-border shadow-2xs gap-1">
+                            <button type="button" id="cnfast-subtab-honor" onclick="switchConNguoiFastSection('honor')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-fast-dark text-white transition">🏅 Vinh danh</button>
+                            <button type="button" id="cnfast-subtab-emag" onclick="switchConNguoiFastSection('emag')" class="px-4 py-2 rounded-xl text-xs font-extrabold text-fast-textMain hover:bg-fast-body transition">📖 E-Magazine</button>
+                        </div>
+                        <p class="text-fast-textMain text-base">
+                            Tôn vinh các FASTer đồng hành cùng chặng đường 30 năm.
+                        </p>
+
+                        <!-- Thanh công cụ chỉ hiện với chế độ BTC -->
+                        <div id="honor-admin-toolbar" class="hidden mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                            <button type="button" id="btn-honor-mapper" onclick="toggleHonorMapperPanel()" class="px-4 py-2.5 rounded-2xl bg-fast-card hover:bg-fast-body text-fast-dark border border-fast-border text-xs sm:text-sm font-bold shadow-xs inline-flex items-center gap-2 transition">
+                                <i data-lucide="link-2" class="w-4 h-4 text-fast-primary"></i>
+                                <span>Map danh sách có sẵn</span>
+                            </button>
+                            <button type="button" id="btn-honor-btc-table" onclick="toggleHonorAdminTable()" class="px-4 py-2.5 rounded-2xl bg-fast-card hover:bg-fast-body text-fast-dark border border-fast-border text-xs sm:text-sm font-bold shadow-xs inline-flex items-center gap-2 transition">
+                                <i data-lucide="list-checks" class="w-4 h-4 text-fast-orange"></i>
+                                <span id="honor-btc-table-label">Xem bảng đối chiếu (BTC)</span>
+                            </button>
+                            <button type="button" onclick="clearAllHonorEntries()" class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-bold shadow-xs inline-flex items-center gap-1.5 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Xóa danh sách vinh danh</span>
+                            </button>
+                            <button type="button" onclick="openHonorSlideModal()" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2.5 rounded-2xl btn-fast-orange shadow-md inline-flex items-center justify-center">
+                                <i data-lucide="presentation" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Khung Map Danh sách Thâm niên có sẵn (chỉ hiện với chế độ BTC) -->
+                    <div id="honor-mapper-panel" class="hidden max-w-4xl mx-auto bg-fast-card rounded-3xl border border-fast-border p-5 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="font-display font-extrabold text-base text-fast-dark">
+                                    🔗 Map Danh Sách Dấu Chân Gắn Bó Có Sẵn Với Thông Tin Đăng Ký
+                                </h3>
+                                <p class="text-xs text-fast-textMuted">
+                                    Nhập từng dòng theo định dạng <code class="px-1.5 py-0.5 rounded bg-slate-100 text-fast-dark font-mono">Họ và tên | Mốc (5, 10, 15, 20, 25 hoặc 30)</code>. Hệ thống đối chiếu theo tên chuẩn hóa (không phân biệt dấu/hoa thường) với danh sách đăng ký.
+                                </p>
+                            </div>
+                            <button type="button" onclick="toggleHonorMapperPanel()" class="text-xs font-bold text-slate-500 hover:text-fast-dark">Ẩn khung</button>
+                        </div>
+
+                        <textarea id="honor-raw-list-input" rows="5" placeholder="Ví dụ:&#10;Nguyễn Văn An | 15&#10;Trần Thị Bình | 10 năm&#10;Lê Minh Cường | 20&#10;Phạm Thu Hà | 5" class="w-full p-3.5 rounded-2xl border border-fast-border bg-fast-body text-xs sm:text-sm font-mono outline-none focus:border-fast-primary"></textarea>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span id="honor-map-summary" class="text-xs font-semibold text-fast-textMuted"></span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="previewAndApplyHonorMapping(false)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-fast-dark text-xs font-extrabold">
+                                    Xem trước kết quả map
+                                </button>
+                                <button type="button" onclick="previewAndApplyHonorMapping(true)" class="px-4 py-2.5 rounded-xl btn-fast-primary text-xs font-extrabold shadow-xs">
+                                    Lưu map lên Firebase (BTC)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6 Ô Vinh Danh Thâm Niên (5, 10, 15, 20, 25, 30 năm) - Tương tự Tab Ấn phẩm -->
+                    <div id="cnfast-honor-block" class="space-y-8"><div id="honor-showcase-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div></div>
+
+                    <!-- Bảng đối chiếu chi tiết (chỉ hiện khi BTC bật kiểm tra) -->
+                    <div id="honor-admin-table-panel" class="hidden space-y-5 pt-4 border-t border-fast-border/70">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div id="honor-tabs" class="flex flex-wrap gap-2">
+                                <button type="button" onclick="selectHonorTab('5 năm')" id="honor-tab-5 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-dark text-white shadow transition">
+                                    🏅 5 năm (<span id="honor-count-5 năm">0</span>)
+                                </button>
+                                <button type="button" onclick="selectHonorTab('10 năm')" id="honor-tab-10 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
+                                    🏅 10 năm (<span id="honor-count-10 năm">0</span>)
+                                </button>
+                                <button type="button" onclick="selectHonorTab('15 năm')" id="honor-tab-15 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
+                                    🏅 15 năm (<span id="honor-count-15 năm">0</span>)
+                                </button>
+                                <button type="button" onclick="selectHonorTab('20 năm')" id="honor-tab-20 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
+                                    🏅 20 năm (<span id="honor-count-20 năm">0</span>)
+                                </button>
+                                <button type="button" onclick="selectHonorTab('25 năm')" id="honor-tab-25 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
+                                    🏅 25 năm (<span id="honor-count-25 năm">0</span>)
+                                </button>
+                                <button type="button" onclick="selectHonorTab('30 năm')" id="honor-tab-30 năm" class="honor-tab-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-fast-card text-fast-textMain border border-fast-border hover:border-fast-primary transition">
+                                    👑 30 năm (<span id="honor-count-30 năm">0</span>)
+                                </button>
+                            </div>
+                            <input type="text" id="honor-search-input" oninput="handleHonorSearchInput(event)" placeholder="Tìm theo tên CBNV..." class="w-full sm:w-64 px-4 py-2 rounded-2xl border border-fast-border focus:border-fast-primary outline-none text-xs bg-fast-card">
+                        </div>
+
+                        <div class="bg-fast-card rounded-3xl border border-fast-border shadow-sm overflow-hidden">
+                            <div class="px-6 py-4 bg-slate-50 border-b border-fast-border flex flex-wrap items-center justify-between gap-3">
+                                <h3 id="honor-current-title" class="font-display font-extrabold text-base text-fast-dark">
+                                    Vinh danh FASTer thâm niên 5 năm
+                                </h3>
+                                <div class="flex items-center gap-2.5">
+                                    <button type="button" onclick="deleteHonorMilestone()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold inline-flex items-center gap-1 transition">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        <span>Xóa mốc này</span>
+                                    </button>
+                                    <button type="button" onclick="openHonorSlideModal()" title="Chiếu slide theo tên" aria-label="Chiếu slide theo tên" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 transition inline-flex items-center justify-center">
+                                        <i data-lucide="presentation" class="w-4 h-4"></i>
+                                    </button>
+                                    <span id="honor-filtered-total" class="text-xs font-bold text-fast-primary">0 CBNV</span>
+                                </div>
+                            </div>
+                            <div class="hidden md:block overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-fast-border">
+                                            <th class="p-4 pl-6">STT</th>
+                                            <th class="p-4">Họ và tên</th>
+                                            <th class="p-4">Trạng thái đăng ký / Gala</th>
+                                            <th class="p-4">Bộ phận / Chi nhánh</th>
+                                            <th class="p-4">Mốc vinh danh</th>
+                                            <th class="p-4 pr-6 text-right">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="honor-table-body"></tbody>
+                                </table>
+                            </div>
+                            <div id="honor-mobile-list" class="md:hidden p-4 space-y-3 bg-fast-body/50"></div>
+                        </div>
+                    </div>
+
+                    <!-- Khối E-Magazine Con Người FAST -->
+                    <div id="cnfast-emag-block" class="space-y-6">
+                    <div class="rounded-3xl overflow-hidden bg-gradient-to-br from-fast-deeper via-fast-dark to-fast-primary border-2 border-fast-gold/70 shadow-xl text-white">
+                        <div class="grid lg:grid-cols-12 gap-6 items-center p-6 sm:p-8 lg:p-10">
+                            <div class="lg:col-span-5">
+                                <div onclick="openStoryReader('ba-thap-ky-xoay-van')" class="cursor-pointer rounded-2xl overflow-hidden border-2 border-fast-sun/60 relative group shadow-lg bg-fast-ink">
+                                    <img loading="lazy" decoding="async" src="assets/phongnd.webp" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80';" alt="Ba thập kỷ xoay vần - Con người FAST" class="w-full h-56 sm:h-64 object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-fast-ink/85 border border-fast-sun/60 text-fast-sun text-xs font-extrabold uppercase tracking-wider backdrop-blur-sm">
+                                        E-MAGAZINE · 10 ẢNH
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-7 space-y-3.5">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 border border-fast-sun/50 text-fast-sun text-xs font-extrabold uppercase tracking-wider">
+                                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                    <span>CON NGƯỜI FAST · KỶ YẾU 30 NĂM</span>
+                                </span>
+                                <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white leading-snug">
+                                    Ba Thập Kỷ Xoay Vần: Chuyện Về Những Mái Đầu Muối Tiêu Và Ngọn Lửa Bất Biến Tại FAST
+                                </h3>
+                                <p class="text-sm text-teal-50/95 leading-relaxed">
+                                    Từ những hạt mầm gian khó năm 1997, câu chuyện đầy xúc cảm về anh Nguyễn Đông Phong (anh PhongNĐ) đến sự trưởng thành của "Tứ trụ" Kinh doanh – Lập trình – Triển khai – Bảo hành hôm nay.
+                                </p>
+                                <div class="flex flex-wrap items-center gap-3 pt-1">
+                                    <button type="button" onclick="openStoryReader('ba-thap-ky-xoay-van')" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl btn-fast-orange font-display font-bold text-sm shadow-lg">
+                                        <span>Đọc bài viết đầy đủ</span>
+                                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="switchPageView('stories')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs sm:text-sm transition">
+                                        <span>Chuyên mục Con người FAST</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 </div>
             </section>
 
@@ -1989,6 +2000,7 @@
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#ve-f30n" onclick="switchPageView('about'); return false;" class="hover:text-fast-sun">Về F30N</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#hoi-thao" onclick="switchPageView('tournament'); return false;" class="hover:text-fast-sun">Hội thao</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#danh-sach" onclick="switchPageView('delegates'); return false;" class="hover:text-fast-sun">Danh sách</a></li>
+                        <li class="hidden lg:flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#quan-tri" onclick="openAdminModal(); return false;" class="hover:text-fast-sun">Quản trị BTC</a></li>
                         <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fast-sun"></span><a href="#luckydraw" onclick="switchPageView('luckydraw'); return false;" class="hover:text-fast-sun">Lucky Draw</a></li>
                     </ul>
                 </div>
@@ -2091,7 +2103,7 @@
             <!-- Hàng dưới -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-teal-100/80">
                 <p>© 2027 FAST Software Company</p>
-                <a href="#quan-tri" onclick="openAdminModal(); return false;" class="underline underline-offset-4 hover:text-white">Quản trị BTC</a>
+                <a href="#quan-tri" onclick="openAdminModal(); return false;" class="lg:hidden underline underline-offset-4 hover:text-white">Quản trị BTC</a>
             </div>
         </div>
     </footer>
@@ -2631,7 +2643,7 @@
     <!-- External Script JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
-    <script src="f30-stage.js?v=20261214-sl1"></script>
+    <script src="f30-stage.js?v=20261214-2"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
     <script src="app-fixed.js?v=20261213-ux1"></script>
     <script src="extras.js?v=20261213-2"></script>
