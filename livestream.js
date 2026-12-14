@@ -59,7 +59,7 @@ function buildStreamButtonsHtml(m, finished) {
         : '';
     const adminBtn = isAdminLoggedIn
         ? `<button type="button" onclick="editMatchStreamUrl(${jsArg(m.id)})" title="Gắn / đổi link phát trực tiếp"
-                   class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">🎥 ${hasStream ? 'Đổi link' : 'Gắn link live'}</button>`
+                   class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">🎥 ${hasStream ? 'Đổi link' : 'Gắn link live'}</button>`
         : '';
     if (!watchBtn && !adminBtn) return '';
     return `<div class="flex flex-wrap items-center justify-center gap-2">${watchBtn}${adminBtn}</div>`;
@@ -171,8 +171,8 @@ function refreshStreamViewerInfo() {
     document.getElementById('stream-viewer-title').textContent = `${activeSportTourney} · ${m.id} · ${m.round || ''}`;
     document.getElementById('stream-viewer-score').textContent = `${tA}  ${Number(m.scoreA) || 0} – ${Number(m.scoreB) || 0}  ${tB}`;
     document.getElementById('stream-viewer-badge').innerHTML = finished
-        ? '<span class="inline-block mb-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">✓ ĐÃ KẾT THÚC · XEM LẠI</span>'
-        : '<span class="live-blink inline-flex items-center gap-1.5 mb-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black"><span class="live-dot"></span>LIVE</span>';
+        ? '<span class="inline-block mb-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-black">✓ ĐÃ KẾT THÚC · XEM LẠI</span>'
+        : '<span class="live-blink inline-flex items-center gap-1.5 mb-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black"><span class="live-dot"></span>LIVE</span>';
 }
 
 function closeStreamViewer() {

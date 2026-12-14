@@ -181,7 +181,7 @@
 .da-sec .da-node{background:radial-gradient(circle at 35% 30%,#00979C,#00585B 72%)}
 #ht-hub-hero .f30s-num,#delegates-hero .f30s-num,#st-hero .f30s-num,.f30-subhero .f30s-num{opacity:.22;font-size:min(46vh,34vw)}
 #delegates-hero .ht-br,#st-hero .ht-br{grid-template-columns:72px 1fr 48px}
-.ht-pill{padding:.45rem .9rem;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.ht-pill{display:inline-flex;align-items:center;min-height:36px;padding:.45rem .9rem;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
 .ht-pill:hover{background:rgba(255,255,255,.22)}
 @keyframes daDash{to{stroke-dashoffset:-36}}
 @media (prefers-reduced-motion:reduce){.da-step,.da-node,.da-card{opacity:1!important;transform:none!important;transition:none!important}.da-wave path,.da-node::after{animation:none!important}}
@@ -191,7 +191,7 @@
 /* ===== Trang tổng Hội thao ===== */
 .ht-hub-title{font-size:clamp(2.1rem,5.4vw,4.2rem)}
 .ht-hub-gold{padding:.1em 0 .04em;background:linear-gradient(180deg,#FFFBE6,#FDE047 50%,#E5A823);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 rgba(120,80,10,.85)) drop-shadow(0 0 24px rgba(253,224,71,.3))}
-.ht-hub-cta{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.4rem;border-radius:16px;font-weight:800;font-size:.9rem;color:#fff;
+.ht-hub-cta{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.625rem 1.25rem;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.875rem;color:#fff;
   background:#FF6B35;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:transform .2s,background-color .2s}
 .ht-hub-cta:not(.ghost):hover{background:#E85A24}
 .ht-hub-cta:hover{transform:translateY(-2px)}
@@ -279,7 +279,7 @@
 /* Trang Chi tiết chương trình */
 .dp-gala-badge{display:inline-block;font-style:normal;padding:1px 8px;border-radius:99px;font:800 10px/1.6 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#3B2A00;background:linear-gradient(180deg,#FFF3B0,#FDE047 55%,#E5A823);vertical-align:middle;margin-left:4px}
 .dp-tab-gala{position:relative;box-shadow:inset 0 0 0 2px #E5A823}
-.dp-day-tab.dp-tab-gala[class~="bg-[#00979C]"]{background:linear-gradient(135deg,#B8860B,#E5A823 50%,#00979C)!important}
+.dp-day-tab.dp-tab-gala[class~="bg-fast-primary"]{background:linear-gradient(135deg,#B8860B,#E5A823 50%,#00979C)!important}
 .dp-slots{position:relative}
 @media (min-width:640px){
   .dp-slots{padding-left:26px}

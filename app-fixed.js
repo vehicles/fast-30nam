@@ -3,16 +3,74 @@ if (typeof lucide !== 'undefined') {
 }
 
 // ==================== 1. CẤU HÌNH FIREBASE & AUTH (GÓI FREE - KHÔNG DÙNG STORAGE) ====================
-const firebaseConfig = {
-    apiKey: "AIzaSyDUXz9T2XINIr6qOjByydHybTa6beAp6VQ",
-    authDomain: "f30n-d8bbb.firebaseapp.com",
-    projectId: "f30n-d8bbb",
-    databaseURL: "https://f30n-d8bbb-default-rtdb.asia-southeast1.firebasedatabase.app",
-    storageBucket: "f30n-d8bbb.firebasestorage.app",
-    messagingSenderId: "621913206924",
-    appId: "1:621913206924:web:2693c873d3c41607988ba9",
-    measurementId: "G-2MMY8X3CPX"
+// MÔI TRƯỜNG: 'demo' = bản thử nghiệm (dữ liệu giả, project fast-30nam-demo) · 'prod' = bản chạy thật (project f30n-d8bbb).
+// Đổi bằng tools/build-env.js (node tools/build-env.js demo|prod) hoặc sửa tay dòng dưới.
+// Hai môi trường dùng HAI Firebase project khác nhau để dữ liệu demo không lẫn vào dữ liệu thật.
+const APP_ENV = 'prod';
+const FIREBASE_CONFIGS = {
+    // Bản DEMO (dữ liệu giả): project riêng fast-30nam-demo
+    demo: {
+        apiKey: "AIzaSyBIQh4ICQhR2UMwdl3JzEQ0ufjUt9zvr-E",
+        authDomain: "fast-30nam-demo.firebaseapp.com",
+        projectId: "fast-30nam-demo",
+        // Realtime Database của project demo (tạo ở Console > Build > Realtime Database).
+        // Nếu khác region, chép đúng URL hiển thị trên trang Data của Console.
+        databaseURL: "https://fast-30nam-demo-default-rtdb.asia-southeast1.firebasedatabase.app",
+        storageBucket: "fast-30nam-demo.firebasestorage.app",
+        messagingSenderId: "109321306378",
+        appId: "1:109321306378:web:2457478b81d426ccb73af3",
+        measurementId: "G-G1C80V8YLX"
+    },
+    // Bản THẬT: project f30n-d8bbb (hiện đang chứa dữ liệu thử, cần dọn sạch trước khi mở đăng ký thật)
+    prod: {
+        apiKey: "AIzaSyDUXz9T2XINIr6qOjByydHybTa6beAp6VQ",
+        authDomain: "f30n-d8bbb.firebaseapp.com",
+        projectId: "f30n-d8bbb",
+        databaseURL: "https://f30n-d8bbb-default-rtdb.asia-southeast1.firebasedatabase.app",
+        storageBucket: "f30n-d8bbb.firebasestorage.app",
+        messagingSenderId: "621913206924",
+        appId: "1:621913206924:web:2693c873d3c41607988ba9",
+        measurementId: "G-2MMY8X3CPX"
+    }
 };
+// Link biểu mẫu góp ý hiển thị trên bản demo (Google Form / MS Forms). Để trống = ẩn nút "Góp ý".
+const FEEDBACK_FORM_URL = '';
+
+const firebaseConfig = FIREBASE_CONFIGS[APP_ENV];
+const IS_DEMO_ENV = APP_ENV === 'demo';
+const FIREBASE_CONFIG_READY = !Object.values(firebaseConfig).some(v => String(v).includes('REPLACE'));
+if (!FIREBASE_CONFIG_READY) {
+    console.error('[F30N] Chưa điền cấu hình Firebase cho môi trường "' + APP_ENV + '" (FIREBASE_CONFIGS). Web sẽ không kết nối được dữ liệu.');
+}
+
+// Dải nhắc "BẢN DEMO" để không ai nhập thông tin thật vào bản thử nghiệm
+(function showEnvBanner() {
+    const mount = () => {
+        if (!document.body || document.getElementById('f30n-env-banner')) return;
+        const bar = document.createElement('div');
+        bar.id = 'f30n-env-banner';
+        bar.setAttribute('role', 'status');
+        bar.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:45;max-width:calc(100vw - 16px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-radius:12px;font:600 12px/1.3 system-ui,sans-serif;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);';
+        if (!FIREBASE_CONFIG_READY) {
+            bar.style.background = '#be123c';
+            bar.textContent = '⚠️ Chưa cấu hình Firebase cho môi trường "' + APP_ENV + '".';
+        } else if (IS_DEMO_ENV) {
+            bar.style.background = '#b45309';
+            const msg = document.createElement('span');
+            msg.textContent = '🧪 BẢN DEMO – dữ liệu thử nghiệm, vui lòng KHÔNG nhập thông tin thật.';
+            bar.appendChild(msg);
+            if (FEEDBACK_FORM_URL) {
+                const a = document.createElement('a');
+                a.href = FEEDBACK_FORM_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.textContent = 'Góp ý →';
+                a.style.cssText = 'color:#fde047;text-decoration:underline;';
+                bar.appendChild(a);
+            }
+        } else { return; }
+        document.body.appendChild(bar);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
 
 if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
@@ -357,7 +415,7 @@ function applyRegistrationOpenUI() {
     const btn = document.getElementById('btn-toggle-registration');
     if (label) {
         label.textContent = registrationOpen ? 'Đang MỞ' : 'Đang ĐÓNG';
-        label.className = registrationOpen ? 'text-[11px] font-bold text-emerald-600' : 'text-[11px] font-bold text-rose-600';
+        label.className = registrationOpen ? 'text-xs font-bold text-emerald-600' : 'text-xs font-bold text-rose-600';
     }
     if (btn) {
         btn.textContent = registrationOpen ? 'Đóng đăng ký' : 'Mở đăng ký';
@@ -520,11 +578,11 @@ auth.onAuthStateChanged(async (user) => {
         else detachPrivateDelegatesListener();
         if (statusBadge) {
             statusBadge.textContent = `🔓 ${isAdminLoggedIn ? 'BTC' : 'Trọng tài'}: ${user.email || 'Đã xác thực'}`;
-            statusBadge.className = 'px-3.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/60 text-[11px] font-bold text-emerald-100';
+            statusBadge.className = 'px-3.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/60 text-xs font-bold text-emerald-100';
         }
         if (authIndicator) {
             authIndicator.textContent = 'Đã xác thực';
-            authIndicator.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+            authIndicator.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
         }
         if (loggedInBox) loggedInBox.classList.remove('hidden');
         if (currentEmailEl) currentEmailEl.textContent = user.email || '';
@@ -537,11 +595,11 @@ auth.onAuthStateChanged(async (user) => {
         detachPrivateDelegatesListener();
         if (statusBadge) {
             statusBadge.textContent = '🔒 Chế độ xem (Đăng nhập BTC để quay số)';
-            statusBadge.className = 'px-3.5 py-1 rounded-full bg-fast-deeper/70 border border-fast-gold/60 text-[11px] font-bold text-amber-200';
+            statusBadge.className = 'px-3.5 py-1 rounded-full bg-fast-deeper/70 border border-fast-gold/60 text-xs font-bold text-amber-200';
         }
         if (authIndicator) {
             authIndicator.textContent = 'Chưa đăng nhập';
-            authIndicator.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500';
+            authIndicator.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500';
         }
         if (loggedInBox) loggedInBox.classList.add('hidden');
         if (currentEmailEl) currentEmailEl.textContent = '';
@@ -1201,6 +1259,7 @@ function switchPageView(view, subTab = null) {
         sportTourney: document.getElementById('sport-tourney-view'),
         delegates: document.getElementById('delegates-view'),
         stories: document.getElementById('stories-view'),
+        about: document.getElementById('about-view'),
         luckydraw: document.getElementById('luckydraw-view')
     };
 
@@ -1248,7 +1307,7 @@ const DESKTOP_NAV_IDS = [
     'nav-link-dia-diem',
     'nav-link-an-pham',
     'nav-link-vinh-danh',
-    'nav-link-btc',
+    'nav-link-about',
     'nav-link-tournament',
     'nav-link-delegates',
     'nav-link-stories',
@@ -1271,8 +1330,10 @@ let isManualNavScrolling = false;
 let manualNavScrollTimer = null;
 
 function navigateToHomeSection(sectionId) {
-    if (currentPageView !== 'home') {
-        switchPageView('home');
+    // Khối có thể nằm ở trang khác (vd. Ban chỉ đạo đã chuyển sang trang "Về F30N")
+    const owner = document.getElementById(sectionId)?.closest('[data-view]')?.dataset.view || 'home';
+    if (currentPageView !== owner) {
+        switchPageView(owner);
     }
     isManualNavScrolling = true;
     clearTimeout(manualNavScrollTimer);
@@ -1289,7 +1350,7 @@ function navigateToHomeSection(sectionId) {
     }, 60);
 }
 
-const HOME_SCROLL_SECTIONS = ['dia-diem', 'an-pham', 'vinh-danh', 'btc'];
+const HOME_SCROLL_SECTIONS = ['dia-diem', 'an-pham', 'vinh-danh'];
 let scrollSpyTicking = false;
 
 function updateDesktopNavOnScroll() {
@@ -1696,7 +1757,7 @@ function buildDelegateBadgeCardHtml(item) {
     const relativesBlock = relCount > 0
         ? `
             <div class="pt-3.5 border-t border-white/15 text-xs sm:text-sm">
-                <div class="font-bold text-[#FDE047] mb-2">👨‍👩‍👧 Người thân đi kèm (${relCount})</div>
+                <div class="font-bold text-fast-sun mb-2">👨‍👩‍👧 Người thân đi kèm (${relCount})</div>
                 ${rels.length > 0 ? `
                     <div class="flex flex-wrap gap-2">
                         ${rels.map(r => `
@@ -1714,24 +1775,24 @@ function buildDelegateBadgeCardHtml(item) {
         ? `
             <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
                 <span class="text-teal-100/80 shrink-0">Xe di chuyển resort</span>
-                <strong class="text-[#FDE047] text-right">🚌 ${escapeHTML(busLabel)}</strong>
+                <strong class="text-fast-sun text-right">🚌 ${escapeHTML(busLabel)}</strong>
             </div>
         `
         : '';
 
     return `
-        <div class="relative rounded-[32px] overflow-hidden border-2 border-[#E5C158] shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
+        <div class="relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 90% 12%, rgba(253, 224, 71, 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.22), transparent 45%), linear-gradient(145deg, #003E41 0%, #00686B 55%, #00898E 100%);">
 
             <span hidden data-badge-marker="${escapeHTML(item.code || '')}"></span>
-            <div class="px-4 sm:px-8 py-3 sm:py-3.5 bg-[#00282A]/80 border-b border-[#E5C158]/35 flex items-center justify-between gap-2 pr-12 sm:pr-14">
+            <div class="px-4 sm:px-8 py-3 sm:py-3.5 bg-fast-ink/80 border-b border-fast-gold/35 flex items-center justify-between gap-2 pr-12 sm:pr-14">
                 <div class="flex items-center gap-2 min-w-0">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-[11px] sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-[#FDE047] truncate">
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-fast-sun truncate">
                         FAST 30 NĂM<br>1997–2027
                     </span>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-[#FF6B35] text-white font-mono text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">
+                <span class="px-3 py-1 rounded-full bg-fast-orange text-white font-mono text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">
                     ${escapeHTML(item.code || 'FAST30-XXXX')}
                 </span>
             </div>
@@ -1739,13 +1800,13 @@ function buildDelegateBadgeCardHtml(item) {
             <div class="p-5 sm:p-8 space-y-5">
                 <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
                     <div class="relative shrink-0">
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1.5 bg-gradient-to-br from-[#FDE047] via-amber-300 to-[#FF6B35] shadow-xl">
-                            <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}" class="w-full h-full object-cover rounded-[20px] bg-white">
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1.5 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-xl">
+                            <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}" class="w-full h-full object-cover rounded-2xl bg-white">
                         </div>
                     </div>
 
                     <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-1.5">
-                        <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-[#FDE047]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#FDE047]">
+                        <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-fast-sun/40 text-xs font-extrabold uppercase tracking-wider text-fast-sun">
                             CHI NHÁNH ${escapeHTML(branch)}
                         </span>
 
@@ -1771,7 +1832,7 @@ function buildDelegateBadgeCardHtml(item) {
                     </div>
                     <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
                         <span class="text-teal-100/80 shrink-0">Môn thể thao</span>
-                        <strong class="text-[#FDE047] text-right">${escapeHTML(sportsList)}</strong>
+                        <strong class="text-fast-sun text-right">${escapeHTML(sportsList)}</strong>
                     </div>
                     ${busRowHtml}
                 </div>
@@ -1782,7 +1843,7 @@ function buildDelegateBadgeCardHtml(item) {
                     ${buildBadgeQrHtml(item)}
                     <div class="flex-1 min-w-0 space-y-2 text-left">
                         <p class="text-xs sm:text-sm text-amber-100/95 italic">“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
-                        ${item.code ? '<p class="text-[11px] sm:text-xs text-teal-100/80">Quét mã QR để mở thẻ trên điện thoại</p>' : ''}
+                        ${item.code ? '<p class="text-xs sm:text-xs text-teal-100/80">Quét mã QR để mở thẻ trên điện thoại</p>' : ''}
                     </div>
                 </div>
             </div>
@@ -1867,7 +1928,7 @@ function addPageRelativeRow(name = '', relation = 'Vợ/Chồng', type = 'Ngư�
                 </select>
             </div>
             <div class="p-rel-dob-wrap ${isChild ? '' : 'hidden'} pt-1">
-                <label class="block text-[11px] font-bold text-fast-dark mb-1">Ngày tháng năm sinh của trẻ *</label>
+                <label class="block text-xs font-bold text-fast-dark mb-1">Ngày tháng năm sinh của trẻ *</label>
                 <input type="date" value="${escapeHTML(dob)}" max="2027-07-12" class="p-rel-dob-input w-full px-3 py-2 rounded-xl border border-fast-border bg-white outline-none">
             </div>
         </div>
@@ -2158,7 +2219,7 @@ function renderSportsPagination(totalItems) {
     for (let p = 1; p <= totalPages; p++) {
         const isActive = p === currentSportPage;
         btnsHtml += `
-            <button type="button" onclick="goToSportPage(${p})" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
+            <button type="button" onclick="goToSportPage(${p})" aria-label="Trang ${p}" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
                 ${p}
             </button>
         `;
@@ -2173,15 +2234,15 @@ function renderSportsPagination(totalItems) {
     buttonsEl.innerHTML = btnsHtml;
 }
 
-function buildPortraitMemberCardHtml(item, badgeLabel, badgeClass = 'bg-[#00686B] text-white') {
+function buildPortraitMemberCardHtml(item, badgeLabel, badgeClass = 'bg-fast-dark text-white') {
     const avatarSrc = getDelegateAvatarSrc(item);
     const branch = getMemberBranch(item);
     const deptOrSub = item.role || item.group || branch || 'CBNV FAST';
     const busLabel = normalizeBusLabel(item.bus);
     const adminBtns = (isAdminLoggedIn && currentPageView === 'delegates') ? `
-        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[11px]">
-            <button type="button" onclick="event.stopPropagation(); openEditModal(${jsArg(item.firebaseKey || item.id)})" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold">Sửa</button>
-            <button type="button" onclick="event.stopPropagation(); deleteDelegateRecord(${jsArg(item.firebaseKey || item.id)})" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-bold">Xóa</button>
+        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-xs">
+            <button type="button" onclick="event.stopPropagation(); openEditModal(${jsArg(item.firebaseKey || item.id)})" class="px-2 py-1 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold">Sửa</button>
+            <button type="button" onclick="event.stopPropagation(); deleteDelegateRecord(${jsArg(item.firebaseKey || item.id)})" class="px-2 py-1 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold">Xóa</button>
         </div>
     ` : '';
 
@@ -2190,14 +2251,14 @@ function buildPortraitMemberCardHtml(item, badgeLabel, badgeClass = 'bg-[#00686B
             <div>
                 <div class="aspect-square w-full bg-slate-100 relative overflow-hidden">
                     <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || '')}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                    <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs ${badgeClass}">
+                    <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full text-xs font-extrabold shadow-xs ${badgeClass}">
                         ${escapeHTML(badgeLabel)}
                     </span>
-                    ${busLabel ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-[#00282A]/85 text-[#FDE047] font-mono text-[10px] font-bold">${escapeHTML(busLabel)}</span>` : ''}
+                    ${busLabel ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-xl bg-fast-ink/85 text-fast-sun font-mono text-xs font-bold">${escapeHTML(busLabel)}</span>` : ''}
                 </div>
                 <div class="p-3 space-y-0.5">
                     <h3 class="font-display font-extrabold text-sm text-fast-dark leading-snug line-clamp-1">${escapeHTML(item.name || '')}</h3>
-                    <p class="text-[11px] text-fast-textMuted line-clamp-1">${escapeHTML(deptOrSub)}</p>
+                    <p class="text-xs text-fast-textMuted line-clamp-1">${escapeHTML(deptOrSub)}</p>
                 </div>
             </div>
             ${adminBtns ? `<div class="px-3 pb-2.5">${adminBtns}</div>` : ''}
@@ -2233,15 +2294,15 @@ function renderSportsView() {
     if (heroStatsEl) {
         heroStatsEl.innerHTML = `
             <div class="p-2.5 rounded-2xl bg-white/10">
-                <span class="block text-[11px] font-bold text-amber-200">Hà Nội (FHN)</span>
+                <span class="block text-xs font-bold text-amber-200">Hà Nội (FHN)</span>
                 <span class="text-lg font-black text-white">${fhnSportCount}</span>
             </div>
             <div class="p-2.5 rounded-2xl bg-white/10">
-                <span class="block text-[11px] font-bold text-amber-200">Đà Nẵng (FDN)</span>
+                <span class="block text-xs font-bold text-amber-200">Đà Nẵng (FDN)</span>
                 <span class="text-lg font-black text-white">${fdnSportCount}</span>
             </div>
             <div class="p-2.5 rounded-2xl bg-white/10">
-                <span class="block text-[11px] font-bold text-amber-200">Sài Gòn (FSG)</span>
+                <span class="block text-xs font-bold text-amber-200">Sài Gòn (FSG)</span>
                 <span class="text-lg font-black text-white">${fsgSportCount}</span>
             </div>
         `;
@@ -2334,7 +2395,7 @@ function buildStandingsTableHtml(sportTitle, athletes) {
         <div class="bg-fast-card rounded-3xl p-5 sm:p-6 border border-fast-border shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-fast-primary">BẢNG XẾP HẠNG · ${escapeHTML(sportTitle.toUpperCase())}</span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-fast-primary">BẢNG XẾP HẠNG · ${escapeHTML(sportTitle.toUpperCase())}</span>
                     <h3 class="font-display font-extrabold text-lg sm:text-xl text-fast-dark">Xếp Hạng Theo Đoàn & VĐV</h3>
                 </div>
                 <span class="text-xs font-bold text-fast-textMuted">Tổng: ${athletes.length} VĐV</span>
@@ -2343,7 +2404,7 @@ function buildStandingsTableHtml(sportTitle, athletes) {
                 ${branches.map((br, i) => `
                     <div class="p-3.5 rounded-2xl bg-fast-body border border-fast-border flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase text-fast-primary">#${i + 1}</span>
+                            <span class="text-xs font-extrabold uppercase text-fast-primary">#${i + 1}</span>
                             <div class="font-bold text-fast-dark">${escapeHTML(br.name)}</div>
                         </div>
                         <span class="px-2.5 py-1 rounded-xl bg-fast-dark text-white font-mono font-extrabold">${br.count} VĐV</span>
@@ -2400,7 +2461,7 @@ function buildBadmintonBracketAndScheduleHtml(athletes) {
         <div class="bg-fast-card rounded-3xl p-5 sm:p-6 border border-fast-border shadow-xs space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-fast-orange">CẦU LÔNG · TỰ ĐỘNG BẮT CẶP & SINH LỊCH</span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-fast-orange">CẦU LÔNG · TỰ ĐỘNG BẮT CẶP & SINH LỊCH</span>
                     <h3 class="font-display font-extrabold text-lg sm:text-xl text-fast-dark">Danh Sách Cặp Đấu & Lịch Thi Đấu Dự Kiến</h3>
                 </div>
                 <button type="button" onclick="regenerateBadmintonSchedule()" class="px-4 py-2 rounded-xl btn-fast-orange text-xs font-extrabold shadow-xs">
@@ -2413,10 +2474,10 @@ function buildBadmintonBracketAndScheduleHtml(athletes) {
                     <div class="p-3.5 rounded-2xl bg-fast-body border border-fast-border space-y-1">
                         <div class="flex items-center justify-between font-extrabold text-fast-dark">
                             <span>Cặp #${idx + 1}</span>
-                            <span class="px-2 py-0.5 rounded-lg bg-fast-primary/10 text-fast-primary text-[10px]">${escapeHTML(pr.type)}</span>
+                            <span class="px-2 py-0.5 rounded-xl bg-fast-primary/10 text-fast-primary text-xs">${escapeHTML(pr.type)}</span>
                         </div>
-                        <div class="font-semibold text-fast-textMain">${escapeHTML(pr.p1.name)} <span class="text-[11px] text-fast-textMuted">(${getMemberBranch(pr.p1)})</span></div>
-                        ${pr.p2 ? `<div class="font-semibold text-fast-textMain">${escapeHTML(pr.p2.name)} <span class="text-[11px] text-fast-textMuted">(${getMemberBranch(pr.p2)})</span></div>` : `<div class="italic text-slate-400">Chờ ghép / Dự bị</div>`}
+                        <div class="font-semibold text-fast-textMain">${escapeHTML(pr.p1.name)} <span class="text-xs text-fast-textMuted">(${getMemberBranch(pr.p1)})</span></div>
+                        ${pr.p2 ? `<div class="font-semibold text-fast-textMain">${escapeHTML(pr.p2.name)} <span class="text-xs text-fast-textMuted">(${getMemberBranch(pr.p2)})</span></div>` : `<div class="italic text-slate-400">Chờ ghép / Dự bị</div>`}
                     </div>
                 `).join('')}
             </div>
@@ -2424,7 +2485,7 @@ function buildBadmintonBracketAndScheduleHtml(athletes) {
             <div class="overflow-x-auto rounded-2xl border border-slate-200">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold border-b border-slate-200">
+                        <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-200">
                             <th class="p-3">Trận</th>
                             <th class="p-3">Giờ</th>
                             <th class="p-3">Sân</th>
@@ -2461,15 +2522,15 @@ function renderSportDisciplinePanel(sportName, athletes) {
 
     if (sportName === 'Pickleball') {
         panel.innerHTML = `
-            <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-[#004A4D] to-[#007D81] text-white border border-fast-gold/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-fast-deeper to-fast-primary text-white border border-fast-gold/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div class="space-y-1">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#FDE047]">GIẢI PICKLEBALL FAST 30</span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-fast-sun">GIẢI PICKLEBALL FAST 30</span>
                     <h3 class="font-display font-extrabold text-lg sm:text-xl">Cổng Giải Đấu Pickleball FAST 30</h3>
                     <p class="text-xs text-teal-50/90">Xem chi tiết giải đấu, thể thức & bảng đấu Pickleball tại trang riêng của môn.</p>
                 </div>
-                <a href="${PICKLEBALL_EXTERNAL_URL}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl btn-fast-orange text-xs sm:text-sm font-extrabold shadow-md shrink-0 text-center">
-                    Mở trang Pickleball FAST 30 ↗
-                </a>
+                <button type="button" onclick="openSportTournamentPage('Pickleball')" class="px-5 py-3 rounded-2xl btn-fast-orange text-xs sm:text-sm font-extrabold shadow-md shrink-0 text-center">
+                    Mở trang giải Pickleball FAST 30 →
+                </button>
             </div>
             ${buildStandingsTableHtml('Pickleball', athletes)}
         `;
@@ -2535,7 +2596,7 @@ function renderRelativesDetailHtml(item) {
         }).join('');
 
         return `
-            <div class="mt-2 pt-2 border-t border-slate-100 text-[11px]">
+            <div class="mt-2 pt-2 border-t border-slate-100 text-xs">
                 <span class="font-bold text-amber-800 inline-flex items-center gap-1">
                     <span>👨‍👩‍👧 Người thân đi kèm (${rels.length}):</span>
                 </span>
@@ -2546,8 +2607,8 @@ function renderRelativesDetailHtml(item) {
 
     // Chế độ khách: chỉ hiển thị số lượng người thân (ẩn họ tên & ngày sinh trẻ em để bảo mật PII)
     return `
-        <div class="mt-2 pt-2 border-t border-slate-100 text-[11px]">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">
+        <div class="mt-2 pt-2 border-t border-slate-100 text-xs">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-bold">
                 👨‍👩‍👧 Đi cùng ${count} người thân
             </span>
         </div>
@@ -2757,11 +2818,11 @@ function renderLogisticsSummary() {
             <div class="p-3.5 rounded-2xl bg-fast-body border border-fast-border space-y-1">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-xs font-extrabold text-fast-dark">${b.title}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800">${estBuses} xe 45 chỗ</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-xl bg-sky-100 text-sky-800">${estBuses} xe 45 chỗ</span>
                 </div>
                 <div class="text-lg font-black text-fast-primary">${sum} người</div>
-                <div class="text-[11px] text-slate-600">${st.cbnv} CBNV · ${st.rels} người thân · ${b.startHint}</div>
-                <div class="text-[11px] text-emerald-700 font-semibold">✈️ Máy bay: ${st.plane} · 🚆 Tàu hỏa: ${st.train} · 🚗 Tự túc: ${st.selfTravel}</div>
+                <div class="text-xs text-slate-600">${st.cbnv} CBNV · ${st.rels} người thân · ${b.startHint}</div>
+                <div class="text-xs text-emerald-700 font-semibold">✈️ Máy bay: ${st.plane} · 🚆 Tàu hỏa: ${st.train} · 🚗 Tự túc: ${st.selfTravel}</div>
             </div>
         `;
     }).join('');
@@ -2826,7 +2887,7 @@ function renderDelegatesPagination(totalItems) {
     for (let p = 1; p <= totalPages; p++) {
         const isActive = p === currentDelegatePage;
         btnsHtml += `
-            <button type="button" onclick="goToDelegatePage(${p})" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
+            <button type="button" onclick="goToDelegatePage(${p})" aria-label="Trang ${p}" class="w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${isActive ? 'bg-fast-dark text-white shadow-xs' : 'bg-white border border-fast-border text-slate-600 hover:bg-slate-50'}">
                 ${p}
             </button>
         `;
@@ -2998,13 +3059,13 @@ async function performLookup(query) {
                     class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-fast-body hover:bg-fast-primary/10 border border-fast-border text-left transition">
                 <span class="min-w-0">
                     <span class="block font-bold text-sm text-fast-dark truncate">${escapeHTML(item.name || '')}</span>
-                    <span class="block text-[11px] text-fast-textMuted truncate">${escapeHTML(getMemberBranch(item))} · ${escapeHTML(item.role || item.group || '')}</span>
+                    <span class="block text-xs text-fast-textMuted truncate">${escapeHTML(getMemberBranch(item))} · ${escapeHTML(item.role || item.group || '')}</span>
                 </span>
-                <span class="font-mono text-[11px] font-bold text-fast-primary shrink-0">${escapeHTML(item.code || '')}</span>
+                <span class="font-mono text-xs font-bold text-fast-primary shrink-0">${escapeHTML(item.code || '')}</span>
             </button>
         `).join('');
         const more = nameMatches.length > MAX_ROWS
-            ? `<p class="text-[11px] text-center text-fast-textMuted pt-1">Còn ${nameMatches.length - MAX_ROWS} kết quả khác, hãy nhập đầy đủ họ tên hơn.</p>`
+            ? `<p class="text-xs text-center text-fast-textMuted pt-1">Còn ${nameMatches.length - MAX_ROWS} kết quả khác, hãy nhập đầy đủ họ tên hơn.</p>`
             : '';
         resultDiv.innerHTML = `
             <p class="text-xs text-fast-textMuted mb-2">Tìm thấy <strong>${nameMatches.length}</strong> người. Chọn để xem thẻ:</p>
@@ -3153,7 +3214,7 @@ async function renderSelfEditHistory(key) {
             return `
                 <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-amber-100">
                     <span class="min-w-0"><strong>${escapeHTML(t)}</strong> · bản trước: <span class="text-fast-textMuted">${escapeHTML(summary)}</span>${h?.before?.avatarChanged ? ' · <em>có đổi ảnh</em>' : ''}</span>
-                    <button type="button" onclick="restoreSelfEditVersion(${jsArg(key)}, ${jsArg(hid)})" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold">Khôi phục</button>
+                    <button type="button" onclick="restoreSelfEditVersion(${jsArg(key)}, ${jsArg(hid)})" class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold">Khôi phục</button>
                 </div>`;
         }).join('');
         box.classList.remove('hidden');
@@ -3525,7 +3586,7 @@ function addEditRelativeRow(name = '', relation = 'Vợ/Chồng', type = 'Ngư�
                 </select>
             </div>
             <div class="edit-rel-dob-wrap ${isChild ? '' : 'hidden'} pt-1">
-                <label class="block text-[11px] font-bold text-fast-dark mb-1">Ngày tháng năm sinh của trẻ *</label>
+                <label class="block text-xs font-bold text-fast-dark mb-1">Ngày tháng năm sinh của trẻ *</label>
                 <input type="date" value="${escapeHTML(dob)}" max="2027-07-12" class="edit-rel-dob w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white">
             </div>
         </div>
@@ -3730,7 +3791,7 @@ function ensureReelAudioElement(srcUrl) {
         reelCustomAudio = new Audio();
         reelCustomAudio.loop = true;
         reelCustomAudio.volume = 0.65;
-        reelCustomAudio.preload = 'auto';
+        reelCustomAudio.preload = 'none';   // chỉ tải khi người dùng bấm phát
     }
     if (reelCustomAudio.src !== new URL(srcUrl, window.location.href).href) {
         reelCustomAudio.src = srcUrl;
@@ -3972,7 +4033,7 @@ function buildReelIntroSlideHtml(intro) {
     const meta = REEL_BRANCH_META[intro.branch] || { title: intro.branch, city: '' };
     return `
         <div class="f30-enter text-center space-y-3 sm:space-y-5 px-4">
-            <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-[#FDE047]/50 text-[#FDE047] text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.25em]">
+            <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-fast-sun/50 text-fast-sun text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em]">
                 Chào mừng
             </span>
             <h2 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-none f30-shine drop-shadow-[0_6px_30px_rgba(253,224,71,0.25)]">
@@ -3980,7 +4041,7 @@ function buildReelIntroSlideHtml(intro) {
             </h2>
             <p class="text-base sm:text-2xl text-teal-100 font-semibold">${escapeHTML(meta.city)}</p>
             <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
-                <span class="px-4 py-1.5 rounded-2xl bg-[#00282A]/80 border border-[#FDE047]/50 text-[#FDE047] font-display font-extrabold text-lg sm:text-3xl">${intro.count} FASTer</span>
+                <span class="px-4 py-1.5 rounded-2xl bg-fast-ink/80 border border-fast-sun/50 text-fast-sun font-display font-extrabold text-lg sm:text-3xl">${intro.count} FASTer</span>
                 ${intro.seats > intro.count ? `<span class="px-4 py-1.5 rounded-2xl bg-white/10 border border-white/20 text-white/90 font-semibold text-sm sm:text-xl">cùng ${intro.seats - intro.count} người thân</span>` : ''}
             </div>
         </div>
@@ -3993,7 +4054,7 @@ function setReelBranch(branch) {
         const btn = document.getElementById(`reel-branch-${b}`);
         if (!btn) return;
         btn.className = (b === branch)
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FDE047] text-fast-dark'
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-fast-sun text-fast-dark'
             : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25';
     });
     reelList = getReelEligibleDelegates();
@@ -4011,7 +4072,7 @@ function renderCurrentReelSlide(restartTimer = true) {
         if (counterEl) counterEl.textContent = '0 / 0';
         slideEl.innerHTML = `
             <div class="text-center py-12 space-y-2">
-                <div class="text-2xl font-extrabold text-[#FDE047]">Chưa có CBNV nào trong danh sách chào mừng</div>
+                <div class="text-2xl font-extrabold text-fast-sun">Chưa có CBNV nào trong danh sách chào mừng</div>
                 <p class="text-sm text-white/80">Hãy đăng ký hoặc chọn chi nhánh khác để chạy clip chào mừng.</p>
             </div>
         `;
@@ -4063,19 +4124,19 @@ function renderCurrentReelSlide(restartTimer = true) {
             <div class="relative shrink-0 flex items-center justify-center f30-float">
                 <div class="pointer-events-none absolute -inset-6 sm:-inset-9 rounded-full blur-2xl opacity-90 animate-pulse"
                      style="background: radial-gradient(circle, rgba(253, 224, 71, 0.58) 0%, rgba(0, 181, 188, 0.30) 48%, rgba(255, 107, 53, 0.16) 70%, transparent 82%);"></div>
-                <div class="pointer-events-none absolute -inset-2.5 sm:-inset-3.5 rounded-[30px] sm:rounded-[40px] border border-[#FDE047]/50 shadow-[0_0_40px_rgba(253,224,71,0.38)]"></div>
-                <div class="relative z-10 w-44 h-44 sm:w-64 sm:h-64 lg:w-80 lg:h-80 rounded-[26px] sm:rounded-[34px] p-1.5 sm:p-2 bg-gradient-to-br from-[#FDE047] via-amber-300 to-[#FF6B35] shadow-[0_18px_48px_rgba(0,0,0,0.6)]">
-                    <div class="w-full h-full overflow-hidden rounded-[20px] sm:rounded-[26px] bg-white">
+                <div class="pointer-events-none absolute -inset-2.5 sm:-inset-3.5 rounded-3xl sm:rounded-3xl border border-fast-sun/50 shadow-[0_0_40px_rgba(253,224,71,0.38)]"></div>
+                <div class="relative z-10 w-44 h-44 sm:w-64 sm:h-64 lg:w-80 lg:h-80 rounded-3xl sm:rounded-3xl p-1.5 sm:p-2 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-[0_18px_48px_rgba(0,0,0,0.6)]">
+                    <div class="w-full h-full overflow-hidden rounded-2xl sm:rounded-3xl bg-white">
                         <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="w-full h-full object-cover f30-ken">
                     </div>
                 </div>
-                <span class="z-20 absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-[#00282A] border border-[#FDE047] text-[#FDE047] font-mono text-[11px] sm:text-sm font-extrabold shadow-lg whitespace-nowrap">
+                <span class="z-20 absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-fast-ink border border-fast-sun text-fast-sun font-mono text-xs sm:text-sm font-extrabold shadow-lg whitespace-nowrap">
                     ${escapeHTML(person.code || 'FAST30-XXXX')}
                 </span>
             </div>
 
             <div class="relative z-10 text-center md:text-left max-w-2xl space-y-1.5 sm:space-y-3 pt-2 md:pt-0">
-                <span class="inline-block px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-white/15 border border-[#FDE047]/50 text-[#FDE047] text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">
+                <span class="inline-block px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-white/15 border border-fast-sun/50 text-fast-sun text-xs sm:text-xs font-extrabold uppercase tracking-wider">
                     CHÀO MỪNG FASTer · CHI NHÁNH ${escapeHTML(branch)}
                 </span>
                 <h2 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-6xl text-white leading-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
@@ -4085,8 +4146,8 @@ function renderCurrentReelSlide(restartTimer = true) {
                     ${escapeHTML(person.role || person.group || 'CBNV FAST')}
                 </p>
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                    ${sportsText ? `<span class="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-black/30 border border-white/15 text-[11px] sm:text-sm font-bold text-[#FDE047]">🏅 ${escapeHTML(sportsText)}</span>` : ''}
-                    ${relCount > 0 ? `<span class="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-black/30 border border-white/15 text-[11px] sm:text-sm font-bold text-teal-100">👨‍👩‍👧 cùng ${relCount} người thân</span>` : ''}
+                    ${sportsText ? `<span class="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-black/30 border border-white/15 text-xs sm:text-sm font-bold text-fast-sun">🏅 ${escapeHTML(sportsText)}</span>` : ''}
+                    ${relCount > 0 ? `<span class="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-black/30 border border-white/15 text-xs sm:text-sm font-bold text-teal-100">👨‍👩‍👧 cùng ${relCount} người thân</span>` : ''}
                 </div>
             </div>
         </div>
@@ -4223,22 +4284,22 @@ setInterval(updateCountdown, 1000);
 function selectDetailedDay(dayNum) {
     currentDetailedDay = dayNum;
     document.querySelectorAll('.dp-day-tab').forEach(tab => {
-        tab.classList.remove('bg-[#00979C]', 'text-white', 'shadow-sm');
-        tab.classList.add('bg-transparent', 'hover:bg-[#FAF9F6]', 'text-[#2D3748]');
+        tab.classList.remove('bg-fast-primary', 'text-white', 'shadow-sm');
+        tab.classList.add('bg-transparent', 'hover:bg-fast-body', 'text-fast-textMain');
         const titleSpan = tab.querySelector('span:first-child');
         const subSpan = tab.querySelector('span:last-child');
-        if (titleSpan) { titleSpan.classList.remove('text-white'); titleSpan.classList.add('text-[#2D3748]'); }
-        if (subSpan) { subSpan.classList.remove('text-white/90'); subSpan.classList.add('text-[#64748B]'); }
+        if (titleSpan) { titleSpan.classList.remove('text-white'); titleSpan.classList.add('text-fast-textMain'); }
+        if (subSpan) { subSpan.classList.remove('text-white/90'); subSpan.classList.add('text-fast-textMuted'); }
     });
 
     const activeTab = document.getElementById(`dp-tab-${dayNum}`);
     if (activeTab) {
-        activeTab.classList.remove('bg-transparent', 'hover:bg-[#FAF9F6]', 'text-[#2D3748]');
-        activeTab.classList.add('bg-[#00979C]', 'text-white', 'shadow-sm');
+        activeTab.classList.remove('bg-transparent', 'hover:bg-fast-body', 'text-fast-textMain');
+        activeTab.classList.add('bg-fast-primary', 'text-white', 'shadow-sm');
         const titleSpan = activeTab.querySelector('span:first-child');
         const subSpan = activeTab.querySelector('span:last-child');
-        if (titleSpan) { titleSpan.classList.remove('text-[#2D3748]'); titleSpan.classList.add('text-white'); }
-        if (subSpan) { subSpan.classList.remove('text-[#64748B]'); subSpan.classList.add('text-white/90'); }
+        if (titleSpan) { titleSpan.classList.remove('text-fast-textMain'); titleSpan.classList.add('text-white'); }
+        if (subSpan) { subSpan.classList.remove('text-fast-textMuted'); subSpan.classList.add('text-white/90'); }
     }
 
     document.querySelectorAll('.dp-day-section').forEach(sec => sec.classList.add('hidden'));
@@ -4492,12 +4553,12 @@ const bcdData = {
         { role: "PHÓ BAN", name: "Chị Ninh Thị Tố Uyên", sub: "Phó Ban Chỉ Đạo F30N", phone: formatPhone("0989006042") }
     ],
     members: [
-        { name: "Chị Nguyễn Thị Mỹ Hồng", tag: "Mảng Marketing, PR", tagColor: "bg-[#00979C] text-white", badgeColor: "bg-[#E0F2F1] text-[#00686B]", desc: "Phụ trách truyền thông, nhận diện thương hiệu và quan hệ báo chí F30N.", shortTag: "Mktg, PR", phone: formatPhone("0332714417") },
-        { name: "Anh Nguyễn Duy Hiển", tag: "Mảng Marketing, PR", tagColor: "bg-[#00979C] text-white", badgeColor: "bg-[#E0F2F1] text-[#00686B]", desc: "Phụ trách truyền thông số và ấn phẩm sự kiện F30N.", shortTag: "Mktg, PR", phone: formatPhone("0972973999") },
+        { name: "Chị Nguyễn Thị Mỹ Hồng", tag: "Mảng Marketing, PR", tagColor: "bg-fast-primary text-white", badgeColor: "bg-[#E0F2F1] text-fast-dark", desc: "Phụ trách truyền thông, nhận diện thương hiệu và quan hệ báo chí F30N.", shortTag: "Mktg, PR", phone: formatPhone("0332714417") },
+        { name: "Anh Nguyễn Duy Hiển", tag: "Mảng Marketing, PR", tagColor: "bg-fast-primary text-white", badgeColor: "bg-[#E0F2F1] text-fast-dark", desc: "Phụ trách truyền thông số và ấn phẩm sự kiện F30N.", shortTag: "Mktg, PR", phone: formatPhone("0972973999") },
         { name: "Chị Nguyễn Thị Minh Nguyệt", tag: "Kỷ yếu, PR nội bộ", tagColor: "bg-[#9A6B16] text-white", badgeColor: "bg-[#FEF3C7] text-[#92400E]", desc: "Phụ trách biên tập Kỷ yếu 30 năm FAST và truyền thông nội bộ 3 miền.", shortTag: "Kỷ yếu, PR nội bộ", phone: formatPhone("0912000114") },
-        { name: "Anh Nguyễn Thành Đồng", tag: "Kỷ yếu, Nghỉ mát, Văn thể", tagColor: "bg-[#FF6B35] text-white", badgeColor: "bg-[#FFEDD5] text-[#C2410C]", desc: "Phụ trách nội dung kỷ yếu, điều phối hậu cần nghỉ mát và các giải văn thể.", shortTag: "Kỷ yếu, Nghỉ mát, Văn thể", phone: formatPhone("0903400131") },
-        { name: "Anh Hoàng Minh Quang", tag: "Kỷ yếu, Nghỉ mát, Văn thể", tagColor: "bg-[#FF6B35] text-white", badgeColor: "bg-[#FFEDD5] text-[#C2410C]", desc: "Phụ trách tư liệu kỷ yếu, hành trình nghỉ mát 3 miền và hội thao – văn nghệ.", shortTag: "Kỷ yếu, Nghỉ mát, Văn thể", phone: formatPhone("0903664886") },
-        { name: "Anh Bùi Quang Thành", tag: "Kỷ yếu, Nghỉ mát, Văn thể", tagColor: "bg-[#FF6B35] text-white", badgeColor: "bg-[#FFEDD5] text-[#C2410C]", desc: "Phụ trách nội dung kỷ yếu, tổ chức nghỉ mát và phong trào văn thể.", shortTag: "Kỷ yếu, Nghỉ mát, Văn thể", phone: formatPhone("0913391403") }
+        { name: "Anh Nguyễn Thành Đồng", tag: "Kỷ yếu, Nghỉ mát, Văn thể", tagColor: "bg-fast-orange text-white", badgeColor: "bg-[#FFEDD5] text-[#C2410C]", desc: "Phụ trách nội dung kỷ yếu, điều phối hậu cần nghỉ mát và các giải văn thể.", shortTag: "Kỷ yếu, Nghỉ mát, Văn thể", phone: formatPhone("0903400131") },
+        { name: "Anh Hoàng Minh Quang", tag: "Kỷ yếu, Nghỉ mát, Văn thể", tagColor: "bg-fast-orange text-white", badgeColor: "bg-[#FFEDD5] text-[#C2410C]", desc: "Phụ trách tư liệu kỷ yếu, hành trình nghỉ mát 3 miền và hội thao – văn nghệ.", shortTag: "Kỷ yếu, Nghỉ mát, Văn thể", phone: formatPhone("0903664886") },
+        { name: "Anh Bùi Quang Thành", tag: "Kỷ yếu, Nghỉ mát, Văn thể", tagColor: "bg-fast-orange text-white", badgeColor: "bg-[#FFEDD5] text-[#C2410C]", desc: "Phụ trách nội dung kỷ yếu, tổ chức nghỉ mát và phong trào văn thể.", shortTag: "Kỷ yếu, Nghỉ mát, Văn thể", phone: formatPhone("0913391403") }
     ]
 };
 
@@ -4506,14 +4567,14 @@ function renderBCD() {
     if (leaderEl) {
         const l = bcdData.leader;
         leaderEl.innerHTML = `
-            <div class="bg-gradient-to-br from-[#00686B] via-[#00898E] to-[#00979C] text-white rounded-2xl p-6 shadow-md border border-[#E5C158]/50 space-y-4">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-[#E5C158]/60 text-[#FDE047] text-[11px] font-bold tracking-wider uppercase">${l.badge}</span>
+            <div class="bg-gradient-to-br from-fast-dark via-fast-primary to-fast-primary text-white rounded-2xl p-6 shadow-md border border-fast-gold/50 space-y-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-fast-gold/60 text-fast-sun text-xs font-bold tracking-wider uppercase">${l.badge}</span>
                 <div>
                     <h3 class="text-2xl md:text-3xl font-extrabold tracking-tight">${l.name}</h3>
                     <p class="text-teal-50 text-sm mt-1.5 leading-relaxed">${l.desc}</p>
                 </div>
                 <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
-                    <a href="tel:${l.phone.raw}" class="text-sm font-bold text-[#FDE047] hover:underline">${l.phone.formatted}</a>
+                    <a href="tel:${l.phone.raw}" class="text-sm font-bold text-fast-sun hover:underline">${l.phone.formatted}</a>
                     <a href="https://zalo.me/${l.phone.raw}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-[#0068FF] text-white text-xs font-bold">Zalo</a>
                 </div>
             </div>
@@ -4523,15 +4584,15 @@ function renderBCD() {
     const depEl = document.getElementById("bcd-deputies-grid");
     if (depEl) {
         depEl.innerHTML = bcdData.deputies.map(d => `
-            <div class="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-xs flex flex-col justify-between space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-fast-border shadow-xs flex flex-col justify-between space-y-3">
                 <div>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E0F2F1] text-[#00686B] text-[10px] font-extrabold uppercase">${d.role}</span>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E0F2F1] text-fast-dark text-xs font-extrabold uppercase">${d.role}</span>
                     <h4 class="font-extrabold text-[#1E293B] text-base mt-1">${d.name}</h4>
-                    <p class="text-xs text-[#64748B]">${d.sub}</p>
+                    <p class="text-xs text-fast-textMuted">${d.sub}</p>
                 </div>
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <a href="tel:${d.phone.raw}" class="text-xs font-bold text-[#00686B]">${d.phone.formatted}</a>
-                    <a href="https://zalo.me/${d.phone.raw}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-[#0068FF] text-white text-[11px] font-bold">Zalo</a>
+                    <a href="tel:${d.phone.raw}" class="text-xs font-bold text-fast-dark">${d.phone.formatted}</a>
+                    <a href="https://zalo.me/${d.phone.raw}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-[#0068FF] text-white text-xs font-bold">Zalo</a>
                 </div>
             </div>
         `).join("");
@@ -4540,17 +4601,17 @@ function renderBCD() {
     const memEl = document.getElementById("bcd-members-grid");
     if (memEl) {
         memEl.innerHTML = bcdData.members.map(m => `
-            <div class="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs flex flex-col justify-between space-y-4">
+            <div class="bg-white rounded-2xl p-6 border border-fast-border shadow-xs flex flex-col justify-between space-y-4">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${m.badgeColor}">THÀNH VIÊN BCĐ</span>
-                        <span class="px-3 py-1 rounded-full text-[11px] font-bold ${m.tagColor}">${m.tag}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase ${m.badgeColor}">THÀNH VIÊN BCĐ</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${m.tagColor}">${m.tag}</span>
                     </div>
-                    <h4 class="text-lg font-extrabold text-[#00686B]">${m.name}</h4>
+                    <h4 class="text-lg font-extrabold text-fast-dark">${m.name}</h4>
                     <p class="text-sm text-[#475569] leading-relaxed">${m.desc}</p>
                 </div>
                 <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between bg-[#F8FAFC] px-3 py-2 rounded-xl">
-                    <span class="text-xs font-extrabold text-[#00686B]">${m.phone.formatted}</span>
+                    <span class="text-xs font-extrabold text-fast-dark">${m.phone.formatted}</span>
                     <a href="https://zalo.me/${m.phone.raw}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1 rounded-full bg-[#0068FF] text-white text-xs font-bold">Zalo</a>
                 </div>
             </div>
@@ -4562,12 +4623,12 @@ function renderBCD() {
 function setDrawGroup(groupKey, btnEl) {
     currentDrawGroup = groupKey || 'all';
     document.querySelectorAll('.draw-filter-btn').forEach(btn => {
-        btn.classList.remove('bg-white', 'text-[#00686B]', 'shadow-sm');
+        btn.classList.remove('bg-white', 'text-fast-dark', 'shadow-sm');
         btn.classList.add('bg-white/15', 'text-white');
     });
     if (btnEl) {
         btnEl.classList.remove('bg-white/15', 'text-white');
-        btnEl.classList.add('bg-white', 'text-[#00686B]', 'shadow-sm');
+        btnEl.classList.add('bg-white', 'text-fast-dark', 'shadow-sm');
     }
 }
 
@@ -4655,7 +4716,7 @@ function renderLuckyDrawCardInSlot(person, prizeName, slotText, isWinner = false
     const slot = document.getElementById('draw-winner-card-slot');
     if (!slot) return;
     slot.innerHTML = isWinner
-        ? `<div class="f30-pop"><div class="rounded-[34px] f30-glow">${buildLuckyDrawCardHtml(person, prizeName, slotText, true)}</div></div>`
+        ? `<div class="f30-pop"><div class="rounded-3xl f30-glow">${buildLuckyDrawCardHtml(person, prizeName, slotText, true)}</div></div>`
         : buildLuckyDrawCardHtml(person, prizeName, slotText, false);
     if (delegateHasRemoteAvatar(person)) loadAvatarByKey(getDelegateAvatarKey(person));
 }
@@ -4667,22 +4728,22 @@ function renderLuckyDrawRollingFrame(person, prizeName, slotText, phase) {
     let frame = document.getElementById('ld-roll-frame');
     if (!frame) {
         slot.innerHTML = `
-            <div id="ld-roll-frame" class="relative rounded-[32px] overflow-hidden border-2 border-[#E5C158] shadow-[0_20px_55px_rgba(0,40,42,0.45)] text-white text-center"
+            <div id="ld-roll-frame" class="relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_20px_55px_rgba(0,40,42,0.45)] text-white text-center"
                  style="background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.25), transparent 55%), linear-gradient(145deg, #003639 0%, #00686B 55%, #00898E 100%);">
-                <div class="px-6 py-4 bg-[#00282A]/85 border-b border-[#E5C158]/40 flex items-center justify-between gap-3">
-                    <span class="font-display font-extrabold uppercase tracking-wider text-[#FDE047] text-sm sm:text-xl">🎰 Đang quay ${escapeHTML(prizeName)}</span>
+                <div class="px-6 py-4 bg-fast-ink/85 border-b border-fast-gold/40 flex items-center justify-between gap-3">
+                    <span class="font-display font-extrabold uppercase tracking-wider text-fast-sun text-sm sm:text-xl">🎰 Đang quay ${escapeHTML(prizeName)}</span>
                     <span class="font-mono font-extrabold text-amber-200 text-sm sm:text-xl">${escapeHTML(slotText)}</span>
                 </div>
                 <div class="px-6 py-10 sm:py-14 space-y-5">
-                    <div class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-[#FDE047] via-amber-300 to-[#FF6B35] p-1.5">
-                        <div id="ld-roll-initials" class="w-full h-full rounded-full bg-[#00282A] flex items-center justify-center font-display font-black text-4xl sm:text-5xl text-[#FDE047]"></div>
+                    <div class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange p-1.5">
+                        <div id="ld-roll-initials" class="w-full h-full rounded-full bg-fast-ink flex items-center justify-center font-display font-black text-4xl sm:text-5xl text-fast-sun"></div>
                     </div>
                     <div id="ld-roll-code" class="font-mono font-black text-3xl sm:text-5xl lg:text-6xl tracking-wider text-[#FF8A5B]"></div>
                     <div id="ld-roll-name" class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl leading-tight"></div>
                     <div id="ld-roll-branch" class="text-sm sm:text-lg text-teal-100 font-semibold"></div>
                 </div>
-                <div id="ld-roll-suspense" class="hidden absolute inset-0 flex items-center justify-center bg-[#00282A]/80 backdrop-blur-sm">
-                    <span class="font-display font-black text-4xl sm:text-6xl text-[#FDE047] f30-pulse">Và người may mắn là…</span>
+                <div id="ld-roll-suspense" class="hidden absolute inset-0 flex items-center justify-center bg-fast-ink/80 backdrop-blur-sm">
+                    <span class="font-display font-black text-4xl sm:text-6xl text-fast-sun f30-pulse">Và người may mắn là…</span>
                 </div>
             </div>`;
         frame = document.getElementById('ld-roll-frame');
@@ -4731,17 +4792,17 @@ function showGrandPrizeOverlay(person, prizeName) {
     wrap.setAttribute('aria-modal', 'true');
     const avatarSrc = getDelegateAvatarSrc(person);
     wrap.innerHTML = `
-        <div class="f30-pop relative w-full max-w-3xl text-center text-white rounded-[40px] border-4 border-[#FDE047] shadow-[0_0_120px_rgba(253,224,71,0.55)] overflow-hidden"
+        <div class="f30-pop relative w-full max-w-3xl text-center text-white rounded-3xl border-4 border-fast-sun shadow-[0_0_120px_rgba(253,224,71,0.55)] overflow-hidden"
              style="background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.35), transparent 60%), linear-gradient(160deg, #00282A 0%, #00686B 60%, #00898E 100%);">
             <button type="button" onclick="document.getElementById('grand-prize-overlay')?.remove()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-2xl leading-none" aria-label="Đóng">×</button>
             <div class="px-6 sm:px-12 py-10 sm:py-14 space-y-5">
-                <div class="font-display font-black text-xl sm:text-3xl tracking-[0.3em] text-[#FDE047]">🏆 ${escapeHTML(prizeName.toUpperCase())} 🏆</div>
-                <div class="mx-auto w-44 h-44 sm:w-60 sm:h-60 rounded-full p-2 bg-gradient-to-br from-[#FDE047] via-[#D4AF37] to-[#FF6B35] f30-glow">
+                <div class="font-display font-black text-xl sm:text-3xl tracking-[0.3em] text-fast-sun">🏆 ${escapeHTML(prizeName.toUpperCase())} 🏆</div>
+                <div class="mx-auto w-44 h-44 sm:w-60 sm:h-60 rounded-full p-2 bg-gradient-to-br from-fast-sun via-fast-gold to-fast-orange f30-glow">
                     <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="w-full h-full rounded-full object-cover bg-white">
                 </div>
                 <h2 class="font-display font-black text-4xl sm:text-7xl leading-tight f30-shine">${F30Fx.lettersHtml(person.name || '', escapeHTML, 300, 55)}</h2>
                 <div class="flex flex-wrap items-center justify-center gap-3 text-base sm:text-2xl">
-                    <span class="px-4 py-1.5 rounded-2xl bg-[#FF6B35] font-mono font-black">${escapeHTML(person.code || '')}</span>
+                    <span class="px-4 py-1.5 rounded-2xl bg-fast-orange font-mono font-black">${escapeHTML(person.code || '')}</span>
                     <span class="px-4 py-1.5 rounded-2xl bg-white/15 font-bold">Chi nhánh ${escapeHTML(getMemberBranch(person))}</span>
                 </div>
                 <p class="text-lg sm:text-2xl text-amber-100 font-semibold">Xin chúc mừng!</p>
@@ -4925,15 +4986,15 @@ function updateWinnerHistoryUI() {
                 : winners.map(w => {
                     const keyOrCode = String(w.firebaseKey || w.id || w.code || '');
                     const removeBtn = isAdminLoggedIn
-                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
+                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" aria-label="Xóa riêng kết quả này" class="px-2 py-1 rounded-xl bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
                         : '';
                     return `
-                        <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="cursor-pointer p-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] border border-[#FDE047]/35 flex items-center justify-between gap-2 text-xs transition">
+                        <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="cursor-pointer p-2.5 rounded-2xl bg-fast-ink/75 hover:bg-fast-ink border border-fast-sun/35 flex items-center justify-between gap-2 text-xs transition">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name)}" class="w-9 h-9 rounded-xl object-cover border border-[#FDE047]/60 bg-white shrink-0">
+                                <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name)}" class="w-9 h-9 rounded-xl object-cover border border-fast-sun/60 bg-white shrink-0">
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-white truncate">${escapeHTML(w.name)}</div>
-                                    <div class="font-mono text-[11px] text-[#FDE047] truncate">${escapeHTML(w.code || '—')} · ${escapeHTML(getMemberBranch(w))}</div>
+                                    <div class="font-mono text-xs text-fast-sun truncate">${escapeHTML(w.code || '—')} · ${escapeHTML(getMemberBranch(w))}</div>
                                 </div>
                             </div>
                             ${removeBtn}
@@ -4955,11 +5016,11 @@ function resetLuckyDraw() {
     const slot = document.getElementById('draw-winner-card-slot');
     if (slot) {
         slot.innerHTML = `
-            <div class="rounded-[32px] bg-[#002426]/85 border-2 border-[#FDE047]/45 px-6 py-14 sm:px-12 sm:py-20 lg:py-24 text-center space-y-4 shadow-[inset_0_0_60px_rgba(0,0,0,0.45)]">
-                <span class="inline-block px-4 py-1.5 rounded-full bg-[#FDE047]/15 border border-[#FDE047]/50 text-[#FDE047] text-xs sm:text-sm font-extrabold uppercase tracking-[0.18em]">
+            <div class="rounded-3xl bg-fast-ink/85 border-2 border-fast-sun/45 px-6 py-14 sm:px-12 sm:py-20 lg:py-24 text-center space-y-4 shadow-[inset_0_0_60px_rgba(0,0,0,0.45)]">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-fast-sun/15 border border-fast-sun/50 text-fast-sun text-xs sm:text-sm font-extrabold uppercase tracking-[0.18em]">
                     SÂN KHẤU QUAY SỐ MAY MẮN
                 </span>
-                <div id="draw-display-code" class="font-mono text-5xl sm:text-7xl lg:text-[88px] font-black text-[#FDE047] tracking-[0.14em] leading-none drop-shadow-[0_6px_24px_rgba(253,224,71,0.3)] py-2">
+                <div id="draw-display-code" class="font-mono text-5xl sm:text-7xl lg:text-[88px] font-black text-fast-sun tracking-[0.14em] leading-none drop-shadow-[0_6px_24px_rgba(253,224,71,0.3)] py-2">
                     FAST30-XXXX
                 </div>
                 <h3 id="draw-winner-name" class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white">Sẵn sàng quay số</h3>
@@ -5074,7 +5135,9 @@ function matchesSearch(targetText, rawQuery) {
 }
 
 function escapeCsvCell(val) {
-    const str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+    let str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+    // Chống CSV/Formula injection: ô bắt đầu bằng = + - @ hoặc tab sẽ bị Excel hiểu là công thức
+    if (/^[=+\-@\t]/.test(str)) str = "'" + str;
     if (/[",\n;]/.test(str)) {
         return `"${str.replace(/"/g, '""')}"`;
     }
@@ -5566,28 +5629,28 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
     const avatarSrc = getDelegateAvatarSrc(person);
     const branch = getMemberBranch(person);
     const frameRing = isWinner
-        ? 'border-[#FDE047] ring-4 ring-[#FDE047]/55 shadow-[0_28px_80px_rgba(0,40,42,0.65)]'
-        : 'border-[#E5C158] shadow-[0_20px_55px_rgba(0,40,42,0.45)]';
+        ? 'border-fast-sun ring-4 ring-fast-sun/55 shadow-[0_28px_80px_rgba(0,40,42,0.65)]'
+        : 'border-fast-gold shadow-[0_20px_55px_rgba(0,40,42,0.45)]';
 
     return `
-        <div class="relative rounded-[32px] overflow-hidden border-2 ${frameRing} text-white text-left transition-all duration-200"
+        <div class="relative rounded-3xl overflow-hidden border-2 ${frameRing} text-white text-left transition-all duration-200"
              style="background: radial-gradient(circle at 88% 12%, rgba(253, 224, 71, 0.26), transparent 44%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.24), transparent 46%), linear-gradient(145deg, #003639 0%, #00686B 55%, #00898E 100%);">
 
-            <div class="px-6 sm:px-10 py-4 bg-[#00282A]/85 border-b border-[#E5C158]/40 flex items-center justify-between gap-3">
+            <div class="px-6 sm:px-10 py-4 bg-fast-ink/85 border-b border-fast-gold/40 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-base font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-[#FDE047] truncate">
+                    <span class="text-xs sm:text-base font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-fast-sun truncate">
                         FAST 30 NĂM · 1997–2027
                     </span>
                 </div>
-                <span class="px-4 sm:px-6 py-1.5 sm:py-2 rounded-full bg-[#FF6B35] text-white font-mono text-base sm:text-2xl lg:text-3xl font-black tracking-wider shadow-lg whitespace-nowrap shrink-0">
+                <span class="px-4 sm:px-6 py-1.5 sm:py-2 rounded-full bg-fast-orange text-white font-mono text-base sm:text-2xl lg:text-3xl font-black tracking-wider shadow-lg whitespace-nowrap shrink-0">
                     ${escapeHTML(person.code || 'FAST30-XXXX')}
                 </span>
             </div>
 
             <div class="p-6 sm:p-10 lg:p-12 space-y-6">
-                <div class="px-5 py-3.5 rounded-2xl bg-[#00282A]/80 border border-[#FDE047]/65 flex items-center justify-between gap-3 text-sm sm:text-xl lg:text-2xl">
-                    <span class="font-display font-extrabold uppercase tracking-wider text-[#FDE047]">
+                <div class="px-5 py-3.5 rounded-2xl bg-fast-ink/80 border border-fast-sun/65 flex items-center justify-between gap-3 text-sm sm:text-xl lg:text-2xl">
+                    <span class="font-display font-extrabold uppercase tracking-wider text-fast-sun">
                         ${isWinner ? `🏆 CHÚC MỪNG TRÚNG ${escapeHTML(prizeName)}` : `🎰 ĐANG QUAY ${escapeHTML(prizeName)}`}
                     </span>
                     <span class="font-mono font-extrabold text-amber-200 shrink-0">
@@ -5597,13 +5660,13 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
 
                 <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-10">
                     <div class="relative shrink-0">
-                        <div class="w-40 h-40 sm:w-52 sm:h-52 lg:w-60 lg:h-60 rounded-[32px] p-2 bg-gradient-to-br from-[#FDE047] via-amber-300 to-[#FF6B35] shadow-2xl">
-                            <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || 'CBNV')}" class="w-full h-full object-cover rounded-[24px] bg-white">
+                        <div class="w-40 h-40 sm:w-52 sm:h-52 lg:w-60 lg:h-60 rounded-3xl p-2 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-2xl">
+                            <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || 'CBNV')}" class="w-full h-full object-cover rounded-3xl bg-white">
                         </div>
                     </div>
 
                     <div class="min-w-0 flex-1 w-full text-center md:text-left space-y-2.5 sm:space-y-3">
-                        <span class="inline-block px-4 py-1.5 rounded-xl bg-white/15 border border-[#FDE047]/50 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#FDE047]">
+                        <span class="inline-block px-4 py-1.5 rounded-xl bg-white/15 border border-fast-sun/50 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-fast-sun">
                             CHI NHÁNH ${escapeHTML(branch)}
                         </span>
                         <h4 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white leading-tight break-words drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)]">
@@ -5629,7 +5692,7 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
 function buildFast30CardLogoHtml() {
     const uid = Math.random().toString(36).slice(2, 7);
     return `
-        <div class="px-2 py-1 rounded-xl bg-white border border-[#D4AF37] shadow-sm inline-flex items-center justify-center shrink-0">
+        <div class="px-2 py-1 rounded-xl bg-white border border-fast-gold shadow-sm inline-flex items-center justify-center shrink-0">
             <svg viewBox="0 0 320 225" class="h-8 sm:h-10 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo FAST 30 Năm">
                 <defs>
                     <linearGradient id="tealCardLogo-${uid}" x1="0" y1="0" x2="1" y2="1">
@@ -5661,12 +5724,12 @@ function buildFast30CardLogoHtml() {
 
 // ==================== 17. VINH DANH THÂM NIÊN (6 Ô TRANG CHỦ TỰ ĐỔI 5S + SLIDE) ====================
 const HONOR_SHOWCASE_META = {
-    '5 năm':  { badge: 'THÂM NIÊN 5 NĂM',  title: 'Thâm Niên 5 Năm',  desc: 'Ghi nhận 5 năm nhiệt huyết đồng hành cùng đại gia đình FAST.', badgeBg: 'bg-fast-primary text-white', ring: 'from-[#00B5BC] to-[#00686B]' },
-    '10 năm': { badge: 'THÂM NIÊN 10 NĂM', title: 'Thâm Niên 10 Năm', desc: 'Một thập kỷ gắn bó, trưởng thành và kiến tạo giá trị bền vững.', badgeBg: 'bg-fast-dark text-white', ring: 'from-[#00979C] to-[#004A4D]' },
-    '15 năm': { badge: 'THÂM NIÊN 15 NĂM', title: 'Thâm Niên 15 Năm', desc: 'Mười lăm năm bền bỉ cống hiến và lan tỏa văn hóa tận tâm.', badgeBg: 'bg-[#00585B] text-white', ring: 'from-[#00797D] to-[#003E41]' },
-    '20 năm': { badge: 'THÂM NIÊN 20 NĂM', title: 'Thâm Niên 20 Năm', desc: 'Hai thập kỷ vững vàng đặt nền móng cho sự phát triển của FAST.', badgeBg: 'bg-[#8A6A10] text-white', ring: 'from-[#00686B] via-[#00585B] to-[#8A6A10]' },
-    '25 năm': { badge: 'THÂM NIÊN 25 NĂM', title: 'Thâm Niên 25 Năm', desc: 'Cột mốc bạc 25 năm kiên định, dẫn dắt qua nhiều thế hệ sản phẩm.', badgeBg: 'bg-[#B8860B] text-white', ring: 'from-[#B8860B] to-[#00585B]' },
-    '30 năm': { badge: 'THÂM NIÊN 30 NĂM', title: 'Thâm Niên 30 Năm', desc: 'Những người tiên phong đồng hành trọn vẹn 3 thập kỷ 1997 – 2027.', badgeBg: 'bg-[#D4AF37] text-[#00282A]', ring: 'from-[#E5A823] via-[#B8860B] to-[#00585B]' }
+    '5 năm':  { badge: 'THÂM NIÊN 5 NĂM',  title: 'Thâm Niên 5 Năm',  desc: 'Ghi nhận 5 năm nhiệt huyết đồng hành cùng đại gia đình FAST.', badgeBg: 'bg-fast-primary text-white', ring: 'from-fast-primary to-fast-dark' },
+    '10 năm': { badge: 'THÂM NIÊN 10 NĂM', title: 'Thâm Niên 10 Năm', desc: 'Một thập kỷ gắn bó, trưởng thành và kiến tạo giá trị bền vững.', badgeBg: 'bg-fast-dark text-white', ring: 'from-fast-primary to-fast-deeper' },
+    '15 năm': { badge: 'THÂM NIÊN 15 NĂM', title: 'Thâm Niên 15 Năm', desc: 'Mười lăm năm bền bỉ cống hiến và lan tỏa văn hóa tận tâm.', badgeBg: 'bg-fast-dark text-white', ring: 'from-[#00797D] to-fast-ink' },
+    '20 năm': { badge: 'THÂM NIÊN 20 NĂM', title: 'Thâm Niên 20 Năm', desc: 'Hai thập kỷ vững vàng đặt nền móng cho sự phát triển của FAST.', badgeBg: 'bg-[#8A6A10] text-white', ring: 'from-fast-dark via-fast-dark to-[#8A6A10]' },
+    '25 năm': { badge: 'THÂM NIÊN 25 NĂM', title: 'Thâm Niên 25 Năm', desc: 'Cột mốc bạc 25 năm kiên định, dẫn dắt qua nhiều thế hệ sản phẩm.', badgeBg: 'bg-[#B8860B] text-white', ring: 'from-[#B8860B] to-fast-dark' },
+    '30 năm': { badge: 'THÂM NIÊN 30 NĂM', title: 'Thâm Niên 30 Năm', desc: 'Những người tiên phong đồng hành trọn vẹn 3 thập kỷ 1997 – 2027.', badgeBg: 'bg-fast-gold text-fast-ink', ring: 'from-fast-gold via-[#B8860B] to-fast-dark' }
 };
 
 let honorShowcaseIndices = {
@@ -5736,16 +5799,16 @@ function buildHonorCardContentHtml(milestone, activeIdx) {
             const branch = activeEntry.branch && activeEntry.branch !== 'KHÁC' ? activeEntry.branch : '';
             previewHtml = `
                 <img src="${avatarSrc}" ${getAvatarImgAttrs(activeEntry.matchedDelegate)} alt="${escapeHTML(activeEntry.name)}" class="w-full h-full object-cover">
-                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#00282A]/95 via-[#00282A]/65 to-transparent p-3.5 pt-10 text-white">
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-fast-ink/95 via-fast-ink/65 to-transparent p-3.5 pt-10 text-white">
                     <div class="font-display font-extrabold text-sm sm:text-base leading-tight truncate">${escapeHTML(activeEntry.name)}</div>
-                    <div class="text-[11px] text-amber-200 font-semibold truncate">${escapeHTML([activeEntry.role, branch].filter(Boolean).join(' · ') || 'FASTer')}</div>
+                    <div class="text-xs text-amber-200 font-semibold truncate">${escapeHTML([activeEntry.role, branch].filter(Boolean).join(' · ') || 'FASTer')}</div>
                 </div>
             `;
         } else {
             previewHtml = `
                 <div class="w-full h-full flex flex-col items-center justify-center p-5 text-center text-white"
                      style="background: radial-gradient(circle at 85% 15%, rgba(253, 224, 71, 0.22), transparent 48%), linear-gradient(145deg, #003437 0%, #00585B 55%, #007276 100%);">
-                    <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#FDE047] mb-1.5">THẺ VINH DANH</span>
+                    <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-fast-sun mb-1.5">THẺ VINH DANH</span>
                     <div class="font-display font-extrabold text-xl sm:text-2xl text-white leading-snug line-clamp-2">${escapeHTML(activeEntry.name)}</div>
                 </div>
             `;
@@ -5754,23 +5817,23 @@ function buildHonorCardContentHtml(milestone, activeIdx) {
         previewHtml = `
             <div class="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br ${meta.ring} text-white">
                 <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center mb-2.5">
-                    <svg viewBox="0 0 24 24" class="w-7 h-7 text-[#FDE047]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                    <svg viewBox="0 0 24 24" class="w-7 h-7 text-fast-sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
                 </div>
                 <span class="font-display font-extrabold text-lg text-white">${escapeHTML(meta.title)}</span>
-                <span class="text-[11px] text-white/85 mt-0.5">Đang cập nhật danh sách</span>
+                <span class="text-xs text-white/85 mt-0.5">Đang cập nhật danh sách</span>
             </div>
         `;
     }
 
     const countChip = total > 0
-        ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-[#00282A]/85 border border-[#FDE047]/50 text-[#FDE047] text-[10px] font-extrabold backdrop-blur-sm">${safeIdx + 1} / ${total} FASTer</span>`
-        : `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-black/40 text-white/90 text-[10px] font-bold backdrop-blur-sm">0 FASTer</span>`;
+        ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-xl bg-fast-ink/85 border border-fast-sun/50 text-fast-sun text-xs font-extrabold backdrop-blur-sm">${safeIdx + 1} / ${total} FASTer</span>`
+        : `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-xl bg-black/40 text-white/90 text-xs font-bold backdrop-blur-sm">0 FASTer</span>`;
 
     return `
         <div>
             <div class="h-52 rounded-2xl bg-fast-body border border-fast-border relative overflow-hidden mb-5">
                 ${previewHtml}
-                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg ${meta.badgeBg} text-[10px] font-extrabold shadow-xs">${meta.badge}</span>
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-xl ${meta.badgeBg} text-xs font-extrabold shadow-xs">${meta.badge}</span>
                 ${countChip}
             </div>
             <h3 class="font-display font-bold text-lg text-fast-dark mb-1">${meta.title}</h3>
@@ -5881,16 +5944,16 @@ function buildHonorIntroSlideHtml(intro) {
     const years = getHonorYears(intro.milestone);
     return `
         <div class="f30-enter text-center space-y-3 sm:space-y-5 px-4">
-            <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-[#FDE047]/50 text-[#FDE047] text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.25em]">
+            <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-fast-sun/50 text-fast-sun text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em]">
                 Dấu chân gắn bó
             </span>
             <div class="flex items-end justify-center gap-2 sm:gap-4 leading-none">
                 <span class="font-display font-black text-[7rem] sm:text-[11rem] lg:text-[13rem] f30-shine drop-shadow-[0_10px_40px_rgba(253,224,71,0.3)]">${years}</span>
-                <span class="font-display font-extrabold text-3xl sm:text-6xl text-[#FDE047] pb-4 sm:pb-8">NĂM</span>
+                <span class="font-display font-extrabold text-3xl sm:text-6xl text-fast-sun pb-4 sm:pb-8">NĂM</span>
             </div>
             <p class="text-base sm:text-2xl text-teal-100 font-semibold max-w-2xl mx-auto">${escapeHTML(meta.desc || '')}</p>
             <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
-                <span class="px-4 py-1.5 rounded-2xl bg-[#00282A]/80 border border-[#FDE047]/50 text-[#FDE047] font-display font-extrabold text-lg sm:text-3xl">${intro.count} FASTer</span>
+                <span class="px-4 py-1.5 rounded-2xl bg-fast-ink/80 border border-fast-sun/50 text-fast-sun font-display font-extrabold text-lg sm:text-3xl">${intro.count} FASTer</span>
                 <span class="px-4 py-1.5 rounded-2xl bg-white/10 border border-white/20 text-white/90 font-semibold text-sm sm:text-xl">đồng hành từ ${HONOR_EVENT_YEAR - years}</span>
             </div>
         </div>
@@ -5906,13 +5969,13 @@ function buildHonorSlideCardHtml(entry) {
     const branch = getMemberBranch(item);
 
     return `
-        <div class="f30-enter relative rounded-[32px] overflow-hidden border-2 border-[#E5C158] shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
+        <div class="f30-enter relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 90% 12%, rgba(253, 224, 71, 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.22), transparent 45%), linear-gradient(145deg, #003E41 0%, #00686B 55%, #00898E 100%);">
 
-            <div class="px-4 sm:px-8 py-3 bg-[#00282A]/80 border-b border-[#E5C158]/35 flex items-center justify-between gap-2">
+            <div class="px-4 sm:px-8 py-3 bg-fast-ink/80 border-b border-fast-gold/35 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-[11px] sm:text-sm font-extrabold uppercase tracking-wider text-[#FDE047] truncate">FAST 30 NĂM · 1997–2027</span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-fast-sun truncate">FAST 30 NĂM · 1997–2027</span>
                 </div>
                 <span class="px-3 py-1 rounded-full ${meta.badgeBg} text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">${escapeHTML(meta.badge)}</span>
             </div>
@@ -5924,11 +5987,11 @@ function buildHonorSlideCardHtml(entry) {
                             <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}" class="w-full h-full object-cover f30-ken">
                         </div>
                     </div>
-                    <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#00282A] border-2 border-[#FDE047] text-[#FDE047] font-display font-black text-lg sm:text-xl whitespace-nowrap shadow-lg f30-pop" style="animation-delay:.5s">${years} NĂM</div>
+                    <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-fast-ink border-2 border-fast-sun text-fast-sun font-display font-black text-lg sm:text-xl whitespace-nowrap shadow-lg f30-pop" style="animation-delay:.5s">${years} NĂM</div>
                 </div>
 
                 <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-2">
-                    <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-[#FDE047]/40 text-[11px] font-extrabold uppercase tracking-wider text-[#FDE047]">
+                    <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-fast-sun/40 text-xs font-extrabold uppercase tracking-wider text-fast-sun">
                         Chi nhánh ${escapeHTML(branch)}
                     </span>
                     <h4 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight break-words">
@@ -5953,12 +6016,12 @@ function buildBlankNameHonorCardHtml(entry) {
     const meta = HONOR_SHOWCASE_META[milestone] || HONOR_SHOWCASE_META['5 năm'];
     const years = getHonorYears(milestone);
     return `
-        <div class="f30-enter relative rounded-[32px] overflow-hidden border-2 border-[#E5C158]/80 shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
+        <div class="f30-enter relative rounded-3xl overflow-hidden border-2 border-fast-gold/80 shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 85% 15%, rgba(253, 224, 71, 0.18), transparent 45%), linear-gradient(145deg, #003437 0%, #00585B 55%, #007276 100%);">
-            <div class="px-5 sm:px-7 py-3 bg-[#00282A]/85 border-b border-[#E5C158]/35 flex items-center justify-between gap-2">
+            <div class="px-5 sm:px-7 py-3 bg-fast-ink/85 border-b border-fast-gold/35 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#FDE047]">FAST 30 NĂM · 1997–2027</span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-fast-sun">FAST 30 NĂM · 1997–2027</span>
                 </div>
                 <span class="px-3 py-1 rounded-full ${meta.badgeBg} text-xs font-extrabold">${escapeHTML(meta.badge)}</span>
             </div>
@@ -6210,8 +6273,8 @@ function renderHonorAdminTable() {
         tbody.innerHTML = list.map((item, idx) => {
             const encodedKey = encodeURIComponent(canonicalNameKey(item.name));
             const statusBadge = item.attendingGala
-                ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Có tham gia Gala</span>`
-                : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">◻ Thẻ trống (chỉ có tên)</span>`;
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Có tham gia Gala</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">◻ Thẻ trống (chỉ có tên)</span>`;
 
             const cardBtn = item.matchedDelegate
                 ? `<button type="button" onclick="openDelegateCardModal(${jsArg(item.code || item.id)})" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs mr-1">Thẻ</button>`
@@ -6226,7 +6289,7 @@ function renderHonorAdminTable() {
                     <td class="p-4 pl-6 font-mono font-bold text-slate-500">${idx + 1}</td>
                     <td class="p-4">
                         <div class="font-bold text-fast-textMain">${escapeHTML(item.name)}</div>
-                        ${item.code ? `<div class="font-mono text-[11px] text-fast-primary">${escapeHTML(item.code)}</div>` : ''}
+                        ${item.code ? `<div class="font-mono text-xs text-fast-primary">${escapeHTML(item.code)}</div>` : ''}
                     </td>
                     <td class="p-4">${statusBadge}</td>
                     <td class="p-4 text-xs text-slate-600">${escapeHTML([item.role, item.branch !== 'KHÁC' ? item.branch : ''].filter(Boolean).join(' · ') || '—')}</td>
@@ -6260,7 +6323,7 @@ function renderHonorAdminTable() {
                             ${mobileDeleteBtn}
                         </div>
                     </div>
-                    <div class="text-[11px] text-slate-500">${item.attendingGala ? '✓ Có tham gia Gala' : '◻ Không tham gia Gala · Thẻ trống chỉ có tên'}</div>
+                    <div class="text-xs text-slate-500">${item.attendingGala ? '✓ Có tham gia Gala' : '◻ Không tham gia Gala · Thẻ trống chỉ có tên'}</div>
                 </div>
             `;
         }).join('');
@@ -6393,7 +6456,7 @@ function syncHonorSlideButtons(mode) {
         const btn = document.getElementById(`hs-mile-${m}`);
         if (!btn) return;
         btn.className = (m === mode)
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FDE047] text-fast-dark'
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-fast-sun text-fast-dark'
             : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25';
     });
 }
@@ -6416,8 +6479,8 @@ function renderCurrentHonorSlide(restartTimer = true) {
     if (!people.length) {
         if (counterEl) counterEl.textContent = '0 / 0';
         stageEl.innerHTML = `
-            <div class="f30-enter rounded-3xl bg-[#00282A]/85 border border-[#E5C158]/40 p-8 text-center space-y-2">
-                <div class="text-xl font-extrabold text-[#FDE047]">Chưa có CBNV nào ở mốc thâm niên này</div>
+            <div class="f30-enter rounded-3xl bg-fast-ink/85 border border-fast-gold/40 p-8 text-center space-y-2">
+                <div class="text-xl font-extrabold text-fast-sun">Chưa có CBNV nào ở mốc thâm niên này</div>
                 <p class="text-xs text-teal-100/80">Chọn mốc thâm niên khác để tiếp tục trình chiếu.</p>
             </div>
         `;
@@ -6676,15 +6739,15 @@ function renderStoriesList() {
                 <div>
                     <div class="h-52 bg-fast-body relative overflow-hidden border-b border-fast-border">
                         <img loading="lazy" decoding="async" src="${escapeHTML(st.coverImage)}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80';" alt="${escapeHTML(st.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-fast-dark/90 text-[#FDE047] text-[10px] font-extrabold uppercase tracking-wider">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-fast-dark/90 text-fast-sun text-xs font-extrabold uppercase tracking-wider">
                             ${escapeHTML(st.category)}
                         </span>
-                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold backdrop-blur-sm">
+                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-xl bg-black/60 text-white text-xs font-bold backdrop-blur-sm">
                             📷 ${imgCount} ảnh · ${escapeHTML(st.readTime)}
                         </span>
                     </div>
                     <div class="p-6 space-y-2.5">
-                        <div class="text-[11px] font-semibold text-fast-primary">${escapeHTML(st.date)}</div>
+                        <div class="text-xs font-semibold text-fast-primary">${escapeHTML(st.date)}</div>
                         <h3 class="font-display font-extrabold text-lg text-fast-dark leading-snug group-hover:text-fast-primary transition-colors">
                             ${escapeHTML(st.title)}
                         </h3>
@@ -6776,9 +6839,9 @@ function openStoryReader(storyId) {
 
         const quoteHtml = ch.quote
             ? `
-                <blockquote class="my-4 p-6 sm:p-8 rounded-3xl text-white border-2 border-[#E5C158] shadow-lg space-y-2.5"
+                <blockquote class="my-4 p-6 sm:p-8 rounded-3xl text-white border-2 border-fast-gold shadow-lg space-y-2.5"
                             style="background: linear-gradient(135deg, #004A4D 0%, #00686B 55%, #00898E 100%);">
-                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 border border-[#FDE047]/50 text-[#FDE047] text-[11px] font-extrabold uppercase tracking-wider">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 border border-fast-sun/50 text-fast-sun text-xs font-extrabold uppercase tracking-wider">
                         ✨ ${escapeHTML(ch.quote.label)}
                     </span>
                     <p class="font-display font-bold text-base sm:text-xl text-amber-50 leading-relaxed italic">
@@ -7334,7 +7397,7 @@ function renderSportTournamentView() {
         const btn = document.getElementById(`st-switch-${sp}`);
         if (!btn) return;
         btn.className = sp === activeSportTourney
-            ? 'px-3 py-1.5 rounded-xl bg-[#FDE047] text-[#00282A] font-extrabold transition'
+            ? 'px-3 py-1.5 rounded-xl bg-fast-sun text-fast-ink font-extrabold transition'
             : 'px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition';
     });
 
@@ -7385,12 +7448,12 @@ function renderSportTournamentView() {
 
     if (btnTeams) {
         btnTeams.className = isTeams
-            ? 'px-5 py-2.5 rounded-2xl bg-[#FDE047] text-[#00282A] text-xs sm:text-sm font-extrabold shadow-md inline-flex items-center gap-2 transition'
+            ? 'px-5 py-2.5 rounded-2xl bg-fast-sun text-fast-ink text-xs sm:text-sm font-extrabold shadow-md inline-flex items-center gap-2 transition'
             : 'px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition';
     }
     if (btnOps) {
         btnOps.className = !isTeams
-            ? 'px-5 py-2.5 rounded-2xl bg-[#FDE047] text-[#00282A] text-xs sm:text-sm font-extrabold shadow-md inline-flex items-center gap-2 transition'
+            ? 'px-5 py-2.5 rounded-2xl bg-fast-sun text-fast-ink text-xs sm:text-sm font-extrabold shadow-md inline-flex items-center gap-2 transition'
             : 'px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition';
     }
 
@@ -7398,8 +7461,8 @@ function renderSportTournamentView() {
     const refBtn = document.getElementById('st-referee-toggle-btn');
     if (refBtn) {
         refBtn.className = sportRefereeMode
-            ? 'px-4 py-2.5 rounded-2xl bg-emerald-400 text-[#00282A] text-xs font-extrabold shadow-xs transition'
-            : 'px-4 py-2.5 rounded-2xl bg-[#00282A]/75 hover:bg-[#00282A] text-amber-200 border border-fast-gold/50 text-xs font-extrabold transition';
+            ? 'px-4 py-2.5 rounded-2xl bg-emerald-400 text-fast-ink text-xs font-extrabold shadow-xs transition'
+            : 'px-4 py-2.5 rounded-2xl bg-fast-ink/75 hover:bg-fast-ink text-amber-200 border border-fast-gold/50 text-xs font-extrabold transition';
         refBtn.textContent = sportRefereeMode ? '⚖️ Trọng tài: Đang bật chấm điểm' : '⚖️ Chế độ Trọng tài: Tắt';
     }
     applyRefereeButtonsVisibility();
@@ -7438,36 +7501,36 @@ function renderSportTournamentView() {
             const team = st.teams[b.code];
             const members = b.members;
             const renameBtn = isAdminLoggedIn
-                ? `<button type="button" onclick="renameSportTeam('${b.code}')" title="Đổi tên đội" class="text-xs text-slate-400 hover:text-fast-primary">✏️</button>`
+                ? `<button type="button" onclick="renameSportTeam('${b.code}')" title="Đổi tên đội" aria-label="Đổi tên đội" class="text-xs text-slate-400 hover:text-fast-primary">✏️</button>`
                 : '';
 
             const rowsHtml = members.map((m, idx) => {
                 const athKey = String(m.firebaseKey || m.id);
                 const moveBtns = editable ? `
                     <div class="flex flex-col gap-0.5 shrink-0">
-                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▲</button>
-                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, 1)" ${idx === members.length - 1 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-[9px] font-black leading-none flex items-center justify-center">▼</button>
+                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, -1)" aria-label="Chuyển lên" ${idx === 0 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-xs font-black leading-none flex items-center justify-center">▲</button>
+                        <button type="button" onclick="moveSportMemberOrder('${b.code}', ${jsArg(athKey)}, 1)" aria-label="Chuyển xuống" ${idx === members.length - 1 ? 'disabled' : ''} class="w-5 h-4 rounded bg-slate-200 hover:bg-fast-primary hover:text-white disabled:opacity-30 text-xs font-black leading-none flex items-center justify-center">▼</button>
                     </div>
                 ` : '';
 
                 const adminBtns = isAdminLoggedIn ? `
-                    <button type="button" onclick="openEditModal(${jsArg(athKey)})" title="Sửa thông tin VĐV (BTC)" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]">Sửa</button>
-                    <button type="button" onclick="removeAthleteFromSportTeam(${jsArg(athKey)})" title="Xóa VĐV khỏi đội (BTC)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px]">Xóa</button>
+                    <button type="button" onclick="openEditModal(${jsArg(athKey)})" title="Sửa thông tin VĐV (BTC)" class="px-2 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs">Sửa</button>
+                    <button type="button" onclick="removeAthleteFromSportTeam(${jsArg(athKey)})" title="Xóa VĐV khỏi đội (BTC)" class="px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">Xóa</button>
                 ` : '';
 
                 return `
                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-fast-body border border-fast-border hover:border-fast-primary transition">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             ${moveBtns}
-                            <span class="w-7 h-7 rounded-xl bg-fast-dark text-[#FDE047] font-mono font-black text-xs flex items-center justify-center shrink-0">#${m.order}</span>
+                            <span class="w-7 h-7 rounded-xl bg-fast-dark text-fast-sun font-mono font-black text-xs flex items-center justify-center shrink-0">#${m.order}</span>
                             <img src="${getDelegateAvatarSrc(m)}" ${getAvatarImgAttrs(m)} alt="${escapeHTML(m.name)}" class="w-10 h-10 rounded-xl object-cover border border-fast-gold/60 bg-white shrink-0">
                             <div class="min-w-0 flex-1">
                                 <div class="font-bold text-xs sm:text-sm text-fast-textMain truncate">${escapeHTML(m.name)}</div>
-                                <div class="text-[10px] text-fast-textMuted font-mono truncate">${escapeHTML(m.code || '')} · ${escapeHTML(m.role || b.code)}</div>
+                                <div class="text-xs text-fast-textMuted font-mono truncate">${escapeHTML(m.code || '')} · ${escapeHTML(m.role || b.code)}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="openDelegateCardModal(${jsArg(m.code || m.id)})" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]">Thẻ</button>
+                            <button type="button" onclick="openDelegateCardModal(${jsArg(m.code || m.id)})" class="px-2 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs">Thẻ</button>
                             ${adminBtns}
                         </div>
                     </div>
@@ -7478,7 +7541,7 @@ function renderSportTournamentView() {
                 <div class="bg-fast-card rounded-3xl p-5 border border-fast-border shadow-sm space-y-4">
                     <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-fast-primary">${escapeHTML(team.badge)}</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-fast-primary">${escapeHTML(team.badge)}</span>
                             <div class="flex items-center gap-1.5 mt-0.5">
                                 <h3 class="font-display font-extrabold text-lg text-fast-dark">${escapeHTML(team.name)}</h3>
                                 ${renameBtn}
@@ -7514,7 +7577,7 @@ function renderSportTournamentView() {
             const diffText = diff > 0 ? `+${diff}` : `${diff}`;
             const diffCls = diff > 0 ? 'text-emerald-700' : (diff < 0 ? 'text-rose-600' : 'text-slate-600');
             const rankBadge = idx === 0
-                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FDE047] text-[#00282A] font-black text-xs">🥇 #1</span>`
+                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-fast-sun text-fast-ink font-black text-xs">🥇 #1</span>`
                 : `<span class="font-mono font-bold text-slate-600 pl-1">#${idx + 1}</span>`;
             return `
                 <tr class="border-b border-slate-100 last:border-none hover:bg-fast-body">
@@ -7554,11 +7617,11 @@ function renderSportTournamentView() {
             const teamA = st.teams[m.teamA] || { name: m.teamA };
             const teamB = st.teams[m.teamB] || { name: m.teamB };
 
-            let stateBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-bold text-[11px]">CHƯA ĐẤU</span>`;
+            let stateBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-bold text-xs">CHƯA ĐẤU</span>`;
             if (finished) {
-                stateBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">✓ KẾT THÚC</span>`;
+                stateBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">✓ KẾT THÚC</span>`;
             } else if (isLiveNow) {
-                stateBadge = `<span class="live-blink inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white font-black text-[11px]"><span class="live-dot"></span>LIVE</span>`;
+                stateBadge = `<span class="live-blink inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white font-black text-xs"><span class="live-dot"></span>LIVE</span>`;
             }
 
             let infoBanner = '';
@@ -7579,19 +7642,19 @@ function renderSportTournamentView() {
                 }
 
                 const court = (p, color) => (p.players && typeof htCourtPlayersHtml === 'function')
-                    ? `<div class="pt-2 border-t border-slate-200/80 text-[11px] w-full space-y-1.5"><div class="font-extrabold ${color} text-left">Cặp sân (${p.label}):</div>${htCourtPlayersHtml(p.players)}</div>`
-                    : `<div class="pt-2 border-t border-slate-200/80 text-[11px] text-center"><span class="font-extrabold ${color}">Cặp sân (${p.label}): </span><span class="text-slate-600">${escapeHTML(p.pairText)}</span></div>`;
+                    ? `<div class="pt-2 border-t border-slate-200/80 text-xs w-full space-y-1.5"><div class="font-extrabold ${color} text-left">Cặp sân (${p.label}):</div>${htCourtPlayersHtml(p.players)}</div>`
+                    : `<div class="pt-2 border-t border-slate-200/80 text-xs text-center"><span class="font-extrabold ${color}">Cặp sân (${p.label}): </span><span class="text-slate-600">${escapeHTML(p.pairText)}</span></div>`;
                 pairAHtml = court(pA, 'text-fast-orange');
                 pairBHtml = court(pB, 'text-fast-primary');
             } else if (cfg.allowDraw) {
                 const finishBtn = canScore
-                    ? `<button type="button" onclick="toggleFootballMatchFinished(${jsArg(m.id)})" class="ml-2 px-2.5 py-0.5 rounded-lg bg-fast-dark text-white text-[11px] font-extrabold">${finished ? 'Mở lại trận' : 'Chốt kết quả'}</button>`
+                    ? `<button type="button" onclick="toggleFootballMatchFinished(${jsArg(m.id)})" class="ml-2 px-2.5 py-0.5 rounded-xl bg-fast-dark text-white text-xs font-extrabold">${finished ? 'Mở lại trận' : 'Chốt kết quả'}</button>`
                     : '';
                 infoBanner = `<div class="px-3.5 py-2 rounded-2xl bg-fast-primary/10 text-fast-dark text-xs font-bold text-center">⚽ Tỷ số hiện tại: ${sA} – ${sB} ${finishBtn}</div>`;
                 // Vòng chung kết không có hòa: BTC chọn đội thắng luân lưu
                 if (m.stage === 'ko' && finished && sA === sB) {
                     const pkBtn = (side, name) => isAdminLoggedIn
-                        ? `<button type="button" onclick="htSetPenaltyWinner(${jsArg(m.id)}, '${side}')" class="px-2.5 py-1 rounded-lg ${m.pk === side ? 'bg-emerald-600 text-white' : 'bg-white border border-fast-border text-fast-dark'} text-[11px] font-extrabold">${escapeHTML(name)}</button>`
+                        ? `<button type="button" onclick="htSetPenaltyWinner(${jsArg(m.id)}, '${side}')" class="px-2.5 py-1 rounded-xl ${m.pk === side ? 'bg-emerald-600 text-white' : 'bg-white border border-fast-border text-fast-dark'} text-xs font-extrabold">${escapeHTML(name)}</button>`
                         : '';
                     infoBanner += m.pk
                         ? `<div class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold text-center">🏆 ${escapeHTML(m.pk === 'A' ? teamA.name : teamB.name)} THẮNG LUÂN LƯU ${isAdminLoggedIn ? pkBtn(m.pk === 'A' ? 'B' : 'A', 'Đổi') : ''}</div>`
