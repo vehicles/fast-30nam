@@ -306,6 +306,13 @@
   .da-node::after{animation:none!important}
   .da-card,.da-node{will-change:auto}
 }
+/* ===== Nền chung theo Thư mời pickleball-f30n: teal chéo + quầng vàng/cam + sóng vàng đáy ===== */
+.f30-stage-host{background:#00686B}
+.f30s{background:radial-gradient(circle at 92% 10%,rgba(253,224,71,.20),transparent 42%),radial-gradient(circle at 8% 92%,rgba(255,107,53,.16),transparent 44%),linear-gradient(145deg,#004A4D 0%,#00686B 52%,#00979C 100%)!important}
+.f30s::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(14vh,110px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,80 C360,20 740,120 1200,45 L1200,120 L0,120 Z' fill='%23FDE047'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;opacity:.2}
+.f30s-rays,.f30s-floor,.f30s-ribbon,.f30s-num,.f30s-emb,[data-f30-emb],.f30s-sparks,.f30s-sparks2{display:none!important}
+#home-hero.fast-hero-gradient{background:radial-gradient(circle at 92% 10%,rgba(253,224,71,.20),transparent 42%),radial-gradient(circle at 8% 92%,rgba(255,107,53,.16),transparent 44%),linear-gradient(145deg,#004A4D 0%,#00686B 52%,#00979C 100%)!important}
+#home-hero.fast-hero-gradient::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(14vh,110px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,80 C360,20 740,120 1200,45 L1200,120 L0,120 Z' fill='%23FDE047'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;opacity:.2;pointer-events:none}
 `;
 
     function injectCss() {
