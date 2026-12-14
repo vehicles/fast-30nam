@@ -6683,6 +6683,79 @@ const FAST_STORIES = [
                 images: []
             }
         ]
+    },
+    {
+        "id": "lang-nghe-de-thau-hieu",
+        "category": "CON NGƯỜI FAST · NHÂN VIÊN XUẤT SẮC 2025",
+        "title": "Lắng Nghe Để Thấu Hiểu, Vững Chuyên Môn Để Đồng Hành",
+        "excerpt": "Những câu chuyện từ các Fasters Chăm sóc khách hàng xuất sắc năm 2025 cho thấy, để mang lại dịch vụ tốt, người làm nghề cần thấu hiểu công việc của khách hàng, vững vàng chuyên môn và tận tâm trong từng yêu cầu hỗ trợ.",
+        "lead": "Những câu chuyện từ các Fasters Chăm sóc khách hàng xuất sắc năm 2025 cho thấy, để mang lại dịch vụ tốt, người làm nghề cần thấu hiểu công việc của khách hàng, vững vàng chuyên môn và tận tâm trong từng yêu cầu hỗ trợ.",
+        "tagline": "AM HIỂU NGHIỆP VỤ • VỮNG VÀNG CHUYÊN MÔN • TẬN TÂM ĐỒNG HÀNH",
+        "coverImage": "assets/emag-cskh-2025.webp",
+        "date": "Tất niên 2025 · Nhân viên xuất sắc năm 2025",
+        "readTime": "5 phút đọc",
+        "author": "",
+        "chapters": [
+            {
+                "heading": "",
+                "paragraphs": [
+                    "Tại chương trình tất niên 2025, FAST vinh danh 12 nhân viên xuất sắc thuộc bộ phận Bảo hành và PDV: TiếnND, HoàngL, ThanhLT, KiênNĐ, SơnQH, HùngHVN, HằngLTT, TuấnMLA, LyBK, TrangPTH, AnhLM và ChiNTK.",
+                    "Qua chia sẻ của anh SơnQH, chị LyBK, chị ChiNTK và chị TrangPTH, công việc chăm sóc khách hàng hiện lên với những tình huống gần gũi, thể hiện sự kết hợp giữa hiểu nghiệp vụ, làm chủ chuyên môn và trách nhiệm đồng hành cùng khách hàng."
+                ],
+                "images": [
+                    {
+                        "src": "assets/emag-cskh-2025.webp",
+                        "title": "Chúc mừng Nhân viên xuất sắc 2025",
+                        "caption": "Ban lãnh đạo trao bằng khen nhân viên xuất sắc. Từ trái qua: anh KhánhPQ, chị PhươngHLT (Tư vấn 1), chị QuỳnhNT (Tư vấn 1), chị AnhNTP (FCD), anh HùngNV (Tư vấn 1), chị ThảoLP (Marketing), chị LyBK, chị ChiNTK, chị AnhLM, chị TrangPTH, chị ĐàiLT (Tư vấn 2), anh KhánhHN (Tư vấn 2) và anh BìnhLK"
+                    }
+                ]
+            },
+            {
+                "heading": "Hiểu khách hàng từ những vấn đề thực tế",
+                "paragraphs": [
+                    "Với người làm chăm sóc khách hàng, am hiểu nghiệp vụ không chỉ là nắm được cách sử dụng phần mềm mà còn phải hiểu quy trình làm việc và những khó khăn người dùng gặp phải.",
+                    "Anh SơnQH thường xuyên đến trực tiếp doanh nghiệp để hỗ trợ do yêu cầu bảo mật dữ liệu. Đặc biệt, vào thời điểm cuối tháng, khi khách hàng cần tổng hợp dữ liệu lớn hoặc phát sinh chênh lệch số liệu kế toán, anh phải tìm hiểu vấn đề và hỗ trợ xử lý. Những trải nghiệm này giúp anh hiểu rõ hơn công việc thực tế, từ đó lựa chọn cách tiếp cận phù hợp. Sự tin tưởng được xây dựng qua nhiều lần hỗ trợ, đến mức có những khách hàng quen thuộc chỉ muốn được chính anh hỗ trợ khi cần bảo trì phần mềm.",
+                    "Ở góc độ kinh doanh dịch vụ, chị LyBK cũng tích lũy kinh nghiệm từ quá trình tiếp xúc khách hàng. Hiểu những chức năng và giá trị khách hàng quan tâm, chị chủ động giới thiệu trực tiếp trên phần mềm để họ dễ hình dung khả năng đáp ứng nhu cầu. Với chị, tư vấn hiệu quả bắt đầu từ việc hiểu khách hàng cần gì, thay vì chỉ giới thiệu những gì sản phẩm có."
+                ],
+                "images": []
+            },
+            {
+                "heading": "Vững chuyên môn để chủ động trước tình huống khó",
+                "paragraphs": [
+                    "Hiểu đúng vấn đề là bước đầu tiên, nhưng để hỗ trợ hiệu quả, mỗi Faster còn cần kiến thức sản phẩm, khả năng phân tích và kỹ năng phối hợp xử lý.",
+                    "Với chị ChiNTK, giữ bình tĩnh và sắp xếp công việc khoa học là cách duy trì hiệu quả khi tiếp nhận nhiều yêu cầu. Chị chú trọng phân tích vấn đề, xác định mức độ ưu tiên và không ngừng nâng cao hiểu biết về sản phẩm, dịch vụ.",
+                    "Một lần, sau 9 giờ tối, khách hàng gặp sự cố không thể phát hành hóa đơn. Dù không mang máy tính về phòng trọ, chị vẫn linh hoạt hỗ trợ qua cuộc gọi video Zalo. Tình huống cho thấy khả năng thích ứng và chủ động tìm cách hỗ trợ trong điều kiện không thuận lợi.",
+                    "Chị TrangPTH cũng chú trọng kết hợp chuyên môn với kỹ năng giao tiếp. Khi gặp yêu cầu phức tạp, chị lắng nghe, kiểm tra vấn đề và phối hợp với các bộ phận liên quan để tìm hướng xử lý. Với anh SơnQH, những tình huống khó còn là cơ hội học hỏi khi anh chủ động trao đổi, tham khảo ý kiến chuyên môn từ cấp quản lý.",
+                    "Những trải nghiệm ấy cho thấy, vững vàng chuyên môn không chỉ là kiến thức tích lũy mà còn là khả năng vận dụng linh hoạt, biết phối hợp và không ngừng học hỏi để giải quyết công việc tốt hơn."
+                ],
+                "images": []
+            },
+            {
+                "heading": "Tận tâm để khách hàng luôn yên tâm",
+                "paragraphs": [
+                    "Trong chăm sóc khách hàng, sự tận tâm không chỉ nằm ở tốc độ phản hồi mà còn ở trách nhiệm theo sát vấn đề đến khi được giải quyết.",
+                    "Với chị ChiNTK, khi khách hàng gặp sự cố khẩn cấp, chị ưu tiên trấn an, tập trung tìm phương án xử lý và chủ động liên hệ lại để xác nhận mức độ hài lòng. Chị TrangPTH cũng từng hỗ trợ một trường hợp gấp, ảnh hưởng trực tiếp đến tiến độ công việc của khách hàng. Chị nhanh chóng phối hợp xử lý và thường xuyên cập nhật tình hình để khách hàng yên tâm.",
+                    "Còn với anh SơnQH, sự tận tâm được xây dựng qua những lần trực tiếp đến doanh nghiệp, kiên nhẫn lắng nghe và tìm cách tháo gỡ khó khăn. Chính thái độ trách nhiệm và gần gũi ấy đã giúp anh tạo dựng niềm tin với khách hàng."
+                ],
+                "quote": {
+                    "label": "Thông điệp đúc kết",
+                    "text": "“Hiểu đúng vấn đề để hỗ trợ đúng cách, vững chuyên môn để xử lý hiệu quả và tận tâm đến khi khách hàng thực sự yên tâm.”"
+                },
+                "outro": [
+                    "Đó là thông điệp có thể đúc kết từ những câu chuyện của các Fasters xuất sắc, khi mỗi yêu cầu hỗ trợ không chỉ là một công việc cần hoàn thành mà còn là cơ hội củng cố niềm tin của khách hàng."
+                ],
+                "images": []
+            },
+            {
+                "heading": "Không ngừng học hỏi để đồng hành tốt hơn",
+                "paragraphs": [
+                    "Danh hiệu Nhân viên xuất sắc năm 2025 ghi nhận những nỗ lực bền bỉ của các Fasters. Đây là lần thứ tư anh SơnQH nhận giải thưởng, lần thứ ba với chị LyBK, lần thứ hai với chị ChiNTK và lần đầu tiên với chị TrangPTH.",
+                    "Bước sang năm 2026, các anh chị đều hướng đến việc tiếp tục nâng cao kiến thức nghiệp vụ, hoàn thiện kỹ năng chuyên môn và chất lượng hỗ trợ. Chị LyBK cũng kỳ vọng sản phẩm FAST ngày càng đáp ứng tốt nhu cầu thực tế, tạo thêm niềm tin để khách hàng tiếp tục lựa chọn.",
+                    "Từ những câu chuyện ấy, tinh thần “Am hiểu nghiệp vụ – Tận tâm đồng hành” được thể hiện bằng những hành động cụ thể: hiểu công việc và khó khăn của khách hàng, vận dụng chuyên môn để tìm giải pháp phù hợp và kiên trì đồng hành đến khi vấn đề được giải quyết. Đó cũng là cách đội ngũ Chăm sóc khách hàng FAST từng ngày nâng cao chất lượng dịch vụ và xây dựng mối quan hệ bền vững với khách hàng."
+                ],
+                "images": []
+            }
+        ]
     }
 ];
 
@@ -6734,7 +6807,22 @@ function renderStoriesList() {
         return;
     }
 
-    gridEl.innerHTML = list.map(st => {
+    gridEl.innerHTML = list.map(storyCardHtml).join('');
+    renderEmagMoreStories();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// Tab E-Magazine (trang Về F30N): các bài khác ngoài bài nổi bật
+const EMAG_FEATURED_STORY_ID = 'ba-thap-ky-xoay-van';
+function renderEmagMoreStories() {
+    const el = document.getElementById('cnfast-emag-more');
+    if (!el) return;
+    const others = FAST_STORIES.filter(st => st.id !== EMAG_FEATURED_STORY_ID);
+    el.innerHTML = others.map(storyCardHtml).join('');
+    document.getElementById('cnfast-emag-more-wrap')?.classList.toggle('hidden', !others.length);
+}
+
+function storyCardHtml(st) {
         const imgCount = getStoryAllImages(st).length;
         return `
             <article onclick="openStoryReader(${jsArg(st.id)})" class="cursor-pointer bg-fast-card rounded-3xl overflow-hidden border border-fast-border shadow-sm hover:border-fast-primary hover:shadow-md transition-all flex flex-col justify-between group">
@@ -6764,9 +6852,6 @@ function renderStoriesList() {
                 </div>
             </article>
         `;
-    }).join('');
-
-    if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 function openStoryLightbox(storyId, imageIndex = 0) {
@@ -6855,14 +6940,15 @@ function openStoryReader(storyId) {
 
         return `
             <section class="space-y-4">
-                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-fast-dark border-l-4 border-fast-orange pl-3.5 leading-snug">
+                ${ch.heading ? `<h3 class="font-display font-extrabold text-xl sm:text-2xl text-fast-dark border-l-4 border-fast-orange pl-3.5 leading-snug">
                     ${escapeHTML(ch.heading)}
-                </h3>
+                </h3>` : ''}
                 ${ch.intro ? `<p class="text-sm sm:text-base text-fast-textMain leading-[1.85]">${escapeHTML(ch.intro)}</p>` : ''}
                 ${parasHtml}
                 ${chImgsHtml}
                 ${pillarsHtml}
                 ${quoteHtml}
+                ${Array.isArray(ch.outro) ? ch.outro.map(p => `<p class="text-sm sm:text-base text-fast-textMain leading-[1.85]">${escapeHTML(p)}</p>`).join('') : ''}
             </section>
         `;
     }).join('<hr class="border-fast-border/80">');
@@ -6877,12 +6963,13 @@ function openStoryReader(storyId) {
                     ${escapeHTML(story.title)}
                 </h2>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fast-textMuted font-semibold">
-                    <span>✍️ ${escapeHTML(story.author)}</span>
-                    <span>•</span>
+                    ${story.author ? `<span>✍️ ${escapeHTML(story.author)}</span><span>•</span>` : ''}
                     <span>📅 ${escapeHTML(story.date)}</span>
                     <span>•</span>
                     <span>⏱️ ${escapeHTML(story.readTime)}</span>
                 </div>
+                ${story.lead ? `<p class="font-display font-semibold text-base sm:text-lg text-fast-dark leading-relaxed">${escapeHTML(story.lead)}</p>` : ''}
+                ${story.tagline ? `<p class="inline-block px-4 py-2 rounded-2xl bg-fast-primary/10 border border-fast-primary/30 text-fast-dark text-xs sm:text-sm font-extrabold tracking-wider">${escapeHTML(story.tagline)}</p>` : ''}
             </header>
             ${chaptersHtml}
         `;
