@@ -454,16 +454,16 @@ function showBadgePreview(dataUrl, blob, fileName) {
     wrap.setAttribute('aria-modal', 'true');
     wrap.innerHTML = `
         <div class="w-full max-w-md flex items-center justify-between gap-2">
-            <span class="font-display font-extrabold text-[#FDE047]">Ảnh thẻ của bạn</span>
+            <span class="font-display font-extrabold text-fast-sun">Ảnh thẻ của bạn</span>
             <button type="button" onclick="closeBadgePreview()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-2xl leading-none" aria-label="Đóng">×</button>
         </div>
         <img src="${dataUrl}" alt="Thẻ đại biểu FAST 30 Năm" class="max-w-full max-h-[62vh] w-auto rounded-2xl shadow-2xl" style="-webkit-touch-callout: default; user-select: auto;">
-        <div class="w-full max-w-md px-4 py-3 rounded-2xl bg-[#FDE047]/15 border border-[#FDE047]/40 text-sm text-center leading-relaxed">
+        <div class="w-full max-w-md px-4 py-3 rounded-2xl bg-fast-sun/15 border border-fast-sun/40 text-sm text-center leading-relaxed">
             👆 <strong>Nhấn giữ vào ảnh</strong> rồi chọn <strong>${isIOS ? '“Lưu vào Ảnh”' : '“Tải xuống ảnh” / “Lưu hình ảnh”'}</strong>
             ${inApp ? '<div class="mt-1.5 text-xs text-amber-200">Đang mở trong Zalo/Facebook: nếu không lưu được, bấm <strong>⋯</strong> → <strong>Mở bằng trình duyệt</strong> rồi thử lại.</div>' : ''}
         </div>
         <div class="w-full max-w-md grid ${canShareFile ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-            ${canShareFile ? '<button type="button" onclick="shareBadgePreview()" class="py-3 rounded-2xl bg-[#FDE047] text-[#00282A] font-extrabold">📤 Chia sẻ / Lưu</button>' : ''}
+            ${canShareFile ? '<button type="button" onclick="shareBadgePreview()" class="py-3 rounded-2xl bg-fast-sun text-fast-ink font-extrabold">📤 Chia sẻ / Lưu</button>' : ''}
             <button type="button" onclick="downloadBadgePreview()" class="py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 font-bold">⬇️ Tải về</button>
         </div>`;
     wrap.addEventListener('click', e => { if (e.target === wrap) closeBadgePreview(); });
@@ -508,13 +508,13 @@ function ensureWinnersWallModal() {
         <div class="relative h-full flex flex-col">
             <div class="shrink-0 px-4 sm:px-10 pt-5 pb-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="text-[11px] sm:text-sm font-extrabold uppercase tracking-[0.3em] text-amber-200/90">FAST 30 Năm · Lucky Draw</div>
+                    <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.3em] text-amber-200/90">FAST 30 Năm · Lucky Draw</div>
                     <h2 class="font-display font-black text-2xl sm:text-5xl f30-shine leading-[1.25] pb-1">🏆 Bảng vàng trúng thưởng</h2>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <span id="winners-wall-count" class="hidden sm:inline px-4 py-1.5 rounded-full bg-white/10 border border-[#FDE047]/40 text-[#FDE047] font-bold text-sm"></span>
+                    <span id="winners-wall-count" class="hidden sm:inline px-4 py-1.5 rounded-full bg-white/10 border border-fast-sun/40 text-fast-sun font-bold text-sm"></span>
                     <button type="button" onclick="toggleWinnersWallFullscreen()" aria-label="Toàn màn hình" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold" title="Toàn màn hình">⛶</button>
-                    <button type="button" onclick="closeWinnersWall()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-[#FF6B35] text-xl leading-none" aria-label="Đóng">×</button>
+                    <button type="button" onclick="closeWinnersWall()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-fast-orange text-xl leading-none" aria-label="Đóng">×</button>
                 </div>
             </div>
             <div id="winners-wall-body" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-10 pb-10 space-y-8"></div>
@@ -533,15 +533,15 @@ function findDelegateForWinner(w) {
 function buildWinnerTileHtml(w, big, idx) {
     const person = findDelegateForWinner(w);
     const size = big ? 'w-40 h-40 sm:w-56 sm:h-56' : 'w-20 h-20 sm:w-24 sm:h-24';
-    const ring = big ? 'from-[#FDE047] via-[#D4AF37] to-[#FF6B35] f30-glow' : 'from-[#FDE047] via-amber-300 to-[#FF6B35]';
+    const ring = big ? 'from-fast-sun via-fast-gold to-fast-orange f30-glow' : 'from-fast-sun via-amber-300 to-fast-orange';
     return `
-        <div class="f30-enter flex flex-col items-center text-center ${big ? 'gap-3' : 'gap-2'} p-3 sm:p-4 rounded-3xl bg-[#00282A]/60 border border-[#FDE047]/25" style="animation-delay:${Math.min(idx, 12) * 70}ms">
+        <div class="f30-enter flex flex-col items-center text-center ${big ? 'gap-3' : 'gap-2'} p-3 sm:p-4 rounded-3xl bg-fast-ink/60 border border-fast-sun/25" style="animation-delay:${Math.min(idx, 12) * 70}ms">
             <div class="${size} rounded-full p-1 bg-gradient-to-br ${ring}">
                 <img src="${getDelegateAvatarSrc(person)}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="w-full h-full rounded-full object-cover bg-white">
             </div>
             <div class="min-w-0 w-full">
                 <div class="font-display font-extrabold ${big ? 'text-2xl sm:text-4xl' : 'text-sm sm:text-base'} leading-tight break-words">${escapeHTML(person.name || w.name || '')}</div>
-                <div class="${big ? 'text-sm sm:text-lg' : 'text-[11px] sm:text-xs'} text-teal-100/90 font-semibold mt-0.5">${escapeHTML(getMemberBranch(person))} · <span class="font-mono text-amber-200">${escapeHTML(w.code || '')}</span></div>
+                <div class="${big ? 'text-sm sm:text-lg' : 'text-xs sm:text-xs'} text-teal-100/90 font-semibold mt-0.5">${escapeHTML(getMemberBranch(person))} · <span class="font-mono text-amber-200">${escapeHTML(w.code || '')}</span></div>
             </div>
         </div>`;
 }
@@ -562,10 +562,10 @@ function renderWinnersWall(onlyIfOpen = false) {
         return `
             <section class="space-y-3">
                 <div class="flex items-center gap-3">
-                    <span class="h-px flex-1 bg-gradient-to-r from-transparent to-[#FDE047]/60"></span>
-                    <h3 class="font-display font-black ${big ? 'text-2xl sm:text-4xl f30-shine' : 'text-lg sm:text-2xl text-[#FDE047]'} uppercase tracking-wider">${escapeHTML(prize)}</h3>
+                    <span class="h-px flex-1 bg-gradient-to-r from-transparent to-fast-sun/60"></span>
+                    <h3 class="font-display font-black ${big ? 'text-2xl sm:text-4xl f30-shine' : 'text-lg sm:text-2xl text-fast-sun'} uppercase tracking-wider">${escapeHTML(prize)}</h3>
                     <span class="text-xs sm:text-sm font-bold text-amber-200/80">${list.length}/${prizeConfig[prize]?.max || list.length}</span>
-                    <span class="h-px flex-1 bg-gradient-to-l from-transparent to-[#FDE047]/60"></span>
+                    <span class="h-px flex-1 bg-gradient-to-l from-transparent to-fast-sun/60"></span>
                 </div>
                 <div class="grid ${cols} gap-3 sm:gap-4">${list.map((w, i) => buildWinnerTileHtml(w, big, i)).join('')}</div>
             </section>`;
@@ -574,7 +574,7 @@ function renderWinnersWall(onlyIfOpen = false) {
     body.innerHTML = sections || `
         <div class="h-full flex flex-col items-center justify-center text-center gap-3 py-20">
             <div class="text-6xl">🎁</div>
-            <div class="font-display font-extrabold text-2xl sm:text-3xl text-[#FDE047]">Chưa có giải nào được trao</div>
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-fast-sun">Chưa có giải nào được trao</div>
             <p class="text-teal-100/80">Bảng vàng sẽ tự cập nhật ngay khi có người trúng thưởng.</p>
         </div>`;
 
@@ -670,7 +670,7 @@ function buildReelCoverSlideHtml() {
                 <div data-reel-cd class="flex items-end justify-center gap-1.5 sm:gap-4 font-display font-black tabular-nums"></div>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                <span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-[#00282A]/70 border border-[#FDE047]/40 text-[#FDE047] font-display font-extrabold text-sm sm:text-2xl">${people} FASTer</span>
+                <span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-fast-ink/70 border border-fast-sun/40 text-fast-sun font-display font-extrabold text-sm sm:text-2xl">${people} FASTer</span>
                 ${rel ? `<span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-white/10 border border-white/20 font-semibold text-xs sm:text-xl">cùng ${rel} người thân</span>` : ''}
                 <span class="px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-white/10 border border-white/20 font-semibold text-xs sm:text-xl">3 miền · FHN · FDN · FSG</span>
             </div>
@@ -689,9 +689,9 @@ function updateReelCountdowns() {
         }
         if (label) label.textContent = 'Chương trình sẽ bắt đầu sau';
         el.innerHTML = parts.map(([v, l], i) => `
-            ${i ? '<span class="text-3xl sm:text-6xl lg:text-7xl text-[#FDE047]/60 pb-5 sm:pb-8">:</span>' : ''}
+            ${i ? '<span class="text-3xl sm:text-6xl lg:text-7xl text-fast-sun/60 pb-5 sm:pb-8">:</span>' : ''}
             <div class="flex flex-col items-center">
-                <span class="px-2 sm:px-5 py-0.5 sm:py-2 rounded-2xl sm:rounded-3xl bg-[#00282A]/75 border border-[#FDE047]/40 text-4xl sm:text-7xl lg:text-8xl ${l === 'Giây' ? 'text-[#FF8A5B]' : 'text-white'}">${String(v).padStart(2, '0')}</span>
+                <span class="px-2 sm:px-5 py-0.5 sm:py-2 rounded-2xl sm:rounded-3xl bg-fast-ink/75 border border-fast-sun/40 text-4xl sm:text-7xl lg:text-8xl ${l === 'Giây' ? 'text-[#FF8A5B]' : 'text-white'}">${String(v).padStart(2, '0')}</span>
                 <span class="mt-1 sm:mt-2 text-xs sm:text-sm uppercase tracking-widest text-teal-100 font-bold">${l}</span>
             </div>`).join('');
     });

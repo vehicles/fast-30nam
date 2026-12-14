@@ -459,7 +459,7 @@ function htRenderFormatPanel(force) {
         && document.activeElement.matches('input, select, textarea')) return;
     const c = f.cfg;
     const inputCls = 'w-full px-3.5 py-2.5 rounded-2xl border border-fast-border bg-white text-sm font-bold text-fast-dark outline-none focus:border-fast-primary';
-    const field = (label, inner, cls) => `<div class="${cls}"><label class="block text-[11px] font-extrabold text-fast-textMuted uppercase mb-1">${label}</label>${inner}</div>`;
+    const field = (label, inner, cls) => `<div class="${cls}"><label class="block text-xs font-extrabold text-fast-textMuted uppercase mb-1">${label}</label>${inner}</div>`;
     const num = (k, v, min, max) => `<input type="number" data-ht-cfg="${k}" min="${min}" max="${max}" value="${escapeHTML(String(v))}" class="${inputCls}">`;
     const txt = (k, v, ph) => `<input type="text" data-ht-cfg="${k}" value="${escapeHTML(String(v || ''))}" placeholder="${escapeHTML(ph || '')}" class="${inputCls}">`;
     const sel = (k, v, opts) => `<select data-ht-cfg="${k}" class="${inputCls}">${Object.entries(opts).map(([key, label]) => `<option value="${key}" ${String(v) === key ? 'selected' : ''}>${escapeHTML(label)}</option>`).join('')}</select>`;
@@ -501,11 +501,11 @@ function htRenderFormatPanel(force) {
         <div class="bg-fast-card rounded-3xl p-4 sm:p-5 border-2 border-fast-primary/30 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-display font-extrabold text-sm sm:text-base text-fast-dark">⚙️ BTC · Thể thức thi đấu môn ${escapeHTML(sp)}</h3>
-                <span class="text-[11px] text-fast-textMuted">${f.saved ? 'BTC đã chọn' : 'Đang dùng mặc định'} · đổi ô nào lưu ngay ô đó</span>
+                <span class="text-xs text-fast-textMuted">${f.saved ? 'BTC đã chọn' : 'Đang dùng mặc định'} · đổi ô nào lưu ngay ô đó</span>
             </div>
             <div class="grid sm:grid-cols-12 gap-3 items-end">
                 <div class="sm:col-span-5">
-                    <label class="block text-[11px] font-extrabold text-fast-textMuted uppercase mb-1">Thể thức</label>
+                    <label class="block text-xs font-extrabold text-fast-textMuted uppercase mb-1">Thể thức</label>
                     <select onchange="htChooseFormat(this.value)" class="${inputCls}">${options.map(([k, v]) => `<option value="${k}" ${k === f.type ? 'selected' : ''}>${escapeHTML(v.name)}</option>`).join('')}</select>
                 </div>
                 <div class="sm:col-span-7 text-xs text-fast-textMuted pb-1">${escapeHTML(HT_FORMATS[f.type].short)}</div>
@@ -536,11 +536,11 @@ function htTieHeaderHtml(sp, cfg, tieId) {
     const nA = st.teams[t.teamA]?.name || t.teamA;
     const nB = st.teams[t.teamB]?.name || t.teamB;
     let state = '';
-    if (t.done && t.winner) state = `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">🏆 ${escapeHTML(t.winner === 'A' ? nA : nB)} thắng lượt</span>`;
-    else if (t.needDec) state = `<span class="px-2.5 py-1 rounded-full bg-fast-orange text-white text-[11px] font-extrabold">⚖️ Hòa ${t.wA}-${t.wB}: đánh ${escapeHTML(t.dec?.sub || 'trận quyết định')}</span>`;
+    if (t.done && t.winner) state = `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">🏆 ${escapeHTML(t.winner === 'A' ? nA : nB)} thắng lượt</span>`;
+    else if (t.needDec) state = `<span class="px-2.5 py-1 rounded-full bg-fast-orange text-white text-xs font-extrabold">⚖️ Hòa ${t.wA}-${t.wB}: đánh ${escapeHTML(t.dec?.sub || 'trận quyết định')}</span>`;
     return `
-        <div class="lg:col-span-2 flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#004A4D] to-[#00686B] text-white">
-            <div class="font-display font-extrabold text-sm sm:text-base">${escapeHTML(t.label || tieId)} · ${escapeHTML(nA)} <span class="font-mono text-[#FDE047] mx-1">${t.wA} – ${t.wB}</span> ${escapeHTML(nB)}</div>
+        <div class="lg:col-span-2 flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-fast-deeper to-fast-dark text-white">
+            <div class="font-display font-extrabold text-sm sm:text-base">${escapeHTML(t.label || tieId)} · ${escapeHTML(nA)} <span class="font-mono text-fast-sun mx-1">${t.wA} – ${t.wB}</span> ${escapeHTML(nB)}</div>
             ${state}
         </div>`;
 }
@@ -549,7 +549,7 @@ function htChampionBannerHtml(sp) {
     const champ = htChampion(sp);
     if (!champ) return '';
     const st = sportTournamentsData[sp];
-    return `<div class="px-4 py-3 rounded-3xl bg-gradient-to-r from-amber-400 to-[#FDE047] text-[#00282A] font-display font-extrabold text-center text-sm sm:text-lg shadow">🏆 VÔ ĐỊCH ${escapeHTML(sp.toUpperCase())}: ${escapeHTML(st.teams[champ]?.name || champ)}</div>`;
+    return `<div class="px-4 py-3 rounded-3xl bg-gradient-to-r from-amber-400 to-fast-sun text-fast-ink font-display font-extrabold text-center text-sm sm:text-lg shadow">🏆 VÔ ĐỊCH ${escapeHTML(sp.toUpperCase())}: ${escapeHTML(st.teams[champ]?.name || champ)}</div>`;
 }
 
 function htEnsureKoStyles() {
@@ -784,5 +784,5 @@ function htFocusMatch(id) {
 function htCourtPlayersHtml(list) {
     const ps = (list || []).filter(Boolean);
     if (!ps.length) return '';
-    return `<div class="flex flex-col gap-1.5 items-start">${ps.map(a => `<div class="flex items-center gap-2 min-w-0 text-left"><img src="${getDelegateAvatarSrc(a)}" ${getAvatarImgAttrs(a)} alt="" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow bg-white shrink-0"><span class="min-w-0"><span class="block text-sm font-extrabold text-fast-dark truncate">${escapeHTML(a.name)}</span>${a.role || a.code ? `<span class="block text-[11px] text-slate-500 font-semibold truncate">${escapeHTML(a.role || a.code)}</span>` : ''}</span></div>`).join('')}</div>`;
+    return `<div class="flex flex-col gap-1.5 items-start">${ps.map(a => `<div class="flex items-center gap-2 min-w-0 text-left"><img src="${getDelegateAvatarSrc(a)}" ${getAvatarImgAttrs(a)} alt="" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow bg-white shrink-0"><span class="min-w-0"><span class="block text-sm font-extrabold text-fast-dark truncate">${escapeHTML(a.name)}</span>${a.role || a.code ? `<span class="block text-xs text-slate-500 font-semibold truncate">${escapeHTML(a.role || a.code)}</span>` : ''}</span></div>`).join('')}</div>`;
 }

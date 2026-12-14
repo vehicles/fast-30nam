@@ -1,0 +1,78 @@
+/* =====================================================================
+   F30N · Nguồn CSS (Tailwind v4) — HỆ THIẾT KẾ CHUNG
+   Build: node tools/build-css.mjs  → xuất assets/css/f30n.css (đã commit)
+   Chỉ dùng các token dưới đây cho màu, cỡ chữ, bo góc và nút.
+   ===================================================================== */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  /* Phông chữ */
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Be Vietnam Pro", system-ui, sans-serif;
+
+  /* ---- Bảng màu FAST (9 màu nền tảng + 2 màu nhấn) ---- */
+  --color-fast-primary: #00979C;   /* teal chính: link, viền, nút phụ */
+  --color-fast-dark: #00686B;      /* teal đậm: chữ nhấn, hover */
+  --color-fast-deeper: #004A4D;    /* nền tối của khối sân khấu */
+  --color-fast-ink: #00282A;       /* chữ trên nền vàng, nền tối nhất */
+  --color-fast-orange: #FF6B35;    /* CHỈ dùng cho nút hành động chính */
+  --color-fast-gold: #D4AF37;      /* dấu ấn 30 năm, viền vinh danh */
+  --color-fast-sun: #FDE047;       /* chữ/nhấn vàng trên nền teal tối */
+  --color-fast-textMain: #2D3748;
+  --color-fast-textMuted: #64748B;
+  --color-fast-border: #E2E8F0;
+  --color-fast-lightBg: #EAE6DF;
+  --color-fast-body: #FAF9F6;
+  --color-fast-card: #FFFFFF;
+
+  /* ---- Giữ nguyên hình thức như bản Tailwind v3 (Play CDN) cũ ---- */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --blur-sm: 4px;
+  --default-ring-width: 3px;
+}
+
+/* Tương thích v3: viền mặc định xám nhạt, placeholder xám, nút có con trỏ tay */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-gray-200, currentColor); }
+  input::placeholder, textarea::placeholder { color: var(--color-gray-400); }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+/* =====================================================================
+   NÚT: 3 kiểu duy nhất. Cao tối thiểu 44px, bo 12px.
+   .btn + .btn-primary   → hành động chính (cam), tối đa 1 nút / màn hình
+   .btn + .btn-secondary → hành động phụ (viền teal; trên nền tối: viền trắng)
+   .btn + .btn-ghost     → liên kết dạng nút
+   Thêm .btn-sm cho nút nhỏ trong bảng/thanh công cụ (cao 36px).
+   ===================================================================== */
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 44px; padding: .625rem 1.25rem; border-radius: var(--radius-xl);
+    font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); line-height: 1.25;
+    border: 1.5px solid transparent; transition: background-color .2s, border-color .2s, color .2s, box-shadow .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:focus-visible { outline: 3px solid rgb(0 151 156 / .55); outline-offset: 2px; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-sm { min-height: 36px; padding: .375rem .875rem; font-size: var(--text-xs); }
+  .btn-lg { min-height: 52px; padding: .75rem 1.75rem; font-size: var(--text-base); }
+
+  .btn-primary { background: var(--color-fast-orange); color: #fff; box-shadow: 0 6px 18px rgb(255 107 53 / .28); }
+  .btn-primary:hover { background: #E85A24; }
+
+  .btn-secondary { background: #fff; color: var(--color-fast-dark); border-color: var(--color-fast-primary); }
+  .btn-secondary:hover { background: #EBF7F7; }
+
+  .btn-ghost { background: transparent; color: var(--color-fast-dark); }
+  .btn-ghost:hover { background: rgb(0 151 156 / .1); }
+
+  /* Trên nền tối (hero, sân khấu) */
+  .on-dark .btn-secondary, .btn-secondary.on-dark { background: rgb(255 255 255 / .1); color: #fff; border-color: rgb(255 255 255 / .45); }
+  .on-dark .btn-secondary:hover, .btn-secondary.on-dark:hover { background: rgb(255 255 255 / .2); }
+  .on-dark .btn-ghost, .btn-ghost.on-dark { color: #fff; }
+  .on-dark .btn-ghost:hover, .btn-ghost.on-dark:hover { background: rgb(255 255 255 / .12); }
+}

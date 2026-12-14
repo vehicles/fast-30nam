@@ -59,7 +59,7 @@ function buildStreamButtonsHtml(m, finished) {
         : '';
     const adminBtn = isAdminLoggedIn
         ? `<button type="button" onclick="editMatchStreamUrl(${jsArg(m.id)})" title="Gắn / đổi link phát trực tiếp"
-                   class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">🎥 ${hasStream ? 'Đổi link' : 'Gắn link live'}</button>`
+                   class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">🎥 ${hasStream ? 'Đổi link' : 'Gắn link live'}</button>`
         : '';
     if (!watchBtn && !adminBtn) return '';
     return `<div class="flex flex-wrap items-center justify-center gap-2">${watchBtn}${adminBtn}</div>`;
