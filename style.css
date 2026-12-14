@@ -21,3 +21,18 @@
 .da-plain .da-is-gala .da-card h3{color:#8A5A00}
 .da-plain .da-gala{background:linear-gradient(120deg,#004A4D,#00686B);border-color:#D4AF37}
 .da-plain .da-gala .da-gold{color:#FDE047;-webkit-text-fill-color:#FDE047}
+
+/* ===== Cẩm nang tham dự ===== */
+.cn-card{background:#fff;border:1px solid var(--border-color);border-radius:24px;overflow:hidden;box-shadow:0 14px 36px rgba(0,74,77,.08);transition:transform .25s,box-shadow .25s}
+.cn-card:hover{transform:translateY(-3px);box-shadow:0 22px 48px rgba(0,74,77,.14)}
+.cn-head{display:flex;align-items:center;gap:1rem;padding:1.4rem 1.5rem;color:#fff;position:relative;overflow:hidden}
+.cn-head::after{content:'';position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.cn-teal{background:linear-gradient(120deg,#00686B,#00979C)}
+.cn-orange{background:linear-gradient(120deg,#E85A24,#FF8A5C)}
+.cn-head-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
+.cn-kicker{display:block;font:800 12px/1.4 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.9;margin-bottom:.15rem}
+.cn-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px}
+.cn-ic-teal{background:#E6F6F6;color:#00686B}
+.cn-ic-orange{background:#FFF0E9;color:#E85A24}
+.cn-help{display:flex;flex-direction:column;gap:.8rem;padding:1.75rem;border-radius:24px;color:#fff;background:radial-gradient(at 90% 10%,rgba(253,224,71,.22),transparent 55%),linear-gradient(150deg,#004A4D,#00686B 60%,#00979C);box-shadow:0 18px 40px rgba(0,74,77,.22)}
+@media (min-width:1024px){.cn-help{position:sticky;top:6.5rem}}
