@@ -132,10 +132,10 @@
                         </div>
                     </div>
                     <a href="#welcome-reel" onclick="openWelcomeReelModal(); return false;" class="inline-flex items-center gap-1.5 text-fast-primary hover:text-fast-dark transition-colors py-2" title="Clip trình chiếu (màn chờ + chào mừng)">
-                        <i data-lucide="clapperboard" class="w-4 h-4"></i><span class="hidden xl:inline">Trình chiếu</span>
+                        <i data-lucide="clapperboard" class="w-4 h-4"></i>
                     </a>
                     <a href="#luckydraw" id="nav-link-luckydraw" onclick="switchPageView('luckydraw'); return false;" class="inline-flex items-center gap-1.5 text-fast-orange hover:text-fast-dark transition-colors py-2" title="Lucky Draw">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden xl:inline">Quay số</span>
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
                     </a>
                 </nav>
 
@@ -2463,7 +2463,7 @@
 
                
                 <!-- Khối trung tâm: Tiêu đề nâng cao lên trên một chút, thẻ đại biểu cân đối bên dưới -->
-                <div class="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-start pt-8 sm:pt-8 lg:pt-32 pb-2 gap-2 sm:gap-5 overflow-hidden">
+                <div class="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-start pt-6 sm:pt-6 lg:pt-12 pb-2 gap-2 sm:gap-5 overflow-hidden">
                     <h1 class="w-full max-w-6xl mx-auto px-2 font-display font-extrabold text-base sm:text-4xl md:text-5xl lg:text-[34px] uppercase tracking-wide sm:tracking-wider text-[#FDE047] leading-[1.2] sm:leading-[1.12] text-center drop-shadow-[0_4px_20px_rgba(0,0,0,0.55)] shrink-0">
                         ĐÓN CHÀO ĐẠI GIA ĐÌNH FASTER
                     </h1>
@@ -2540,6 +2540,36 @@
             <span class="snd-off hidden inline-flex"><i data-lucide="volume-x" class="w-5 h-5"></i></span>
             <span class="snd-hint text-xs font-bold">Âm thanh: Bật</span>
         </button>
+        <!-- Logo trên cùng giống màn trình chiếu chào mừng -->
+        <div class="relative z-10 flex items-center justify-center pb-3 sm:pb-4 border-b border-[#E5C158]/30 shrink-0">
+            <div class="px-2 py-1 logo-white-gold-frame flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 320 225" class="h-9 sm:h-14 md:h-16 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo FAST 30 Năm">
+                                <defs>
+                                    <linearGradient id="tealNumHonor" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#00B5BC"/>
+                                        <stop offset="55%" stop-color="#00898E"/>
+                                        <stop offset="100%" stop-color="#005F63"/>
+                                    </linearGradient>
+                                    <linearGradient id="goldRingHonor" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#F7E08B"/>
+                                        <stop offset="45%" stop-color="#D4AF37"/>
+                                        <stop offset="100%" stop-color="#A67C1E"/>
+                                    </linearGradient>
+                                </defs>
+                                <text x="28" y="32" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" letter-spacing="4" fill="#00898E">FAST</text>
+                                <polygon points="54.5,19.5 57.5,25 51.5,25" fill="#E53E3E"/>
+                                <path d="M32,42 H126 L104,84 H114 C136,84 148,98 148,120 C148,148 126,166 90,166 C60,166 36,154 24,134 L48,118 C56,130 70,138 88,138 C106,138 118,129 118,116 C118,104 108,97 90,97 H72 L94,64 H32 Z" fill="url(#tealNumHonor)" stroke="#D4AF37" stroke-width="3.5" stroke-linejoin="round"/>
+                                <g transform="translate(216, 103)">
+                                    <ellipse cx="0" cy="0" rx="64" ry="62" fill="url(#tealNumHonor)" stroke="#D4AF37" stroke-width="3.5"/>
+                                    <ellipse cx="4" cy="2" rx="46" ry="45" fill="url(#goldRingHonor)"/>
+                                    <ellipse cx="-5" cy="0" rx="34" ry="35" fill="#FFFFFF"/>
+                                </g>
+                                <path d="M44,183 C112,163 202,155 292,158 C296,158 297,163 292,164 C206,169 118,179 50,195 C42,197 38,185 44,183 Z" fill="#00979C" stroke="#D4AF37" stroke-width="2.2"/>
+                                <text x="288" y="185" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="18" letter-spacing="1" fill="#E53E3E">1997 - 2027</text>
+                                <text x="160" y="213" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13.2" letter-spacing="0.4" fill="#007A7E">AM HIỂU NGHIỆP VỤ, TẬN TÂM ĐỒNG HÀNH</text>
+                            </svg>
+            </div>
+        </div>
         <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden z-10">
             <div id="honor-slide-card-stage" class="w-full max-w-4xl mx-auto transition-all duration-500"></div>
         </div>
@@ -2606,7 +2636,7 @@
     <!-- External Script JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js"></script>
-    <script src="f30-stage.js?v=20261214-hr1"></script>
+    <script src="f30-stage.js?v=20261214-sl1"></script>
     <script src="hoithao-formats.js?v=20261213-1"></script>
     <script src="app-fixed.js?v=20261213-ux1"></script>
     <script src="extras.js?v=20261213-2"></script>
