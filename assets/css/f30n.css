@@ -1456,9 +1456,6 @@ background-color: var(--color-fast-dark);
 .bg-fast-dark\/90 {
 background-color: rgba(0,104,107,0.9);
 }
-.bg-fast-deeper {
-background-color: var(--color-fast-deeper);
-}
 .bg-fast-deeper\/65 {
 background-color: rgba(0,74,77,0.65);
 }

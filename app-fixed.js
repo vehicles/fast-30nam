@@ -256,7 +256,8 @@ let reelPlaying = false;
 let reelIntervalId = null;
 let reelProgressRafId = null;
 let reelSlideStartTime = 0;
-let reelDurationMs = 3500;
+const SLIDE_INTERVAL_MS = 5000;    // mọi slide (clip chào mừng, vinh danh) chuyển đều 5 giây
+let reelDurationMs = SLIDE_INTERVAL_MS;
 
 // ==================== 2b. QUẢN LÝ KẾT NỐI REALTIME DATABASE (gói Spark: tối đa 100 kết nối đồng thời) ====================
 // - BTC / Trọng tài: luôn giữ kết nối (dữ liệu trực tiếp).
@@ -4179,8 +4180,7 @@ function startReelCycle() {
 
     reelSlideStartTime = performance.now();
     const progEl = document.getElementById('welcome-reel-progress');
-    // Slide bìa đứng lâu hơn để khán giả kịp xem đồng hồ
-    const slideMs = reelList[reelIndex]?.__cover ? Math.max(10000, reelDurationMs) : reelDurationMs;
+    const slideMs = SLIDE_INTERVAL_MS;   // chuyển đều 5 giây, kể cả slide bìa
 
     const stepProgress = (now) => {
         if (!reelPlaying) return;
@@ -4230,7 +4230,7 @@ function prevReelSlide() {
 }
 
 function changeReelSpeed(msVal) {
-    reelDurationMs = Number(msVal) || 3500;
+    reelDurationMs = SLIDE_INTERVAL_MS;   // tốc độ cố định 5 giây
     if (reelPlaying) startReelCycle();
 }
 
@@ -6524,8 +6524,7 @@ function stopHonorSlideTimer() {
 function startHonorSlideTimer() {
     stopHonorSlideTimer();
     if (!honorSlidePlaying || !honorSlideList.length) return;
-    const cur = honorSlideList[honorSlideIndex];
-    const delay = cur?.__intro ? 4500 : 5000;
+    const delay = SLIDE_INTERVAL_MS;   // chuyển đều 5 giây, kể cả slide giới thiệu mốc
     honorSlideTimer = setTimeout(() => {
         if (!honorSlidePlaying) return;
         honorSlideIndex = (honorSlideIndex + 1) % honorSlideList.length;
