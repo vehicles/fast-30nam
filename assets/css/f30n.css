@@ -339,6 +339,9 @@ inset-block: 0px;
 .-top-3 {
 top: calc(var(--spacing) * -3);
 }
+.-top-6 {
+top: calc(var(--spacing) * -6);
+}
 .top-0 {
 top: 0px;
 }
@@ -366,6 +369,9 @@ top: calc(var(--spacing) * 20);
 .top-full {
 top: 100%;
 }
+.-right-2 {
+right: calc(var(--spacing) * -2);
+}
 .-right-3 {
 right: calc(var(--spacing) * -3);
 }
@@ -389,6 +395,9 @@ right: calc(var(--spacing) * 10);
 }
 .-bottom-3 {
 bottom: calc(var(--spacing) * -3);
+}
+.-bottom-10 {
+bottom: calc(var(--spacing) * -10);
 }
 .bottom-0 {
 bottom: 0px;
@@ -1504,9 +1513,6 @@ background-color: var(--color-fast-lightBg);
 .bg-fast-lightBg\/50 {
 background-color: rgba(234,230,223,0.5);
 }
-.bg-fast-lightBg\/60 {
-background-color: rgba(234,230,223,0.6);
-}
 .bg-fast-lightBg\/80 {
 background-color: rgba(234,230,223,0.8);
 }
@@ -1676,6 +1682,11 @@ background-image: linear-gradient(var(--tw-gradient-stops));
 }
 .via-fast-dark {
 --tw-gradient-via: var(--color-fast-dark);
+--tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+--tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.via-fast-deeper {
+--tw-gradient-via: var(--color-fast-deeper);
 --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
 --tw-gradient-stops: var(--tw-gradient-via-stops);
 }
@@ -1884,6 +1895,9 @@ padding-top: calc(var(--spacing) * 8);
 }
 .pt-10 {
 padding-top: calc(var(--spacing) * 10);
+}
+.pt-12 {
+padding-top: calc(var(--spacing) * 12);
 }
 .pt-20 {
 padding-top: calc(var(--spacing) * 20);
@@ -2216,6 +2230,9 @@ color: var(--color-emerald-800);
 .text-fast-dark {
 color: var(--color-fast-dark);
 }
+.text-fast-gold\/25 {
+color: rgba(212,175,55,0.25);
+}
 .text-fast-ink {
 color: var(--color-fast-ink);
 }
@@ -2299,6 +2316,9 @@ color: var(--color-teal-200);
 }
 .text-white {
 color: var(--color-white);
+}
+.text-white\/5 {
+color: rgba(255,255,255,0.05);
 }
 .text-white\/45 {
 color: rgba(255,255,255,0.45);
@@ -2882,6 +2902,9 @@ bottom: calc(var(--spacing) * -4);
 .sm\:bottom-20 {
 bottom: calc(var(--spacing) * 20);
 }
+.sm\:left-6 {
+left: calc(var(--spacing) * 6);
+}
 .sm\:col-span-1 {
 grid-column: span 1 / span 1;
 }
@@ -2908,6 +2931,9 @@ margin-top: calc(var(--spacing) * 2);
 }
 .sm\:mb-3 {
 margin-bottom: calc(var(--spacing) * 3);
+}
+.sm\:mb-10 {
+margin-bottom: calc(var(--spacing) * 10);
 }
 .sm\:mb-16 {
 margin-bottom: calc(var(--spacing) * 16);
@@ -3059,6 +3085,11 @@ margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reve
 margin-block-start: calc(calc(var(--spacing) * 5) * var(--tw-space-y-reverse));
 margin-block-end: calc(calc(var(--spacing) * 5) * calc(1 - var(--tw-space-y-reverse)));
 }
+:where(.sm\:space-y-6 > :not(:last-child)) {
+--tw-space-y-reverse: 0;
+margin-block-start: calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));
+margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
+}
 :where(.sm\:space-y-8 > :not(:last-child)) {
 --tw-space-y-reverse: 0;
 margin-block-start: calc(calc(var(--spacing) * 8) * var(--tw-space-y-reverse));
@@ -3160,6 +3191,9 @@ padding-top: calc(var(--spacing) * 6);
 .sm\:pt-10 {
 padding-top: calc(var(--spacing) * 10);
 }
+.sm\:pt-16 {
+padding-top: calc(var(--spacing) * 16);
+}
 .sm\:pr-6 {
 padding-right: calc(var(--spacing) * 6);
 }
@@ -3174,6 +3208,9 @@ padding-bottom: calc(var(--spacing) * 5);
 }
 .sm\:pb-8 {
 padding-bottom: calc(var(--spacing) * 8);
+}
+.sm\:pb-12 {
+padding-bottom: calc(var(--spacing) * 12);
 }
 .sm\:pl-6 {
 padding-left: calc(var(--spacing) * 6);
@@ -3229,8 +3266,14 @@ line-height: var(--tw-leading, var(--text-xl--line-height));
 font-size: var(--text-xs);
 line-height: var(--tw-leading, var(--text-xs--line-height));
 }
+.sm\:text-\[10rem\] {
+font-size: 10rem;
+}
 .sm\:text-\[11rem\] {
 font-size: 11rem;
+}
+.sm\:text-\[12rem\] {
+font-size: 12rem;
 }
 .sm\:leading-\[1\.12\] {
 --tw-leading: 1.12;

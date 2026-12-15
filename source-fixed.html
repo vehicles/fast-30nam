@@ -32,7 +32,7 @@
     <script src="assets/vendor/icons.js?v=20261214-5"></script>
 
     <!-- CSS tĩnh build từ assets/css/f30n.input.css (tools/build-css.mjs) — không còn Tailwind CDN -->
-    <link rel="stylesheet" href="assets/css/f30n.css?v=20261214-8">
+    <link rel="stylesheet" href="assets/css/f30n.css?v=20261215-1">
     <link rel="stylesheet" href="style.css?v=20261214-5">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
@@ -1747,28 +1747,44 @@
             </section>
 
             <!-- A2b. LỜI NHẮN NỘI BỘ TỪ BAN CHỈ ĐẠO F30N -->
-            <section id="loi-nhan-bcd" class="py-16 bg-fast-lightBg/60 border-y border-fast-border">
+            <section id="loi-nhan-bcd" class="py-16 sm:py-20 bg-fast-body border-y border-fast-border">
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="bg-fast-card rounded-3xl p-6 sm:p-10 border-2 border-fast-gold/60 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-fast-primary/10 text-fast-dark text-xs font-extrabold uppercase tracking-wider">
-                                <i data-lucide="heart-handshake" class="w-4 h-4 text-fast-primary"></i>
-                                <span>Lời Nhắn Gửi Đại Gia Đình FAST 3 Miền</span>
-                            </span>                            
-                        </div>
-                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-fast-dark">
-                            Ba Mươi Năm Đồng Hành — Một Kỳ Nghỉ Đáng Nhớ Cho FASTer
+                    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/40 text-fast-dark text-xs font-extrabold uppercase tracking-[0.25em] mb-4">
+                            <i data-lucide="heart-handshake" class="w-4 h-4 text-fast-primary"></i>
+                            <span>Lời nhắn Ban Chỉ Đạo</span>
+                        </span>
+                        <h2 class="font-display font-black text-fast-dark text-3xl sm:text-5xl leading-tight">
+                            Ba mươi năm, <span class="text-fast-primary">một mái nhà chung</span>
                         </h2>
-                        <p class="text-sm sm:text-base text-fast-textMain leading-relaxed">
-                            Kỷ niệm 30 năm thành lập FAST (1997–2027) là dịp đặc biệt để anh chị em ở Hà Nội, Đà Nẵng và TP.HCM gác lại nhịp bận rộn thường ngày, cùng hội tụ tại FLC Quảng Bình. Không chỉ là cột mốc nhìn lại chặng đường đã qua, đây còn là khoảng thời gian để mỗi FASTer nghỉ ngơi, sẻ chia, thi đấu hết mình trên sân thể thao và lưu giữ thêm nhiều kỷ niệm gắn bó cùng mái nhà chung.
-                        </p>
-                        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 text-xs sm:text-sm">
-                            <span class="font-bold text-fast-dark">Ban Chỉ Đạo F30N</span>
-                            <button type="button" onclick="navigateToHomeSection('btc')" class="font-bold text-fast-primary hover:text-fast-orange">
-                                Xem thành phần Ban Chỉ Đạo →
-                            </button>
-                        </div>
                     </div>
+                    <figure class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fast-dark via-fast-deeper to-fast-ink text-white px-6 pb-6 pt-12 sm:px-12 sm:pb-12 sm:pt-16 border-2 border-fast-gold/70 shadow-xl">
+                        <span aria-hidden="true" class="pointer-events-none select-none absolute -top-6 left-3 sm:left-6 font-display font-black text-[7rem] sm:text-[10rem] leading-none text-fast-gold/25">&ldquo;</span>
+                        <span aria-hidden="true" class="pointer-events-none select-none absolute -bottom-10 -right-2 font-display font-black text-[8rem] sm:text-[12rem] leading-none text-white/5">30</span>
+                        <blockquote class="relative space-y-5 sm:space-y-6">
+                            <p class="text-base sm:text-xl leading-relaxed text-teal-50/95">
+                                Từ 1997 đến 2027, FAST đã đi qua 30 năm nhờ từng FASTer ở Hà Nội, Đà Nẵng và TP.HCM. Lần này, mời cả nhà tạm gác công việc, cùng về FLC Quảng Bình để nghỉ ngơi, thi đấu hết mình và viết thêm những kỷ niệm mới cho chặng đường tiếp theo.
+                            </p>
+                            <p class="font-display font-extrabold text-lg sm:text-2xl leading-snug text-fast-sun">
+                                Ba miền một nhà, ba mươi năm một hành trình. Hẹn gặp nhau ở Quảng Bình!
+                            </p>
+                        </blockquote>
+                        <figcaption class="relative mt-8 pt-5 border-t border-fast-gold/40 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-fast-gold/20 border border-fast-gold/60 inline-flex items-center justify-center">
+                                    <i data-lucide="flag" class="w-4 h-4 text-fast-sun"></i>
+                                </span>
+                                <span class="leading-tight">
+                                    <span class="block font-display font-extrabold text-white">Ban Chỉ Đạo F30N</span>
+                                    <span class="block text-xs text-teal-50/80">FAST 30 năm · 1997 – 2027</span>
+                                </span>
+                            </div>
+                            <button type="button" onclick="navigateToHomeSection('btc')" class="btn btn-secondary btn-sm on-dark">
+                                Xem thành phần Ban Chỉ Đạo
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </figcaption>
+                    </figure>
                 </div>
             </section>
 
