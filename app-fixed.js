@@ -5694,34 +5694,9 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
 }
 
 function buildFast30CardLogoHtml() {
-    const uid = Math.random().toString(36).slice(2, 7);
     return `
-        <div class="px-2 py-1 rounded-xl bg-white border border-fast-gold shadow-sm inline-flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 320 225" class="h-8 sm:h-10 w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo FAST 30 Năm">
-                <defs>
-                    <linearGradient id="tealCardLogo-${uid}" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#00B5BC"/>
-                        <stop offset="55%" stop-color="#00898E"/>
-                        <stop offset="100%" stop-color="#005F63"/>
-                    </linearGradient>
-                    <linearGradient id="goldCardLogo-${uid}" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#F7E08B"/>
-                        <stop offset="45%" stop-color="#D4AF37"/>
-                        <stop offset="100%" stop-color="#A67C1E"/>
-                    </linearGradient>
-                </defs>
-                <text x="28" y="32" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" letter-spacing="4" fill="#00898E">FAST</text>
-                <polygon points="54.5,19.5 57.5,25 51.5,25" fill="#E53E3E"/>
-                <path d="M32,42 H126 L104,84 H114 C136,84 148,98 148,120 C148,148 126,166 90,166 C60,166 36,154 24,134 L48,118 C56,130 70,138 88,138 C106,138 118,129 118,116 C118,104 108,97 90,97 H72 L94,64 H32 Z" fill="url(#tealCardLogo-${uid})" stroke="#D4AF37" stroke-width="3.5" stroke-linejoin="round"/>
-                <g transform="translate(216, 103)">
-                    <ellipse cx="0" cy="0" rx="64" ry="62" fill="url(#tealCardLogo-${uid})" stroke="#D4AF37" stroke-width="3.5"/>
-                    <ellipse cx="4" cy="2" rx="46" ry="45" fill="url(#goldCardLogo-${uid})"/>
-                    <ellipse cx="-5" cy="0" rx="34" ry="35" fill="#FFFFFF"/>
-                </g>
-                <path d="M44,183 C112,163 202,155 292,158 C296,158 297,163 292,164 C206,169 118,179 50,195 C42,197 38,185 44,183 Z" fill="#00979C" stroke="#D4AF37" stroke-width="2.2"/>
-                <text x="288" y="185" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="18" letter-spacing="1" fill="#E53E3E">1997 - 2027</text>
-                <text x="160" y="213" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13.2" letter-spacing="0.4" fill="#007A7E">AM HIỂU NGHIỆP VỤ, TẬN TÂM ĐỒNG HÀNH</text>
-            </svg>
+        <div class="logo-square-badge logo-square-badge--card shrink-0">
+            <img src="assets/logo-30-removebg-preview.png" alt="Logo FAST 30 Năm · 1997 - 2027" width="256" height="207" class="logo-square-img" decoding="async">
         </div>
     `;
 }
