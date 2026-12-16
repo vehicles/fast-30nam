@@ -185,7 +185,7 @@ async function renderBadgeCanvas(d) {
     c.fillRect(0, 0, W, 150);
     c.fillStyle = 'rgba(229,193,88,0.45)';
     c.fillRect(0, 148, W, 3);
-    c.fillStyle = '#FDE047';
+    c.fillStyle = F30Theme.color('#FDE047');
     c.font = `800 38px ${FF}`;
     c.fillText('FAST 30 NĂM', PAD, 68);
     c.font = `700 32px ${FF}`;
@@ -195,7 +195,7 @@ async function renderBadgeCanvas(d) {
         c.font = `800 40px Consolas, Menlo, "Courier New", monospace`;
         const tw = c.measureText(d.code).width;
         const pw = tw + 56, ph = 76, px = W - PAD - pw, py = 37;
-        c.fillStyle = '#FF6B35';
+        c.fillStyle = F30Theme.color('#FF6B35');
         badgeRoundRect(c, px, py, pw, ph, ph / 2); c.fill();
         c.fillStyle = '#fff';
         c.textAlign = 'center';
@@ -207,7 +207,7 @@ async function renderBadgeCanvas(d) {
     // Ảnh đại diện: khung viền gradient vàng → cam
     const AV = 320, ax = (W - AV) / 2;
     const g = c.createLinearGradient(ax, y, ax + AV, y + AV);
-    g.addColorStop(0, '#FDE047'); g.addColorStop(0.5, '#FCD34D'); g.addColorStop(1, '#FF6B35');
+    g.addColorStop(0, F30Theme.color('#FDE047')); g.addColorStop(0.5, F30Theme.color('#FCD34D')); g.addColorStop(1, F30Theme.color('#FF6B35'));
     c.fillStyle = g;
     badgeRoundRect(c, ax, y, AV, AV, 72); c.fill();
     const IN = 16, iw = AV - IN * 2;
@@ -220,9 +220,9 @@ async function renderBadgeCanvas(d) {
         c.drawImage(avatar, ax + IN + (iw - dw) / 2, y + IN + (iw - dh) / 2, dw, dh);
     } else {
         const ig = c.createLinearGradient(ax, y, ax + AV, y + AV);
-        ig.addColorStop(0, '#00898E'); ig.addColorStop(1, '#004A4D');
+        ig.addColorStop(0, F30Theme.color('#00898E')); ig.addColorStop(1, F30Theme.color('#004A4D'));
         c.fillStyle = ig; c.fillRect(ax + IN, y + IN, iw, iw);
-        c.fillStyle = '#FDE047'; c.font = `800 120px ${FF}`; c.textAlign = 'center';
+        c.fillStyle = F30Theme.color('#FDE047'); c.font = `800 120px ${FF}`; c.textAlign = 'center';
         c.fillText(badgeInitials(d.name), W / 2, y + AV / 2 + 42);
         c.textAlign = 'left';
     }
@@ -237,7 +237,7 @@ async function renderBadgeCanvas(d) {
         c.fillStyle = 'rgba(255,255,255,0.15)';
         badgeRoundRect(c, (W - bw) / 2, y, bw, bh, 18); c.fill();
         c.strokeStyle = 'rgba(253,224,71,0.45)'; c.lineWidth = 2; c.stroke();
-        c.fillStyle = '#FDE047';
+        c.fillStyle = F30Theme.color('#FDE047');
         c.fillText(d.branch.toUpperCase(), W / 2, y + 39);
         y += bh + 30;
     }
@@ -248,7 +248,7 @@ async function renderBadgeCanvas(d) {
     y += 22;
     if (d.role) {
         badgeFitFont(c, d.role, 600, 40, 28, FF, inner);
-        y += 48; c.fillStyle = '#CCFBF1'; c.fillText(d.role, W / 2, y);
+        y += 48; c.fillStyle = F30Theme.color('#CCFBF1'); c.fillText(d.role, W / 2, y);
     }
     if (d.event) {
         badgeFitFont(c, d.event, 500, 34, 24, FF, inner);
@@ -273,7 +273,7 @@ async function renderBadgeCanvas(d) {
         const labelW = c.measureText(r.label).width;
         const maxV = inner - 34 * 2 - labelW - 30;
         badgeFitFont(c, r.value, 800, 34, 22, FF, maxV);
-        c.fillStyle = r.gold ? '#FDE047' : '#fff';
+        c.fillStyle = r.gold ? F30Theme.color('#FDE047') : '#fff';
         c.textAlign = 'right';
         let v = r.value;
         while (c.measureText(v).width > maxV && v.length > 2) v = v.slice(0, -2) + '…';
@@ -282,7 +282,7 @@ async function renderBadgeCanvas(d) {
         y += rh + 20;
     });
     if (d.relatives) {
-        c.font = `700 32px ${FF}`; c.fillStyle = '#FDE047';
+        c.font = `700 32px ${FF}`; c.fillStyle = F30Theme.color('#FDE047');
         y += 30; c.fillText(d.relatives, PAD, y); y += 20;
     }
     y += 20; hr(); y += 40;
@@ -295,7 +295,7 @@ async function renderBadgeCanvas(d) {
         c.fillStyle = '#fff';
         badgeRoundRect(c, PAD, y, QS + qpad * 2, QS + qpad * 2, 26); c.fill();
         const cell = QS / n;
-        c.fillStyle = '#00282A';
+        c.fillStyle = F30Theme.color('#00282A');
         for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
             if (qr.isDark(r, col)) c.fillRect(Math.floor(PAD + qpad + col * cell), Math.floor(y + qpad + r * cell), Math.ceil(cell), Math.ceil(cell));
         }
@@ -318,7 +318,7 @@ async function renderBadgeCanvas(d) {
     o.save();
     badgeRoundRect(o, 0, 0, W, H, 64); o.clip();
     const bg = o.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#003E41'); bg.addColorStop(0.55, '#00686B'); bg.addColorStop(1, '#00898E');
+    bg.addColorStop(0, F30Theme.color('#003E41')); bg.addColorStop(0.55, F30Theme.color('#00686B')); bg.addColorStop(1, F30Theme.color('#00898E'));
     o.fillStyle = bg; o.fillRect(0, 0, W, H);
     const r1 = o.createRadialGradient(W * 0.9, H * 0.12, 0, W * 0.9, H * 0.12, W * 0.6);
     r1.addColorStop(0, 'rgba(253,224,71,0.24)'); r1.addColorStop(1, 'rgba(253,224,71,0)');
@@ -328,7 +328,7 @@ async function renderBadgeCanvas(d) {
     o.fillStyle = r2; o.fillRect(0, 0, W, H);
     o.drawImage(tmp, 0, 0);
     o.restore();
-    o.strokeStyle = '#E5C158'; o.lineWidth = 6;
+    o.strokeStyle = F30Theme.color('#E5C158'); o.lineWidth = 6;
     badgeRoundRect(o, 3, 3, W - 6, H - 6, 62); o.stroke();
     return out;
 }
