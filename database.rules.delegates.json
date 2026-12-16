@@ -6,6 +6,13 @@
       "registrationOpen": {
         ".validate": "newData.isBoolean()"
       },
+      "theme": {
+        ".validate": "newData.hasChildren(['primary', 'accent', 'gold'])",
+        "primary": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-F]{6}$/)" },
+        "accent": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-F]{6}$/)" },
+        "gold": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-F]{6}$/)" },
+        "$other": { ".validate": false }
+      },
       "$other": {
         ".validate": true
       }

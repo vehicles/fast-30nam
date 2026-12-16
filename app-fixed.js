@@ -63,7 +63,7 @@ if (!FIREBASE_CONFIG_READY) {
                 const a = document.createElement('a');
                 a.href = FEEDBACK_FORM_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
                 a.textContent = 'Góp ý →';
-                a.style.cssText = 'color:#fde047;text-decoration:underline;';
+                a.style.cssText = 'color:var(--th-fde047,#fde047);text-decoration:underline;';
                 bar.appendChild(a);
             }
         } else { return; }
@@ -446,6 +446,91 @@ async function toggleRegistrationOpen() {
         alert('Không đổi được trạng thái đăng ký. Kiểm tra Rules node "config".');
     }
 }
+
+// ==================== 2c'. MÀU GIAO DIỆN (config/theme) ====================
+// BTC chọn 3 màu (chủ đạo, nút chính, màu nhấn). Lưu ở Firebase để mọi người cùng thấy.
+// Tính toán màu nằm trong theme.js (window.F30Theme).
+let savedTheme = {};
+
+function fillThemeInputs(theme) {
+    const t = Object.assign({}, F30Theme.DEFAULTS, theme);
+    ['primary', 'accent', 'gold'].forEach(k => {
+        const el = document.getElementById('theme-' + k);
+        if (el) el.value = t[k].toLowerCase();
+    });
+}
+
+function updateThemeStatusLabel() {
+    const label = document.getElementById('theme-status-label');
+    if (!label) return;
+    const same = JSON.stringify(F30Theme.normalize(F30Theme.get())) === JSON.stringify(F30Theme.normalize(Object.assign({}, F30Theme.DEFAULTS, savedTheme)));
+    label.textContent = !same ? 'Đang xem thử (chưa lưu)' : (F30Theme.isCustom() ? 'Màu tùy chỉnh' : 'Mặc định');
+    label.className = !same ? 'text-xs font-semibold text-amber-600' : 'text-xs font-semibold text-fast-textMuted';
+}
+
+function renderThemePresets() {
+    const box = document.getElementById('theme-presets');
+    if (!box || box.childElementCount) return;
+    F30Theme.PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.title = p.name;
+        b.setAttribute('aria-label', 'Bảng màu ' + p.name);
+        b.className = 'flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-fast-border hover:border-fast-primary text-xs font-semibold text-fast-textMain';
+        b.innerHTML = [p.primary, p.accent, p.gold].map(c => `<span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:${c}"></span>`).join('');
+        b.appendChild(document.createTextNode(p.name));
+        b.onclick = () => { fillThemeInputs(p); previewThemeFromInputs(); };
+        box.appendChild(b);
+    });
+}
+
+function previewThemeFromInputs() {
+    const t = {};
+    ['primary', 'accent', 'gold'].forEach(k => { t[k] = document.getElementById('theme-' + k)?.value || F30Theme.DEFAULTS[k]; });
+    F30Theme.apply(t);
+    updateThemeStatusLabel();
+}
+
+function cancelThemePreview() {
+    F30Theme.apply(savedTheme);
+    fillThemeInputs(savedTheme);
+    updateThemeStatusLabel();
+}
+
+function resetThemeToDefault() {
+    fillThemeInputs(F30Theme.DEFAULTS);
+    previewThemeFromInputs();
+}
+
+let themeSaving = false;
+async function saveTheme() {
+    if (themeSaving) return;   // chống bấm trùng
+    if (!requireAdminAuth('đổi màu giao diện')) return;
+    const t = F30Theme.normalize(F30Theme.get());
+    const isDefault = Object.keys(F30Theme.DEFAULTS).every(k => t[k] === F30Theme.DEFAULTS[k]);
+    const btn = document.getElementById('btn-save-theme');
+    themeSaving = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+    try {
+        await withDbOnline(() => db.ref('config/theme').set(isDefault ? null : t));
+        showToast(isDefault ? 'Đã trả về màu mặc định cho mọi người.' : 'Đã lưu màu giao diện cho mọi người.');
+    } catch (e) {
+        console.error(e);
+        alert('Không lưu được màu giao diện. Kiểm tra kết nối mạng hoặc Rules node "config".');
+    } finally {
+        themeSaving = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Lưu'; }
+    }
+}
+
+db.ref('config/theme').on('value', (snap) => {
+    savedTheme = F30Theme.normalize(snap.val());
+    F30Theme.apply(savedTheme);
+    fillThemeInputs(savedTheme);
+    renderThemePresets();
+    updateThemeStatusLabel();
+}, () => {});
+document.addEventListener('DOMContentLoaded', () => { renderThemePresets(); fillThemeInputs(F30Theme.get()); });
 
 // ==================== 2d. SAO LƯU DỮ LIỆU (BTC) ====================
 // Gói Spark không có backup tự động -> BTC tải file JSON định kỳ.
@@ -1224,9 +1309,9 @@ function renderTournamentView() {
                     <div class="ht-sc-count"><b>${athletes.length}</b><span>vận động viên</span></div>
                     <div class="ht-sc-stack">${seg('FHN', '#14B8A6')}${seg('FDN', '#FF6B35')}${seg('FSG', '#E5B92E')}</div>
                     <div class="ht-sc-legend">
-                        <span><i style="background:#14B8A6"></i>FHN <b>${cnt.FHN}</b></span>
-                        <span><i style="background:#FF6B35"></i>FDN <b>${cnt.FDN}</b></span>
-                        <span><i style="background:#E5B92E"></i>FSG <b>${cnt.FSG}</b></span>
+                        <span><i style="background:var(--th-14b8a6,#14B8A6)"></i>FHN <b>${cnt.FHN}</b></span>
+                        <span><i style="background:var(--th-ff6b35,#FF6B35)"></i>FDN <b>${cnt.FDN}</b></span>
+                        <span><i style="background:var(--th-e5b92e,#E5B92E)"></i>FSG <b>${cnt.FSG}</b></span>
                     </div>
                     <button type="button" onclick="event.stopPropagation(); openSportDisciplinePage(${jsArg(sport)}, false);" class="ht-sc-btn">
                         Vào trang ${escapeHTML(sport)} <span aria-hidden="true">→</span>
@@ -1786,7 +1871,7 @@ function buildDelegateBadgeCardHtml(item) {
 
     return `
         <div class="relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
-             style="background: radial-gradient(circle at 90% 12%, rgba(253, 224, 71, 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.22), transparent 45%), linear-gradient(145deg, #003E41 0%, #00686B 55%, #00898E 100%);">
+             style="background: radial-gradient(circle at 90% 12%, rgba(var(--thr-fde047,253,224,71), 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(var(--thr-ff6b35,255,107,53), 0.22), transparent 45%), linear-gradient(145deg, var(--th-003e41,#003E41) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
 
             <span hidden data-badge-marker="${escapeHTML(item.code || '')}"></span>
             <div class="px-4 sm:px-8 py-3 sm:py-3.5 bg-fast-ink/80 border-b border-fast-gold/35 flex items-center justify-between gap-2 pr-12 sm:pr-14">
@@ -4128,7 +4213,7 @@ function renderCurrentReelSlide(restartTimer = true) {
         <div class="f30-enter flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-8 md:gap-12 max-h-full">
             <div class="relative shrink-0 flex items-center justify-center f30-float">
                 <div class="pointer-events-none absolute -inset-6 sm:-inset-9 rounded-full blur-2xl opacity-90 animate-pulse"
-                     style="background: radial-gradient(circle, rgba(253, 224, 71, 0.58) 0%, rgba(0, 181, 188, 0.30) 48%, rgba(255, 107, 53, 0.16) 70%, transparent 82%);"></div>
+                     style="background: radial-gradient(circle, rgba(var(--thr-fde047,253,224,71), 0.58) 0%, rgba(var(--thr-00b5bc,0,181,188), 0.30) 48%, rgba(var(--thr-ff6b35,255,107,53), 0.16) 70%, transparent 82%);"></div>
                 <div class="pointer-events-none absolute -inset-2.5 sm:-inset-3.5 rounded-3xl sm:rounded-3xl border border-fast-sun/50 shadow-[0_0_40px_rgba(253,224,71,0.38)]"></div>
                 <div class="relative z-10 w-44 h-44 sm:w-64 sm:h-64 lg:w-80 lg:h-80 rounded-3xl sm:rounded-3xl p-1.5 sm:p-2 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-[0_18px_48px_rgba(0,0,0,0.6)]">
                     <div class="w-full h-full overflow-hidden rounded-2xl sm:rounded-3xl bg-white">
@@ -4507,7 +4592,11 @@ function renderLightboxSlide() {
     if (!item) return;
     initLightboxGestures();
     resetLightboxZoom();
-    document.getElementById('lightbox-img').src = item.src;
+    const lbImg = document.getElementById('lightbox-img');
+    lbImg.src = item.src;
+    lbImg.dataset.cur = item.src;
+    // Ảnh ấn phẩm: đổi màu theo màu chủ đạo BTC chọn
+    if (item.key && window.F30Theme) F30Theme.themedSrc(item.src).then(u => { if (lbImg.dataset.cur === item.src) lbImg.src = u; }).catch(() => {});
     document.getElementById('lightbox-title').textContent = item.title;
     document.getElementById('lightbox-desc').textContent = item.desc;
     document.getElementById('lightbox-counter').textContent = `${currentLightboxIndex + 1} / ${activeLightboxItems.length}`;
@@ -4733,7 +4822,7 @@ function renderLuckyDrawRollingFrame(person, prizeName, slotText, phase) {
     if (!frame) {
         slot.innerHTML = `
             <div id="ld-roll-frame" class="relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_20px_55px_rgba(0,40,42,0.45)] text-white text-center"
-                 style="background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.25), transparent 55%), linear-gradient(145deg, #003639 0%, #00686B 55%, #00898E 100%);">
+                 style="background: radial-gradient(circle at 50% 0%, rgba(var(--thr-fde047,253,224,71),0.25), transparent 55%), linear-gradient(145deg, var(--th-003639,#003639) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
                 <div class="px-6 py-4 bg-fast-ink/85 border-b border-fast-gold/40 flex items-center justify-between gap-3">
                     <span class="font-display font-extrabold uppercase tracking-wider text-fast-sun text-sm sm:text-xl">🎰 Đang quay ${escapeHTML(prizeName)}</span>
                     <span class="font-mono font-extrabold text-amber-200 text-sm sm:text-xl">${escapeHTML(slotText)}</span>
@@ -4797,7 +4886,7 @@ function showGrandPrizeOverlay(person, prizeName) {
     const avatarSrc = getDelegateAvatarSrc(person);
     wrap.innerHTML = `
         <div class="f30-pop relative w-full max-w-3xl text-center text-white rounded-3xl border-4 border-fast-sun shadow-[0_0_120px_rgba(253,224,71,0.55)] overflow-hidden"
-             style="background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.35), transparent 60%), linear-gradient(160deg, #00282A 0%, #00686B 60%, #00898E 100%);">
+             style="background: radial-gradient(circle at 50% 0%, rgba(var(--thr-fde047,253,224,71),0.35), transparent 60%), linear-gradient(160deg, var(--th-00282a,#00282A) 0%, var(--th-00686b,#00686B) 60%, var(--th-00898e,#00898E) 100%);">
             <button type="button" onclick="document.getElementById('grand-prize-overlay')?.remove()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-2xl leading-none" aria-label="Đóng">×</button>
             <div class="px-6 sm:px-12 py-10 sm:py-14 space-y-5">
                 <div class="font-display font-black text-xl sm:text-3xl tracking-[0.3em] text-fast-sun">🏆 ${escapeHTML(prizeName.toUpperCase())} 🏆</div>
@@ -5638,7 +5727,7 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
 
     return `
         <div class="relative rounded-3xl overflow-hidden border-2 ${frameRing} text-white text-left transition-all duration-200"
-             style="background: radial-gradient(circle at 88% 12%, rgba(253, 224, 71, 0.26), transparent 44%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.24), transparent 46%), linear-gradient(145deg, #003639 0%, #00686B 55%, #00898E 100%);">
+             style="background: radial-gradient(circle at 88% 12%, rgba(var(--thr-fde047,253,224,71), 0.26), transparent 44%), radial-gradient(circle at 12% 88%, rgba(var(--thr-ff6b35,255,107,53), 0.24), transparent 46%), linear-gradient(145deg, var(--th-003639,#003639) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
 
             <div class="px-6 sm:px-10 py-4 bg-fast-ink/85 border-b border-fast-gold/40 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
@@ -5786,7 +5875,7 @@ function buildHonorCardContentHtml(milestone, activeIdx) {
         } else {
             previewHtml = `
                 <div class="w-full h-full flex flex-col items-center justify-center p-5 text-center text-white"
-                     style="background: radial-gradient(circle at 85% 15%, rgba(253, 224, 71, 0.22), transparent 48%), linear-gradient(145deg, #003437 0%, #00585B 55%, #007276 100%);">
+                     style="background: radial-gradient(circle at 85% 15%, rgba(var(--thr-fde047,253,224,71), 0.22), transparent 48%), linear-gradient(145deg, var(--th-003437,#003437) 0%, var(--th-00585b,#00585B) 55%, var(--th-007276,#007276) 100%);">
                     <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-fast-sun mb-1.5">THẺ VINH DANH</span>
                     <div class="font-display font-extrabold text-xl sm:text-2xl text-white leading-snug line-clamp-2">${escapeHTML(activeEntry.name)}</div>
                 </div>
@@ -5949,7 +6038,7 @@ function buildHonorSlideCardHtml(entry) {
 
     return `
         <div class="f30-enter relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
-             style="background: radial-gradient(circle at 90% 12%, rgba(253, 224, 71, 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(255, 107, 53, 0.22), transparent 45%), linear-gradient(145deg, #003E41 0%, #00686B 55%, #00898E 100%);">
+             style="background: radial-gradient(circle at 90% 12%, rgba(var(--thr-fde047,253,224,71), 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(var(--thr-ff6b35,255,107,53), 0.22), transparent 45%), linear-gradient(145deg, var(--th-003e41,#003E41) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
 
             <div class="px-4 sm:px-8 py-3 bg-fast-ink/80 border-b border-fast-gold/35 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -5996,7 +6085,7 @@ function buildBlankNameHonorCardHtml(entry) {
     const years = getHonorYears(milestone);
     return `
         <div class="f30-enter relative rounded-3xl overflow-hidden border-2 border-fast-gold/80 shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
-             style="background: radial-gradient(circle at 85% 15%, rgba(253, 224, 71, 0.18), transparent 45%), linear-gradient(145deg, #003437 0%, #00585B 55%, #007276 100%);">
+             style="background: radial-gradient(circle at 85% 15%, rgba(var(--thr-fde047,253,224,71), 0.18), transparent 45%), linear-gradient(145deg, var(--th-003437,#003437) 0%, var(--th-00585b,#00585B) 55%, var(--th-007276,#007276) 100%);">
             <div class="px-5 sm:px-7 py-3 bg-fast-ink/85 border-b border-fast-gold/35 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     ${buildFast30CardLogoHtml()}
@@ -6903,7 +6992,7 @@ function openStoryReader(storyId) {
         const quoteHtml = ch.quote
             ? `
                 <blockquote class="my-4 p-6 sm:p-8 rounded-3xl text-white border-2 border-fast-gold shadow-lg space-y-2.5"
-                            style="background: linear-gradient(135deg, #004A4D 0%, #00686B 55%, #00898E 100%);">
+                            style="background: linear-gradient(135deg, var(--th-004a4d,#004A4D) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
                     <span class="inline-block px-3 py-1 rounded-full bg-white/15 border border-fast-sun/50 text-fast-sun text-xs font-extrabold uppercase tracking-wider">
                         ✨ ${escapeHTML(ch.quote.label)}
                     </span>

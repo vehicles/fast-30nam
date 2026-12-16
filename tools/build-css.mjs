@@ -37,6 +37,11 @@ css = compat(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n/g, '\n').repl
 fs.writeFileSync(output, '/* F30N — sinh tự động bởi tools/build-css.mjs, không sửa tay */\n' + css);
 console.log(`Đã ghi ${path.relative(root, output)} (${(css.length / 1024).toFixed(1)} KB, ${candidates.size} token quét)`);
 
+// Gắn biến màu cho bảng màu BTC (theme.js). Phải chạy sau mỗi lần build.
+const { execFileSync } = await import('node:child_process');
+execFileSync(process.execPath, [path.join(root, 'tools', 'themeize.js')], { stdio: 'inherit' });
+
+
 // ---------------------------------------------------------------------
 // Tương thích trình duyệt cũ (Zalo/Facebook in-app trên iOS < 16.4):
 // đổi oklch → hex, color-mix(srgb) → rgba, bỏ khối @supports lồng nhau,
