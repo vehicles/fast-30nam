@@ -25,7 +25,7 @@
     const css = `
     @keyframes f30Enter{from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
     @keyframes f30Pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
-    @keyframes f30Glow{from{box-shadow:0 0 0 0 rgba(253,224,71,.0),0 24px 70px rgba(0,0,0,.55)}to{box-shadow:0 0 60px 8px rgba(253,224,71,.55),0 24px 70px rgba(0,0,0,.55)}}
+    @keyframes f30Glow{from{box-shadow:0 0 0 0 rgba(var(--thr-fde047,253,224,71),.0),0 24px 70px rgba(0,0,0,.55)}to{box-shadow:0 0 60px 8px rgba(var(--thr-fde047,253,224,71),.55),0 24px 70px rgba(0,0,0,.55)}}
     @keyframes f30Shine{to{background-position:200% center}}
     @keyframes f30Ken{from{transform:scale(1.12)}to{transform:scale(1)}}
     @keyframes f30Letter{from{opacity:0;transform:translateY(.45em) rotate(4deg)}to{opacity:1;transform:none}}
@@ -34,14 +34,14 @@
     .f30-enter{animation:f30Enter .75s cubic-bezier(.2,.8,.2,1) both}
     .f30-pop{animation:f30Pop .85s cubic-bezier(.18,1.25,.4,1) both}
     .f30-glow{animation:f30Glow 1.4s ease-in-out infinite alternate}
-    .f30-shine{background:linear-gradient(100deg,#FDE047 0%,#FFF7CC 25%,#D4AF37 50%,#FFF7CC 75%,#FDE047 100%);background-size:200% auto;
+    .f30-shine{background:linear-gradient(100deg,var(--th-fde047,#FDE047) 0%,var(--th-fff7cc,#FFF7CC) 25%,var(--th-d4af37,#D4AF37) 50%,var(--th-fff7cc,#FFF7CC) 75%,var(--th-fde047,#FDE047) 100%);background-size:200% auto;
                -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:f30Shine 3.2s linear infinite}
     .f30-ken{animation:f30Ken 7s ease-out both}
     .f30-float{animation:f30Float 4s ease-in-out infinite}
     .f30-pulse{animation:f30Pulse 1.1s ease-in-out infinite}
     .f30-word{display:inline-block;white-space:nowrap}
     .f30-letter{display:inline-block;opacity:0;animation:f30Letter .5s cubic-bezier(.2,.8,.2,1) forwards}
-    .f30-shine .f30-letter{background:linear-gradient(100deg,#FDE047 0%,#FFF7CC 25%,#D4AF37 50%,#FFF7CC 75%,#FDE047 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    .f30-shine .f30-letter{background:linear-gradient(100deg,var(--th-fde047,#FDE047) 0%,var(--th-fff7cc,#FFF7CC) 25%,var(--th-d4af37,#D4AF37) 50%,var(--th-fff7cc,#FFF7CC) 75%,var(--th-fde047,#FDE047) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
                animation:f30Letter .5s cubic-bezier(.2,.8,.2,1) forwards,f30Shine 3.2s linear infinite}
     #f30-fx-overlay{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
     @media (prefers-reduced-motion: reduce){
