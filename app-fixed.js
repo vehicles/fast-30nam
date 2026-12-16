@@ -502,16 +502,24 @@ function resetThemeToDefault() {
     previewThemeFromInputs();
 }
 
+let themeSaving = false;
 async function saveTheme() {
+    if (themeSaving) return;   // chống bấm trùng
     if (!requireAdminAuth('đổi màu giao diện')) return;
     const t = F30Theme.normalize(F30Theme.get());
     const isDefault = Object.keys(F30Theme.DEFAULTS).every(k => t[k] === F30Theme.DEFAULTS[k]);
+    const btn = document.getElementById('btn-save-theme');
+    themeSaving = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
     try {
-        await db.ref('config/theme').set(isDefault ? null : t);
+        await withDbOnline(() => db.ref('config/theme').set(isDefault ? null : t));
         showToast(isDefault ? 'Đã trả về màu mặc định cho mọi người.' : 'Đã lưu màu giao diện cho mọi người.');
     } catch (e) {
         console.error(e);
-        alert('Không lưu được màu giao diện. Kiểm tra Rules node "config".');
+        alert('Không lưu được màu giao diện. Kiểm tra kết nối mạng hoặc Rules node "config".');
+    } finally {
+        themeSaving = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Lưu'; }
     }
 }
 
