@@ -16,8 +16,9 @@
     'use strict';
 
     const CHAT_ENDPOINT = '';          // [Cần chốt] URL hàm máy chủ gọi Claude
-    const ASSISTANT_NAME = 'Trợ lý F30N'; // [Cần chốt] tên trợ lý (đề xuất: Bạn Đồng Hành)
-    const HOTLINE = '';                // [Cần chốt] số hotline khẩn cấp của BTC
+    const ASSISTANT_NAME = 'F30N';     // tên trợ lý (anh Tuấn chốt 19/12/2026)
+    const HOTLINE = '0903 664 886';    // hotline khẩn cấp: anh Hoàng Minh Quang (Ban Chỉ đạo)
+    const HOTLINE_NAME = 'anh Hoàng Minh Quang (Ban Chỉ đạo F30N)';
     const STORE_KEY = 'f30n-chat';
     const MAX_KEEP = 40;               // số tin giữ trong phiên
     const MAX_SEND = 10;               // số tin gần nhất gửi kèm cho máy chủ
@@ -175,7 +176,7 @@
 
     function render() {
         els.log.innerHTML = '';
-        bubble('assistant', format(`Chào Anh/Chị, em là ${ASSISTANT_NAME}. Anh/Chị cần hỏi gì về chương trình F30N – Ba mươi năm đồng hành, 09–12/07/2027 tại FLC Quảng Bình?`));
+        bubble('assistant', format(`Chào Anh/Chị, em là trợ lý ${ASSISTANT_NAME}. Anh/Chị cần hỏi gì về chương trình F30N – Ba mươi năm đồng hành, 09–12/07/2027 tại FLC Quảng Bình?`));
         if (!history.length) {
             const box = document.createElement('div');
             box.className = 'fc-suggest';
@@ -207,7 +208,7 @@
 
     function sos() {
         const line = HOTLINE
-            ? `Anh/Chị gọi ngay hotline BTC: <a href="tel:${esc(HOTLINE.replace(/\s/g, ''))}"><strong>${esc(HOTLINE)}</strong></a>.`
+            ? `Anh/Chị gọi ngay hotline F30N: <a href="tel:${esc(HOTLINE.replace(/\s/g, ''))}"><strong>${esc(HOTLINE)}</strong></a> – ${esc(HOTLINE_NAME)}.`
             : 'Hotline khẩn cấp của BTC sẽ được cập nhật trước ngày sự kiện. Anh/Chị liên hệ trực tiếp đầu mối khu vực hoặc thành viên BTC gần nhất.';
         bubble('assistant fc-alert', `<p>${line}</p><p>Nếu nguy hiểm đến tính mạng, gọi ngay <a href="tel:115"><strong>115</strong></a>.</p>`);
         els.log.scrollTop = els.log.scrollHeight;
