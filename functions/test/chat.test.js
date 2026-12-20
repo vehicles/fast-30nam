@@ -59,10 +59,9 @@ function call(body, ip = '1.2.3.4') {
     let r = await call({ messages: [{ role: 'user', content: 'Khai mạc mấy giờ?' }] });
     assert.strictEqual(r.code, 200, JSON.stringify(r));
     assert.match(r.body.reply, /15:00/);
-    assert.strictEqual(lastBody.model, 'claude-opus-5-5');
+    assert.strictEqual(lastBody.model, 'claude-haiku-5-5');
     assert.strictEqual(lastBody.output_config.effort, 'low');
-    assert.strictEqual(lastBody.fallbacks, 'default');
-    assert.match(lastHeaders['anthropic-beta'], /server-side-fallback-2026-07-01/);
+    assert.strictEqual(lastBody.fallbacks, undefined);
     assert.strictEqual(lastBody.system[0].cache_control.type, 'ephemeral');
     assert.match(lastBody.system[0].text, /Hoàng Minh Quang/);
     assert.match(lastBody.system[0].text, /Gala Dinner/);

@@ -47,7 +47,7 @@ Mở web, bấm nút chat, hỏi "Lễ khai mạc mấy giờ?". Nếu báo "Tr�
 
 | Việc | Ở đâu |
 |---|---|
-| Đổi mô hình Claude (mặc định `claude-opus-5-5`; rẻ hơn: `claude-sonnet-5-5`, `claude-haiku-5-5`) | `CLAUDE_MODEL` trong `functions/index.js`, rồi deploy lại |
+| Đổi mô hình Claude (đang dùng `claude-haiku-5-5`; mạnh hơn: `claude-sonnet-5-5`, `claude-opus-5-5`) | `CLAUDE_MODEL` trong `functions/index.js`, rồi deploy lại |
 | Hạn mức: 30 câu/người/ngày, 3.000 câu/ngày toàn hệ thống | `DAILY_LIMIT`, `GLOBAL_DAILY_LIMIT` trong `functions/index.js` |
 | Thêm thông tin đã chốt (hạn đăng ký, thể lệ…) | Sửa `functions/knowledge-extra.md`, deploy lại |
 | Chương trình, Cẩm nang, Địa điểm, BCĐ thay đổi trên web | Chỉ cần deploy lại (dữ liệu nền tự sinh lại từ `index.html`) |

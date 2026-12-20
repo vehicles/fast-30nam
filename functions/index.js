@@ -28,7 +28,7 @@ const Anthropic = AnthropicModule.default || AnthropicModule;
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 
 // ----- Cấu hình (BTC chốt) -----
-const CLAUDE_MODEL = 'claude-opus-5-5'; // đổi sang 'claude-sonnet-5-5' hoặc 'claude-haiku-5-5' nếu muốn giảm chi phí
+const CLAUDE_MODEL = 'claude-haiku-5-5'; // anh Tuấn chốt Haiku 20/12/2026 (rẻ nhất). Haiku không có fallback phía máy chủ.
 const MAX_OUTPUT_TOKENS = 1024;
 const DAILY_LIMIT = 30;           // câu hỏi / người / ngày
 const GLOBAL_DAILY_LIMIT = 3000;  // câu hỏi / toàn hệ thống / ngày
@@ -110,14 +110,12 @@ function cleanMessages(raw) {
 }
 
 async function askClaude(messages) {
-    const response = await getClient().beta.messages.create({
+    const response = await getClient().messages.create({
         model: CLAUDE_MODEL,
         max_tokens: MAX_OUTPUT_TOKENS,
         output_config: { effort: 'low' },
         system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
         messages,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
     });
     if (response.stop_reason === 'refusal') {
         return 'Xin lỗi Anh/Chị, em chưa thể trả lời câu hỏi này. Anh/Chị vui lòng hỏi về chương trình F30N hoặc liên hệ Ban Chỉ đạo.';
