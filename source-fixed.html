@@ -35,7 +35,7 @@
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
     <script src="theme.js?v=20261216-1"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261219-1">
+    <link rel="stylesheet" href="style.css?v=20261220-1">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -264,82 +264,99 @@
 
 
 
-            <!-- A3. TỔNG QUAN CHƯƠNG TRÌNH 4N3Đ & GALA: dòng thời gian 4 ngày, cùng kiểu "5 dấu ấn" -->
-            <section id="chuong-trinh-preview" class="da-plain relative overflow-hidden py-16 sm:py-20 bg-fast-lightBg/50 border-y border-fast-border text-fast-textMain" data-num="none">
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-                        <span class="inline-block px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/40 text-fast-dark text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Lịch trình 4 ngày 3 đêm</span>
-                        <h2 class="da-title font-display font-black text-fast-dark text-3xl sm:text-5xl leading-tight mb-4">Tổng quan <span class="da-gold">chương trình sự kiện</span></h2>
+            <!-- A3. TỔNG QUAN CHƯƠNG TRÌNH 4N3Đ & GALA: 4 thẻ ngày cùng kiểu thẻ "Cẩm nang" (đầu thẻ màu + danh sách mốc giờ) -->
+            <section id="chuong-trinh-preview" class="py-16 sm:py-20 bg-fast-body border-y border-fast-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                    <div class="text-center max-w-3xl mx-auto space-y-3">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/30 text-fast-dark text-xs font-extrabold uppercase tracking-[0.2em]">
+                            <i data-lucide="calendar-days" class="w-4 h-4"></i> Lịch trình 4 ngày 3 đêm
+                        </span>
+                        <h2 class="font-display font-black text-3xl sm:text-4xl text-fast-dark leading-tight">Tổng quan <span class="text-fast-primary">chương trình sự kiện</span></h2>
                         <p class="text-fast-textMuted text-base sm:text-lg">09 – 12/07/2027 · FLC Quảng Bình</p>
                     </div>
-                    <ol class="da-track da-4">
-                        <svg class="da-wave" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C80,0 170,60 250,30 S420,0 500,30 S670,60 750,30 S920,0 1000,30"/></svg>
-                        <li class="da-step da-up" style="--ac:var(--th-5eead4,#5EEAD4);--i:1">
-                            <div class="da-node da-node-day"><span class="da-date">09<small>/07</small></span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="plane-landing" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Ngày 1 · 09/07</span>
-                                <h3>Hội Ngộ &amp; Khai Mạc</h3>
-                                <ul>
-                                    <li><b>08:00 – 11:30</b>Đón đoàn 3 miền (FHN, FDN, FSG) về FLC Quảng Bình &amp; nhận Welcome Kit.</li>
-                                    <li><b>12:00 – 14:00</b>Ăn trưa, nhận phòng &amp; nghỉ ngơi.</li>
-                                    <li><b>15:00 – 21:30</b>Lễ khai mạc FAST 30 Năm, bốc thăm chia bảng thể thao &amp; tiệc chào mừng tối.</li>
-                                </ul>
-                            </article>
-                        </li>
-                        <li class="da-step da-down" style="--ac:var(--th-ff8a5c,#FF8A5C);--i:2">
-                            <div class="da-node da-node-day"><span class="da-date">10<small>/07</small></span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="trophy" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Ngày 2 · 10/07 · Hội thao</span>
-                                <h3>Thi Đấu Thể Thao &amp; Team Building</h3>
-                                <ul>
-                                    <li><b>06:30 – 11:30</b>Thi đấu Chạy bộ, Pickleball, Bóng đá, Cầu lông &amp; Bơi lội.</li>
-                                    <li><b>14:00 – 17:30</b>Tứ kết/bán kết thể thao, Team Building bãi biển Hải Ninh &amp; tự do khám phá resort.</li>
-                                    <li><b>18:30 – 21:30</b>Ăn tối theo đoàn &amp; sinh hoạt gắn kết 3 miền.</li>
-                                </ul>
-                            </article>
-                        </li>
-                        <li class="da-step da-up da-is-gala" style="--ac:var(--th-fde047,#FDE047);--i:3">
-                            <div class="da-node da-node-day"><span class="da-gala-tag">Gala</span><span class="da-date">11<small>/07</small></span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Ngày 3 · 11/07 · Gala</span>
-                                <h3>Chung Kết, Đại Lễ &amp; Gala</h3>
-                                <ul>
-                                    <li><b>07:30 – 11:30</b>Tham quan Di sản Thiên nhiên Thế giới Phong Nha – Kẻ Bàng &amp; chung kết các môn thể thao.</li>
-                                    <li><b>12:00 – 17:00</b>Ăn trưa, nghỉ ngơi &amp; chuẩn bị trang phục Gala.</li>
-                                    <li><b>18:00 – 22:00</b><span class="da-hl">Đêm Gala Dinner 30 Năm</span>, vinh danh &amp; Vòng quay Lucky Draw.</li>
-                                </ul>
-                            </article>
-                        </li>
-                        <li class="da-step da-down" style="--ac:var(--th-5eead4,#5EEAD4);--i:4">
-                            <div class="da-node da-node-day"><span class="da-date">12<small>/07</small></span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="plane-takeoff" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Ngày 4 · 12/07</span>
-                                <h3>Nghỉ Dưỡng &amp; Tiễn Đoàn</h3>
-                                <ul>
-                                    <li><b>07:00 – 10:30</b>Ăn sáng, thư giãn tại FLC Quảng Bình &amp; làm thủ tục trả phòng.</li>
-                                    <li><b>11:30 – 13:30</b>Bữa trưa chia tay ấm cúng.</li>
-                                    <li><b>13:30 – 15:30</b>Xe BTC tiễn đoàn ra sân bay/ga trở về FHN, FDN, FSG.</li>
-                                </ul>
-                            </article>
-                        </li>
+
+                    <!-- Thanh tiến trình 4 ngày (chỉ để định hướng, mỗi chấm là 1 ngày) -->
+                    <ol class="ct-strip" aria-hidden="true">
+                        <li><span class="ct-dot">1</span><b>09/07</b><small>Hội ngộ</small></li>
+                        <li><span class="ct-dot">2</span><b>10/07</b><small>Hội thao</small></li>
+                        <li class="ct-strip-gala"><span class="ct-dot"><i data-lucide="sparkles" class="w-4 h-4"></i></span><b>11/07</b><small>Gala</small></li>
+                        <li><span class="ct-dot">4</span><b>12/07</b><small>Tiễn đoàn</small></li>
                     </ol>
 
-                    <div class="da-gala">
-                        <div class="space-y-2 max-w-2xl">
-                            <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-extrabold uppercase tracking-wider">Đêm Hội Trọng Tâm · 18:00 Ngày 11/07/2027</span>
-                            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white">GALA DINNER 30 NĂM: <span class="da-gold">"AM HIỂU NGHIỆP VỤ, TẬN TÂM ĐỒNG HÀNH"</span></h3>
-                            <p class="text-sm sm:text-base text-white/90">FLC Quang Binh Beach &amp; Golf Resort — Đại tiệc kỷ niệm 30 năm thành lập FAST, vinh danh các tập thể/cá nhân và bốc thăm may mắn.</p>
+                    <div class="ct-grid">
+                        <article class="cn-card ct-day">
+                            <div class="cn-head cn-teal">
+                                <span class="ct-date"><b>09</b>/07</span>
+                                <div>
+                                    <span class="cn-kicker">Ngày 1 · Thứ Sáu</span>
+                                    <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug">Hội Ngộ &amp; Khai Mạc</h3>
+                                </div>
+                            </div>
+                            <ul class="ct-list">
+                                <li><span class="ct-time">08:00 – 11:30</span><p>Đón đoàn 3 miền (FHN, FDN, FSG) về FLC Quảng Bình &amp; nhận Welcome Kit.</p></li>
+                                <li><span class="ct-time">12:00 – 14:00</span><p>Ăn trưa, nhận phòng &amp; nghỉ ngơi.</p></li>
+                                <li><span class="ct-time">15:00 – 21:30</span><p>Lễ khai mạc FAST 30 Năm, bốc thăm chia bảng thể thao &amp; tiệc chào mừng tối.</p></li>
+                            </ul>
+                        </article>
+
+                        <article class="cn-card ct-day">
+                            <div class="cn-head cn-teal">
+                                <span class="ct-date"><b>10</b>/07</span>
+                                <div>
+                                    <span class="cn-kicker">Ngày 2 · Hội thao</span>
+                                    <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug">Thi Đấu Thể Thao &amp; Team Building</h3>
+                                </div>
+                            </div>
+                            <ul class="ct-list">
+                                <li><span class="ct-time">06:30 – 11:30</span><p>Thi đấu Chạy bộ, Pickleball, Bóng đá, Cầu lông &amp; Bơi lội.</p></li>
+                                <li><span class="ct-time">14:00 – 17:30</span><p>Tứ kết/bán kết thể thao, Team Building bãi biển Hải Ninh &amp; tự do khám phá resort.</p></li>
+                                <li><span class="ct-time">18:30 – 21:30</span><p>Ăn tối theo đoàn &amp; sinh hoạt gắn kết 3 miền.</p></li>
+                            </ul>
+                            <button type="button" onclick="switchPageView('tournament')" class="ct-link"><span>Xem Hội thao</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                        </article>
+
+                        <article class="cn-card ct-day ct-gala">
+                            <div class="cn-head ct-head-gala">
+                                <span class="ct-date"><b>11</b>/07</span>
+                                <div>
+                                    <span class="cn-kicker">Ngày 3 · Đêm Gala</span>
+                                    <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug">Chung Kết, Đại Lễ &amp; Gala</h3>
+                                </div>
+                            </div>
+                            <ul class="ct-list">
+                                <li><span class="ct-time">07:30 – 11:30</span><p>Tham quan Di sản Thiên nhiên Thế giới Phong Nha – Kẻ Bàng &amp; chung kết các môn thể thao.</p></li>
+                                <li><span class="ct-time">12:00 – 17:00</span><p>Ăn trưa, nghỉ ngơi &amp; chuẩn bị trang phục Gala.</p></li>
+                                <li class="ct-hl"><span class="ct-time">18:00 – 22:00</span><p><strong>Đêm Gala Dinner 30 Năm</strong>, vinh danh &amp; Vòng quay Lucky Draw.</p></li>
+                            </ul>
+                        </article>
+
+                        <article class="cn-card ct-day">
+                            <div class="cn-head cn-teal">
+                                <span class="ct-date"><b>12</b>/07</span>
+                                <div>
+                                    <span class="cn-kicker">Ngày 4 · Thứ Hai</span>
+                                    <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug">Nghỉ Dưỡng &amp; Tiễn Đoàn</h3>
+                                </div>
+                            </div>
+                            <ul class="ct-list">
+                                <li><span class="ct-time">07:00 – 10:30</span><p>Ăn sáng, thư giãn tại FLC Quảng Bình &amp; làm thủ tục trả phòng.</p></li>
+                                <li><span class="ct-time">11:30 – 13:30</span><p>Bữa trưa chia tay ấm cúng.</p></li>
+                                <li><span class="ct-time">13:30 – 15:30</span><p>Xe BTC tiễn đoàn ra sân bay/ga trở về FHN, FDN, FSG.</p></li>
+                            </ul>
+                        </article>
+                    </div>
+
+                    <!-- Băng Gala: cùng nền teal đậm + viền vàng, nút dùng lớp .btn chung -->
+                    <div class="ct-banner">
+                        <span class="cn-head-ic ct-banner-ic"><i data-lucide="sparkles" class="w-6 h-6"></i></span>
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <span class="cn-kicker text-amber-200">Đêm hội trọng tâm · 18:00 ngày 11/07/2027</span>
+                            <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white leading-snug">Gala Dinner 30 Năm: <span class="text-fast-sun">“Am hiểu nghiệp vụ, tận tâm đồng hành”</span></h3>
+                            <p class="text-sm text-white/85">FLC Quang Binh Beach &amp; Golf Resort — đại tiệc kỷ niệm 30 năm thành lập FAST, vinh danh tập thể/cá nhân và bốc thăm may mắn.</p>
                         </div>
-                        <div class="flex flex-wrap gap-3 shrink-0">
-                            <button type="button" onclick="switchPageView('program')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl btn-fast-orange font-display font-bold text-sm shadow-md">
-                                <span>Xem lịch trình chi tiết 4 ngày</span>
-                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                            </button>
-                        </div>
+                        <button type="button" onclick="switchPageView('program')" class="btn btn-primary shrink-0">
+                            <span>Lịch trình chi tiết</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
                     </div>
                 </div>
             </section>
