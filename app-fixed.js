@@ -4756,12 +4756,6 @@ function syncSelectedPrizePill() {
     if (box) {
         const dots = Array.from({ length: max }, (_, i) =>
             `<span class="ld-dot ${i < drawn ? 'is-on' : ''} ${i === drawn && !full ? 'is-next' : ''}"></span>`).join('');
-        // Thanh chọn hạng giải: bấm thẳng vào giải (thay cho nút ‹ ›); vẫn đổi được bằng phím ← →
-        const rail = order.map((n, i) => {
-            const st = i === idx ? 'is-cur' : (ldPrizeLeft(n) === 0 ? 'is-done' : '');
-            return `<button type="button" class="ld-rail-chip ${st}" onclick="selectPrizeCard(${jsArg(n)})" ${isDrawing ? 'disabled' : ''} aria-pressed="${i === idx}">
-                <b>${escapeHTML(String(n).replace(/^Giải\s+/, ''))}</b><small>${prizeCounts[n] || 0}/${prizeConfig[n].max}</small></button>`;
-        }).join('');
         const status = full
             ? (next ? `✅ Đã trao đủ · Tiếp theo: <b>${escapeHTML(next)}</b>` : '🎉 Đã trao hết 28 giải')
             : `Suất <b>${drawn + 1}</b> / ${max} · còn ${max - drawn} suất`;
@@ -4774,9 +4768,14 @@ function syncSelectedPrizePill() {
                     <div class="ld-ps-status">${status}</div>
                 </div>
             </div>
-            <div class="ld-rail" role="group" aria-label="Chọn hạng giải">${rail}</div>`;
+            <div class="ld-ps-hint">Bấm vào hạng giải ở Bảng vàng bên dưới để đổi giải · phím ← →</div>`;
     }
-    document.querySelectorAll('[id^="history-card-"]').forEach(c => c.classList.toggle('is-cur', c.id === `history-card-${currentPrize}`));
+    document.querySelectorAll('[id^="history-card-"]').forEach(c => {
+        const cur = c.id === `history-card-${currentPrize}`;
+        c.classList.toggle('is-cur', cur);
+        c.classList.toggle('is-locked', !!isDrawing);
+        c.setAttribute('aria-pressed', String(cur));
+    });
     const btn = document.getElementById('btn-start-draw');
     const lbl = btn && btn.querySelector('span');
     if (lbl && !isDrawing) lbl.textContent = full ? (next ? `Sang ${next} ›` : 'Đã trao hết giải') : `Quay ${currentPrize}`;
@@ -4788,6 +4787,16 @@ function stepPrize(dir) {
     const i = order.indexOf(currentPrize) + dir;
     if (i < 0 || i >= order.length) return;
     selectPrizeCard(order[i]);
+}
+
+// Bấm thẻ giải ở Bảng vàng: chọn giải rồi cuộn lên sân khấu quay
+function pickPrizeFromBoard(prizeName) {
+    if (isDrawing || !prizeConfig[prizeName]) return;
+    selectPrizeCard(prizeName);
+    const panel = document.querySelector('#luckydraw-view .ld-stage-panel');
+    if (panel && panel.getBoundingClientRect().top < 0) {
+        panel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
 }
 
 function selectPrizeCard(prizeName) {
@@ -5083,7 +5092,7 @@ function updateWinnerHistoryUI() {
                     ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" aria-label="Xóa riêng kết quả này" class="ld-seat-x">✕</button>`
                     : '';
                 return `
-                    <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="ld-seat is-won">
+                    <div onclick="event.stopPropagation(); openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="ld-seat is-won">
                         <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name || '')}" class="ld-seat-av">
                         <span class="ld-seat-txt"><b>${escapeHTML(w.name || '')}</b><small>${escapeHTML(w.code || '—')} · ${escapeHTML(getMemberBranch(w))}</small></span>
                         ${removeBtn}
@@ -5117,7 +5126,7 @@ function resetLuckyDraw() {
                     FAST30-XXXX
                 </div>
                 <h3 id="draw-winner-name" class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white">Sẵn sàng quay số</h3>
-                <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Chọn hạng giải phía trên rồi bấm "Bắt đầu quay số"</p>
+                <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Bấm vào hạng giải ở Bảng vàng rồi bấm "Bắt đầu quay số"</p>
             </div>
         `;
     }

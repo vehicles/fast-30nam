@@ -35,7 +35,7 @@
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
     <script src="theme.js?v=20261216-1"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261221-1">
+    <link rel="stylesheet" href="style.css?v=20261221-2">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -1113,7 +1113,7 @@
                                 FAST30-XXXX
                             </div>
                             <h3 id="draw-winner-name" class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white">Sẵn sàng quay số</h3>
-                            <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Chọn hạng giải ở thanh phía trên rồi bấm "Bắt đầu quay số"</p>
+                            <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Bấm vào hạng giải ở Bảng vàng rồi bấm "Bắt đầu quay số"</p>
                         </div>
                     </div>
 
@@ -1136,7 +1136,7 @@
                         <div class="flex items-center gap-3">
                             <span class="cn-head-ic ld-board-ic"><i data-lucide="trophy" class="w-6 h-6"></i></span>
                             <div>
-                                <span class="cn-kicker text-amber-200">7 hạng giải · 28 suất</span>
+                                <span class="cn-kicker text-amber-200">7 hạng giải · 28 suất · bấm vào giải để chọn quay</span>
                                 <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Bảng vàng trúng thưởng</h3>
                             </div>
                         </div>
@@ -1148,7 +1148,7 @@
                     </div>
                     <!-- Bục vinh danh: Nhì · NHẤT · Ba (Nhất ở giữa, cao nhất) -->
                     <div class="ld-podium" id="winner-cards-grid">
-                        <article class="ld-card ld-pod ld-card-top ld-pod-2" id="history-card-Giải Nhì">
+                        <article class="ld-card ld-pod ld-card-top ld-pod-2" id="history-card-Giải Nhì" role="button" tabindex="0" aria-pressed="false" onclick="pickPrizeFromBoard('Giải Nhì')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickPrizeFromBoard('Giải Nhì')}">
                             <div class="cn-head ld-head-gold ld-head">
                                 <span class="cn-head-ic"><i data-lucide="award" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -1159,7 +1159,7 @@
                             </div>
                             <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div></div>
                         </article>
-                        <article class="ld-card ld-pod ld-card-vip ld-pod-1" id="history-card-Giải Nhất">
+                        <article class="ld-card ld-pod ld-card-vip ld-pod-1" id="history-card-Giải Nhất" role="button" tabindex="0" aria-pressed="false" onclick="pickPrizeFromBoard('Giải Nhất')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickPrizeFromBoard('Giải Nhất')}">
                             <div class="cn-head ld-head-gold ld-head">
                                 <span class="cn-head-ic"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -1170,7 +1170,7 @@
                             </div>
                             <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div></div>
                         </article>
-                        <article class="ld-card ld-pod ld-card-top ld-pod-3" id="history-card-Giải Ba">
+                        <article class="ld-card ld-pod ld-card-top ld-pod-3" id="history-card-Giải Ba" role="button" tabindex="0" aria-pressed="false" onclick="pickPrizeFromBoard('Giải Ba')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickPrizeFromBoard('Giải Ba')}">
                             <div class="cn-head ld-head-gold ld-head">
                                 <span class="cn-head-ic"><i data-lucide="award" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -1185,7 +1185,7 @@
 
                     <!-- Giải Tư → Giải Bảy: mỗi giải một hàng, mỗi suất một ô (ô trống = suất chưa quay) -->
                     <div class="ld-tiers">
-                        <article class="ld-card ld-tier" id="history-card-Giải Tư">
+                        <article class="ld-card ld-tier" id="history-card-Giải Tư" role="button" tabindex="0" aria-pressed="false" onclick="pickPrizeFromBoard('Giải Tư')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickPrizeFromBoard('Giải Tư')}">
                             <div class="cn-head cn-teal ld-head">
                                 <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -1196,7 +1196,7 @@
                             </div>
                             <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">4</span><span class="ld-seat-txt"><b>Suất 4</b><small>Chưa quay</small></span></div></div>
                         </article>
-                        <article class="ld-card ld-tier" id="history-card-Giải Năm">
+                        <article class="ld-card ld-tier" id="history-card-Giải Năm" role="button" tabindex="0" aria-pressed="false" onclick="pickPrizeFromBoard('Giải Năm')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickPrizeFromBoard('Giải Năm')}">
                             <div class="cn-head cn-teal ld-head">
                                 <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -1207,7 +1207,7 @@
                             </div>
                             <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">4</span><span class="ld-seat-txt"><b>Suất 4</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">5</span><span class="ld-seat-txt"><b>Suất 5</b><small>Chưa quay</small></span></div></div>
                         </article>
-                        <article class="ld-card ld-tier" id="history-card-Giải Sáu">
+                        <article class="ld-card ld-tier" id="history-card-Giải Sáu" role="button" tabindex="0" aria-pressed="false" onclick="pickPrizeFromBoard('Giải Sáu')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickPrizeFromBoard('Giải Sáu')}">
                             <div class="cn-head cn-teal ld-head">
                                 <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -1218,7 +1218,7 @@
                             </div>
                             <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">4</span><span class="ld-seat-txt"><b>Suất 4</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">5</span><span class="ld-seat-txt"><b>Suất 5</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">6</span><span class="ld-seat-txt"><b>Suất 6</b><small>Chưa quay</small></span></div></div>
                         </article>
-                        <article class="ld-card ld-tier" id="history-card-Giải Bảy">
+                        <article class="ld-card ld-tier" id="history-card-Giải Bảy" role="button" tabindex="0" aria-pressed="false" onclick="pickPrizeFromBoard('Giải Bảy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickPrizeFromBoard('Giải Bảy')}">
                             <div class="cn-head cn-teal ld-head">
                                 <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -2706,7 +2706,7 @@
     <script src="fx.js?v=20261216-1"></script>
     <script src="f30-stage.js?v=20261216-1"></script>
     <script src="hoithao-formats.js?v=20261216-1"></script>
-    <script src="app-fixed.js?v=20261221-1"></script>
+    <script src="app-fixed.js?v=20261221-2"></script>
     <script src="extras.js?v=20261216-1"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>
