@@ -4776,6 +4776,7 @@ function syncSelectedPrizePill() {
             </div>
             <div class="ld-ladder" aria-hidden="true">${ladder}</div>`;
     }
+    document.querySelectorAll('[id^="history-card-"]').forEach(c => c.classList.toggle('is-cur', c.id === `history-card-${currentPrize}`));
     const btn = document.getElementById('btn-start-draw');
     const lbl = btn && btn.querySelector('span');
     if (lbl && !isDrawing) lbl.textContent = full ? (next ? `Sang ${next} ›` : 'Đã trao hết giải') : `Quay ${currentPrize}`;
@@ -5074,26 +5075,25 @@ function updateWinnerHistoryUI() {
         const listEl = card.querySelector('.winners-list-container');
         if (badge) badge.textContent = `${winners.length}/${prizeConfig[prizeName].max} suất`;
         if (listEl) {
-            listEl.innerHTML = winners.length === 0
-                ? `<div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div>`
-                : winners.map(w => {
-                    const keyOrCode = String(w.firebaseKey || w.id || w.code || '');
-                    const removeBtn = isAdminLoggedIn
-                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" aria-label="Xóa riêng kết quả này" class="px-2 py-1 rounded-xl bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
-                        : '';
-                    return `
-                        <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="cursor-pointer p-2.5 rounded-2xl bg-fast-ink/75 hover:bg-fast-ink border border-fast-sun/35 flex items-center justify-between gap-2 text-xs transition">
-                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name)}" class="w-9 h-9 rounded-xl object-cover border border-fast-sun/60 bg-white shrink-0">
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-white truncate">${escapeHTML(w.name)}</div>
-                                    <div class="font-mono text-xs text-fast-sun truncate">${escapeHTML(w.code || '—')} · ${escapeHTML(getMemberBranch(w))}</div>
-                                </div>
-                            </div>
-                            ${removeBtn}
-                        </div>
-                    `;
-                }).join('');
+            // Mỗi suất một ô: suất đã quay hiện người trúng, suất chưa quay hiện ô trống "Suất n"
+            const max = prizeConfig[prizeName].max;
+            const filled = winners.map(w => {
+                const keyOrCode = String(w.firebaseKey || w.id || w.code || '');
+                const removeBtn = isAdminLoggedIn
+                    ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" aria-label="Xóa riêng kết quả này" class="ld-seat-x">✕</button>`
+                    : '';
+                return `
+                    <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="ld-seat is-won">
+                        <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name || '')}" class="ld-seat-av">
+                        <span class="ld-seat-txt"><b>${escapeHTML(w.name || '')}</b><small>${escapeHTML(w.code || '—')} · ${escapeHTML(getMemberBranch(w))}</small></span>
+                        ${removeBtn}
+                    </div>`;
+            });
+            const empty = Array.from({ length: Math.max(0, max - winners.length) }, (_, i) => {
+                const n = winners.length + i + 1;
+                return `<div class="ld-seat is-empty"><span class="ld-seat-av">${n}</span><span class="ld-seat-txt"><b>Suất ${n}</b><small>Chưa quay</small></span></div>`;
+            });
+            listEl.innerHTML = filled.concat(empty).join('');
         }
     });
     const overall = document.getElementById('overall-winner-count');

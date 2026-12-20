@@ -35,7 +35,7 @@
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
     <script src="theme.js?v=20261216-1"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261220-3">
+    <link rel="stylesheet" href="style.css?v=20261220-4">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -1146,64 +1146,9 @@
                             <span id="overall-winner-count" class="ld-chip ld-chip-lg">Tổng đã trao: 0 / 28 giải</span>
                         </div>
                     </div>
-
-                    <div class="ld-grid" id="winner-cards-grid">
-                        <article class="ld-card" id="history-card-Giải Bảy">
-                            <div class="cn-head cn-teal ld-head">
-                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
-                                <div class="flex-1 min-w-0">
-                                    <span class="cn-kicker">Hạng 7</span>
-                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Bảy</h4>
-                                </div>
-                                <span class="ld-chip slot-badge">0/7 suất</span>
-                            </div>
-                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </article>
-                        <article class="ld-card" id="history-card-Giải Sáu">
-                            <div class="cn-head cn-teal ld-head">
-                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
-                                <div class="flex-1 min-w-0">
-                                    <span class="cn-kicker">Hạng 6</span>
-                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Sáu</h4>
-                                </div>
-                                <span class="ld-chip slot-badge">0/6 suất</span>
-                            </div>
-                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </article>
-                        <article class="ld-card" id="history-card-Giải Năm">
-                            <div class="cn-head cn-teal ld-head">
-                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
-                                <div class="flex-1 min-w-0">
-                                    <span class="cn-kicker">Hạng 5</span>
-                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Năm</h4>
-                                </div>
-                                <span class="ld-chip slot-badge">0/5 suất</span>
-                            </div>
-                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </article>
-                        <article class="ld-card" id="history-card-Giải Tư">
-                            <div class="cn-head cn-teal ld-head">
-                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
-                                <div class="flex-1 min-w-0">
-                                    <span class="cn-kicker">Hạng 4</span>
-                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Tư</h4>
-                                </div>
-                                <span class="ld-chip slot-badge">0/4 suất</span>
-                            </div>
-                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </article>
-                        <article class="ld-card ld-card-top" id="history-card-Giải Ba">
-                            <div class="cn-head ld-head-gold ld-head">
-                                <span class="cn-head-ic"><i data-lucide="award" class="w-5 h-5"></i></span>
-                                <div class="flex-1 min-w-0">
-                                    <span class="cn-kicker">Hạng 3</span>
-                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Ba</h4>
-                                </div>
-                                <span class="ld-chip slot-badge">0/3 suất</span>
-                            </div>
-                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </article>
-                        <article class="ld-card ld-card-top" id="history-card-Giải Nhì">
+                    <!-- Bục vinh danh: Nhì · NHẤT · Ba (Nhất ở giữa, cao nhất) -->
+                    <div class="ld-podium" id="winner-cards-grid">
+                        <article class="ld-card ld-pod ld-card-top ld-pod-2" id="history-card-Giải Nhì">
                             <div class="cn-head ld-head-gold ld-head">
                                 <span class="cn-head-ic"><i data-lucide="award" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
@@ -1212,18 +1157,77 @@
                                 </div>
                                 <span class="ld-chip slot-badge">0/2 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
+                            <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div></div>
                         </article>
-                        <article class="ld-card ld-card-top ld-card-vip" id="history-card-Giải Nhất">
+                        <article class="ld-card ld-pod ld-card-vip ld-pod-1" id="history-card-Giải Nhất">
                             <div class="cn-head ld-head-gold ld-head">
                                 <span class="cn-head-ic"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
                                 <div class="flex-1 min-w-0">
-                                    <span class="cn-kicker">Hạng 1</span>
+                                    <span class="cn-kicker">Hạng 1 · Đặc biệt</span>
                                     <h4 class="font-display font-extrabold text-lg leading-snug">Giải Nhất VIP</h4>
                                 </div>
                                 <span class="ld-chip slot-badge">0/1 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có CBNV trúng giải</div></div>
+                            <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div></div>
+                        </article>
+                        <article class="ld-card ld-pod ld-card-top ld-pod-3" id="history-card-Giải Ba">
+                            <div class="cn-head ld-head-gold ld-head">
+                                <span class="cn-head-ic"><i data-lucide="award" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 3</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Ba</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/3 suất</span>
+                            </div>
+                            <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div></div>
+                        </article>
+                    </div>
+
+                    <!-- Giải Tư → Giải Bảy: mỗi giải một hàng, mỗi suất một ô (ô trống = suất chưa quay) -->
+                    <div class="ld-tiers">
+                        <article class="ld-card ld-tier" id="history-card-Giải Tư">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 4</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Tư</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/4 suất</span>
+                            </div>
+                            <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">4</span><span class="ld-seat-txt"><b>Suất 4</b><small>Chưa quay</small></span></div></div>
+                        </article>
+                        <article class="ld-card ld-tier" id="history-card-Giải Năm">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 5</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Năm</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/5 suất</span>
+                            </div>
+                            <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">4</span><span class="ld-seat-txt"><b>Suất 4</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">5</span><span class="ld-seat-txt"><b>Suất 5</b><small>Chưa quay</small></span></div></div>
+                        </article>
+                        <article class="ld-card ld-tier" id="history-card-Giải Sáu">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 6</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Sáu</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/6 suất</span>
+                            </div>
+                            <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">4</span><span class="ld-seat-txt"><b>Suất 4</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">5</span><span class="ld-seat-txt"><b>Suất 5</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">6</span><span class="ld-seat-txt"><b>Suất 6</b><small>Chưa quay</small></span></div></div>
+                        </article>
+                        <article class="ld-card ld-tier" id="history-card-Giải Bảy">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 7</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Bảy</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/7 suất</span>
+                            </div>
+                            <div class="winners-list-container ld-seats"><div class="ld-seat is-empty"><span class="ld-seat-av">1</span><span class="ld-seat-txt"><b>Suất 1</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">2</span><span class="ld-seat-txt"><b>Suất 2</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">3</span><span class="ld-seat-txt"><b>Suất 3</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">4</span><span class="ld-seat-txt"><b>Suất 4</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">5</span><span class="ld-seat-txt"><b>Suất 5</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">6</span><span class="ld-seat-txt"><b>Suất 6</b><small>Chưa quay</small></span></div><div class="ld-seat is-empty"><span class="ld-seat-av">7</span><span class="ld-seat-txt"><b>Suất 7</b><small>Chưa quay</small></span></div></div>
                         </article>
                     </div>
                 </div>
@@ -2702,7 +2706,7 @@
     <script src="fx.js?v=20261216-1"></script>
     <script src="f30-stage.js?v=20261216-1"></script>
     <script src="hoithao-formats.js?v=20261216-1"></script>
-    <script src="app-fixed.js?v=20261216-1"></script>
+    <script src="app-fixed.js?v=20261220-1"></script>
     <script src="extras.js?v=20261216-1"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>

@@ -221,9 +221,6 @@ html.fc-open #f30n-chat-fab { display: none; }
 .ld-board-ic{color:var(--th-fde047,#FDE047)}
 .ld-chip{flex:none;display:inline-flex;align-items:center;font:800 12px/1.4 'Plus Jakarta Sans',sans-serif;padding:.2rem .65rem;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;white-space:nowrap}
 .ld-chip-lg{padding:.4rem .9rem;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
-.ld-grid{display:grid;gap:1rem;grid-template-columns:1fr}
-@media (min-width:640px){.ld-grid{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1024px){.ld-grid{grid-template-columns:repeat(4,1fr)}.ld-grid .ld-card-vip{grid-column:span 2}}
 .ld-card{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(var(--thr-00282a,0,40,42),.55);border:1px solid rgba(255,255,255,.14)}
 .ld-card .ld-head{padding:.9rem 1rem;gap:.75rem;align-items:center}
 .ld-card .cn-head-ic{width:40px;height:40px;border-radius:12px}
@@ -236,3 +233,33 @@ html.fc-open #f30n-chat-fab { display: none; }
 .ld-card-vip .ld-head-gold .cn-head-ic{color:var(--th-00282a,#00282A);border-color:rgba(0,40,42,.25)}
 .ld-card-vip .ld-chip{background:var(--th-ff6b35,#FF6B35);border-color:transparent}
 #btn-winners-wall.hidden{display:none}
+/* Bảng vàng: bục vinh danh (Nhì · Nhất · Ba) + hàng Giải Tư → Bảy, mỗi suất một ô */
+.ld-podium{display:grid;gap:1rem;grid-template-columns:1fr}
+.ld-podium .ld-pod-1{order:-1}
+@media (min-width:1024px){.ld-podium{grid-template-columns:1fr 1.25fr 1fr;align-items:end}.ld-podium .ld-pod-1{order:0}.ld-pod-2{min-height:300px}.ld-pod-3{min-height:282px}.ld-pod-1{min-height:330px}}
+.ld-pod-1 .ld-head{padding:1.1rem 1.2rem}
+.ld-pod-1 h4{font-size:1.5rem}
+.ld-tiers{display:grid;gap:.75rem}
+@media (min-width:1024px){.ld-tier{flex-direction:row}.ld-tier .ld-head{flex:none;width:250px}}
+.ld-seats{display:grid;gap:.5rem;padding:.9rem;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-content:start}
+.ld-pod .ld-seats{grid-template-columns:1fr}
+.ld-seat{position:relative;display:flex;align-items:center;gap:.6rem;min-height:52px;padding:.45rem .6rem;border-radius:14px;background:rgba(var(--thr-00282a,0,40,42),.75);border:1px solid rgba(var(--thr-fde047,253,224,71),.4);cursor:pointer;transition:background-color .2s}
+.ld-seat:hover{background:rgba(var(--thr-00282a,0,40,42),.95)}
+.ld-seat-av{flex:none;width:38px;height:38px;border-radius:11px;object-fit:cover;background:#fff;border:1px solid rgba(var(--thr-fde047,253,224,71),.6);display:grid;place-items:center;font:800 14px/1 'Plus Jakarta Sans',sans-serif}
+.ld-seat-txt{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.3}
+.ld-seat-txt b{font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-seat-txt small{font:600 12px/1.3 ui-monospace,monospace;color:var(--th-fde047,#FDE047);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-seat.is-empty{cursor:default;background:transparent;border:1.5px dashed rgba(255,255,255,.22)}
+.ld-seat.is-empty .ld-seat-av{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.55)}
+.ld-seat.is-empty b{color:rgba(255,255,255,.6);font-weight:700}
+.ld-seat.is-empty small{color:rgba(255,255,255,.4);font-family:inherit}
+.ld-seat-x{flex:none;min-width:32px;min-height:32px;border-radius:10px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);font-weight:800;font-size:12px}
+.ld-seat-x:hover{background:#e11d48;color:#fff}
+.ld-pod-1 .ld-seat{min-height:96px;padding:.8rem 1rem;gap:1rem}
+.ld-pod-1 .ld-seat-av{width:72px;height:72px;border-radius:18px;font-size:22px}
+.ld-pod-1 .ld-seat-txt b{font-size:18px}
+.ld-pod-1 .ld-seat-txt small{font-size:13px}
+.ld-card.is-cur{box-shadow:0 0 0 3px var(--th-ff6b35,#FF6B35),0 14px 36px rgba(0,0,0,.25)}
+.ld-card.is-cur .ld-chip{background:var(--th-ff6b35,#FF6B35);border-color:transparent}
+@media (max-width:639px){.ld-tier .ld-seats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.7rem}.ld-tier .ld-seat{padding:.4rem .45rem;gap:.45rem}.ld-tier .ld-seat-av{width:32px;height:32px}.ld-tier .ld-seat-txt small{font-size:11px}.ld-board{padding:1rem}}
+.ld-seat{min-width:0}.ld-card{min-width:0}
