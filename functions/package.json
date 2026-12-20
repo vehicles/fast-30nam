@@ -1,0 +1,15 @@
+{
+  "name": "f30n-functions",
+  "private": true,
+  "description": "Hàm máy chủ F30N: trợ lý chat gọi Claude (key nằm trong Secret Manager)",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "test": "node test/chat.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1"
+  }
+}

@@ -1,0 +1,93 @@
+// Kiểm thử cục bộ không cần key thật: giả lập API Claude bằng máy chủ HTTP nội bộ và giả lập Realtime Database.
+// Chạy: npm test
+'use strict';
+const http = require('http');
+const assert = require('assert');
+const AnthropicModule = require('@anthropic-ai/sdk');
+const Anthropic = AnthropicModule.default || AnthropicModule;
+
+// Giả lập Realtime Database (chỉ transaction)
+const store = {};
+const fakeDb = ({
+    ref: p => ({
+        transaction: async fn => {
+            const v = fn(store[p]);
+            if (v === undefined) return { committed: false };
+            store[p] = v; return { committed: true };
+        },
+    }),
+});
+
+const { _internal } = require('../index.js');
+_internal.setDb(fakeDb);
+
+let lastBody = null, lastHeaders = null, mode = 'ok';
+const server = http.createServer((req, res) => {
+    let data = '';
+    req.on('data', c => (data += c));
+    req.on('end', () => {
+        lastBody = JSON.parse(data); lastHeaders = req.headers;
+        if (mode === 'ratelimit') { res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '0' }); res.end(JSON.stringify({ type: 'error', error: { type: 'rate_limit_error', message: 'slow down' } })); return; }
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({
+            id: 'msg_test', type: 'message', role: 'assistant', model: lastBody.model,
+            content: mode === 'refusal' ? [] : [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'text', text: 'Lễ khai mạc lúc **15:00** ngày 09/07/2027.' }],
+            stop_reason: mode === 'refusal' ? 'refusal' : 'end_turn', stop_sequence: null,
+            usage: { input_tokens: 10, output_tokens: 12, cache_read_input_tokens: 3000, cache_creation_input_tokens: 0 },
+        }));
+    });
+});
+
+function call(body, ip = '1.2.3.4') {
+    return new Promise(resolve => {
+        const res = { code: 0, status(c) { this.code = c; return this; }, json(b) { resolve({ code: this.code, body: b }); } };
+        _internal.handleChat({ method: 'POST', body, headers: { 'x-forwarded-for': ip }, ip }, res);
+    });
+}
+
+(async () => {
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
+    _internal.setClient(new Anthropic({ apiKey: 'test-key', baseURL: `http://127.0.0.1:${server.address().port}`, maxRetries: 0 }));
+
+    // cleanMessages
+    assert.strictEqual(_internal.cleanMessages('x'), null);
+    assert.strictEqual(_internal.cleanMessages([{ role: 'assistant', content: 'hi' }]), null);
+    assert.deepStrictEqual(_internal.cleanMessages([{ role: 'assistant', content: 'chào' }, { role: 'user', content: ' a ' }, { role: 'user', content: 'b' }]), [{ role: 'user', content: 'a\nb' }]);
+    assert.strictEqual(_internal.cleanMessages([{ role: 'user', content: 'x'.repeat(5000) }])[0].content.length, 1000);
+
+    // Gọi thành công
+    let r = await call({ messages: [{ role: 'user', content: 'Khai mạc mấy giờ?' }] });
+    assert.strictEqual(r.code, 200, JSON.stringify(r));
+    assert.match(r.body.reply, /15:00/);
+    assert.strictEqual(lastBody.model, 'claude-opus-5-5');
+    assert.strictEqual(lastBody.output_config.effort, 'low');
+    assert.strictEqual(lastBody.fallbacks, 'default');
+    assert.match(lastHeaders['anthropic-beta'], /server-side-fallback-2026-07-01/);
+    assert.strictEqual(lastBody.system[0].cache_control.type, 'ephemeral');
+    assert.match(lastBody.system[0].text, /Hoàng Minh Quang/);
+    assert.match(lastBody.system[0].text, /Gala Dinner/);
+    assert.strictEqual(lastHeaders.authorization, 'Bearer test-key'); // SDK 1.x gửi key qua Authorization
+
+    // Từ chối an toàn
+    mode = 'refusal';
+    r = await call({ messages: [{ role: 'user', content: 'x' }] }, '9.9.9.9');
+    assert.strictEqual(r.code, 200); assert.match(r.body.reply, /chưa thể trả lời/);
+
+    // Claude bị giới hạn tốc độ -> 429
+    mode = 'ratelimit';
+    r = await call({ messages: [{ role: 'user', content: 'x' }] }, '8.8.8.8');
+    assert.strictEqual(r.code, 429); assert.strictEqual(r.body.error, 'claude_rate_limit');
+
+    // Dữ liệu sai -> 400
+    r = await call({ messages: [] });
+    assert.strictEqual(r.code, 400);
+
+    // Hạn mức mỗi người: 30 câu/ngày
+    mode = 'ok';
+    let last;
+    for (let i = 0; i < 31; i++) last = await call({ messages: [{ role: 'user', content: 'q' }] }, '5.5.5.5');
+    assert.strictEqual(last.code, 429); assert.strictEqual(last.body.error, 'user_limit');
+
+    console.log('Tất cả kiểm thử đạt');
+    server.close();
+})().catch(e => { console.error(e); server.close(); process.exit(1); });

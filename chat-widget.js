@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    const CHAT_ENDPOINT = '';          // [Cần chốt] URL hàm máy chủ gọi Claude
+    const CHAT_ENDPOINT = 'https://asia-southeast1-f30n-d8bbb.cloudfunctions.net/f30nChat'; // hàm functions/index.js (đổi khi chuyển sang project bản thật)
     const ASSISTANT_NAME = 'F30N';     // tên trợ lý (anh Tuấn chốt 19/12/2026)
     const HOTLINE = '0903 664 886';    // hotline khẩn cấp: anh Hoàng Minh Quang (Ban Chỉ đạo)
     const HOTLINE_NAME = 'anh Hoàng Minh Quang (Ban Chỉ đạo F30N)';

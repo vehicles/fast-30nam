@@ -32,3 +32,6 @@ source.html
 index-2.html
 style-debug.css
 encrypt.js
+
+# Thư viện của Cloud Functions (cài bằng npm install trong functions/)
+functions/node_modules/
