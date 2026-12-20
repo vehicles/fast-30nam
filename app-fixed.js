@@ -4756,25 +4756,25 @@ function syncSelectedPrizePill() {
     if (box) {
         const dots = Array.from({ length: max }, (_, i) =>
             `<span class="ld-dot ${i < drawn ? 'is-on' : ''} ${i === drawn && !full ? 'is-next' : ''}"></span>`).join('');
-        const ladder = order.map((n, i) => {
-            const st = ldPrizeLeft(n) === 0 ? 'is-done' : (i === idx ? 'is-cur' : '');
-            return `<span class="ld-rung ${st}" title="${escapeHTML(n)}: ${prizeCounts[n] || 0}/${prizeConfig[n].max}"></span>`;
+        // Thanh chọn hạng giải: bấm thẳng vào giải (thay cho nút ‹ ›); vẫn đổi được bằng phím ← →
+        const rail = order.map((n, i) => {
+            const st = i === idx ? 'is-cur' : (ldPrizeLeft(n) === 0 ? 'is-done' : '');
+            return `<button type="button" class="ld-rail-chip ${st}" onclick="selectPrizeCard(${jsArg(n)})" ${isDrawing ? 'disabled' : ''} aria-pressed="${i === idx}">
+                <b>${escapeHTML(String(n).replace(/^Giải\s+/, ''))}</b><small>${prizeCounts[n] || 0}/${prizeConfig[n].max}</small></button>`;
         }).join('');
         const status = full
             ? (next ? `✅ Đã trao đủ · Tiếp theo: <b>${escapeHTML(next)}</b>` : '🎉 Đã trao hết 28 giải')
             : `Suất <b>${drawn + 1}</b> / ${max} · còn ${max - drawn} suất`;
         box.innerHTML = `
             <div class="ld-ps tier-${meta.tier} ${full ? 'is-full' : ''}">
-                <button type="button" class="ld-arrow" onclick="stepPrize(-1)" ${idx === 0 || isDrawing ? 'disabled' : ''} aria-label="Hạng giải trước">‹</button>
                 <div class="ld-ps-main">
                     <div class="ld-ps-kicker"><span class="ld-ps-icon">${meta.icon}</span>${idx + 1}/${order.length} · Đang quay</div>
                     <div class="ld-ps-name">${escapeHTML(currentPrize)}</div>
                     <div class="ld-dots">${dots}</div>
                     <div class="ld-ps-status">${status}</div>
                 </div>
-                <button type="button" class="ld-arrow" onclick="stepPrize(1)" ${idx === order.length - 1 || isDrawing ? 'disabled' : ''} aria-label="Hạng giải sau">›</button>
             </div>
-            <div class="ld-ladder" aria-hidden="true">${ladder}</div>`;
+            <div class="ld-rail" role="group" aria-label="Chọn hạng giải">${rail}</div>`;
     }
     document.querySelectorAll('[id^="history-card-"]').forEach(c => c.classList.toggle('is-cur', c.id === `history-card-${currentPrize}`));
     const btn = document.getElementById('btn-start-draw');

@@ -263,3 +263,17 @@ html.fc-open #f30n-chat-fab { display: none; }
 .ld-card.is-cur .ld-chip{background:var(--th-ff6b35,#FF6B35);border-color:transparent}
 @media (max-width:639px){.ld-tier .ld-seats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.7rem}.ld-tier .ld-seat{padding:.4rem .45rem;gap:.45rem}.ld-tier .ld-seat-av{width:32px;height:32px}.ld-tier .ld-seat-txt small{font-size:11px}.ld-board{padding:1rem}}
 .ld-seat{min-width:0}.ld-card{min-width:0}
+/* Thanh chọn hạng giải (thay nút ‹ ›): 7 ô bấm, giải đang chọn nổi vàng, giải đã trao đủ có viền teal */
+.ld-rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5rem;max-width:56rem;margin:1rem auto 0}
+.ld-rail-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:56px;padding:.4rem .25rem;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;transition:background-color .2s,transform .15s}
+.ld-rail-chip b{font:800 15px/1.2 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.ld-rail-chip small{font:700 12px/1.2 'Plus Jakarta Sans',sans-serif;color:rgba(255,255,255,.7)}
+.ld-rail-chip:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.ld-rail-chip.is-done{border-color:var(--th-5eead4,#5EEAD4)}
+.ld-rail-chip.is-done small{color:var(--th-5eead4,#5EEAD4)}
+.ld-rail-chip.is-cur{background:linear-gradient(180deg,var(--th-fff3b8,#FFF3B8),var(--th-fde047,#FDE047) 55%,var(--th-e5a823,#E5A823));border-color:#fff;color:var(--th-00282a,#00282A);box-shadow:0 8px 22px rgba(0,0,0,.3);transform:translateY(-2px)}
+.ld-rail-chip.is-cur small{color:var(--th-5a3e00,#5A3E00)}
+.ld-rail-chip:disabled{cursor:not-allowed;opacity:.6}
+.ld-rail-chip.is-cur:disabled{opacity:1}
+.ld-rail-chip:last-child b::before{content:'★ '}
+@media (max-width:639px){.ld-rail{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}.ld-rail-chip{min-height:48px}.ld-rail-chip b{font-size:13px}}
