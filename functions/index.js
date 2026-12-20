@@ -65,7 +65,7 @@ const getDb = () => dbOverride || getDatabase();
 
 let client = null;
 function getClient() {
-    if (!client) client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value() });
+    if (!client) client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value().trim() });
     return client;
 }
 
