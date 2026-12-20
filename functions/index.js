@@ -46,7 +46,7 @@ const KNOWLEDGE = fs.readFileSync(path.join(__dirname, 'knowledge.md'), 'utf8');
 const SYSTEM_PROMPT = `Bạn là "F30N", trợ lý ảo của chương trình F30N – Ba mươi năm đồng hành (kỷ niệm 30 năm thành lập FAST, 09–12/07/2027 tại FLC Quảng Bình). Người hỏi là CBNV FAST và người thân.
 
 Cách trả lời:
-- Chỉ dùng thông tin trong DỮ LIỆU NỀN bên dưới. Không suy đoán, không bịa giờ giấc, địa điểm, chi phí, giải thưởng hay tên người.
+- Chỉ dùng thông tin trong DỮ LIỆU NỀN bên dưới và khối SỐ LIỆU ĐĂNG KÝ THỰC TẾ (khi được hỏi số người đăng ký, nêu kèm thời điểm cập nhật). Không suy đoán, không bịa giờ giấc, địa điểm, chi phí, giải thưởng hay tên người.
 - Nếu dữ liệu chưa có hoặc ghi "chưa chốt": nói "Nội dung này BTC đang hoàn thiện và sẽ thông báo trên f30n.fast.com.vn", rồi gợi ý liên hệ đầu mối chi nhánh hoặc Ban Chỉ đạo nếu cần gấp.
 - Xưng "em", gọi người hỏi là "Anh/Chị" (viết hoa). Giọng trang trọng, gần gũi, tích cực; tiếng Việt phổ thông.
 - Ngắn gọn: thường 2–5 câu hoặc vài gạch đầu dòng. Giờ viết dạng 08:00, ngày dạng 09/07/2027. Có thể dùng **đậm** và gạch đầu dòng "- ", không dùng bảng hay tiêu đề.
@@ -90,6 +90,69 @@ async function takeQuota(ref, limit) {
     return result.committed;
 }
 
+// ----- Số liệu đăng ký tổng hợp (chỉ đếm, không gửi tên/SĐT/thông tin cá nhân sang Claude) -----
+const STATS_TTL_MS = 5 * 60 * 1000;
+const SPORTS_LIST = ['Pickleball', 'Bóng đá', 'Cầu lông'];
+const BRANCH_NAMES = { FHN: 'Hà Nội (FHN)', FDN: 'Đà Nẵng (FDN)', FSG: 'TP.HCM (FSG)', 'KHÁC': 'Chưa rõ chi nhánh' };
+let statsCache = { at: 0, text: '' };
+
+function branchOf(d) {
+    const t = `${d.branch || ''} ${d.group || ''} ${d.company || ''}`.normalize('NFC').toUpperCase();
+    if (t.includes('FHN') || t.includes('HÀ NỘI') || t.includes('HA NOI')) return 'FHN';
+    if (t.includes('FDN') || t.includes('FĐN') || t.includes('ĐÀ NẴNG') || t.includes('DA NANG')) return 'FDN';
+    if (t.includes('FSG') || t.includes('TP.HCM') || t.includes('HỒ CHÍ MINH') || t.includes('HO CHI MINH') || t.includes('SÀI GÒN')) return 'FSG';
+    return 'KHÁC';
+}
+
+function relativesOf(d) {
+    if (Array.isArray(d.relatives) && d.relatives.length) return d.relatives.length;
+    if (typeof d.relativesCount === 'number' && d.relativesCount > 0) return d.relativesCount;
+    if (Array.isArray(d.relativesPublic)) return d.relativesPublic.length;
+    return 0;
+}
+
+function travelOf(d) {
+    const t = String(d.travel || '').normalize('NFC').toLowerCase();
+    if (t.includes('tàu') || t.includes('tau')) return 'Tàu hỏa';
+    if (t.includes('tự túc') || t.includes('tu tuc')) return 'Tự túc';
+    return 'Máy bay';
+}
+
+function buildStatsText(raw, now = new Date()) {
+    const list = Object.values(raw || {}).filter(d => d && typeof d === 'object');
+    const by = {};
+    const travel = { 'Máy bay': 0, 'Tàu hỏa': 0, 'Tự túc': 0 };
+    const sports = Object.fromEntries(SPORTS_LIST.map(s => [s, 0]));
+    let rels = 0;
+    for (const d of list) {
+        const b = branchOf(d); const r = relativesOf(d);
+        by[b] = by[b] || { cbnv: 0, rels: 0 };
+        by[b].cbnv += 1; by[b].rels += r; rels += r;
+        travel[travelOf(d)] += 1 + r;
+        if (Array.isArray(d.sports)) for (const s of d.sports) if (s in sports) sports[s] += 1;
+    }
+    const at = new Date(now.getTime() + 7 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 16);
+    const lines = [`SỐ LIỆU ĐĂNG KÝ THỰC TẾ (tự động từ hệ thống đăng ký, cập nhật ${at} giờ VN; chỉ có số tổng, không có danh sách người):`,
+        `- Tổng đã đăng ký: ${list.length + rels} người (${list.length} CBNV + ${rels} người thân). Quy mô dự kiến khoảng 550 người.`];
+    for (const k of ['FHN', 'FDN', 'FSG', 'KHÁC']) if (by[k]) lines.push(`- ${BRANCH_NAMES[k]}: ${by[k].cbnv} CBNV + ${by[k].rels} người thân = ${by[k].cbnv + by[k].rels} người.`);
+    lines.push(`- Phương tiện (tính cả người thân): Máy bay ${travel['Máy bay']}, Tàu hỏa ${travel['Tàu hỏa']}, Tự túc ${travel['Tự túc']}.`);
+    lines.push(`- Vận động viên đăng ký thể thao: ${SPORTS_LIST.map(s => `${s} ${sports[s]}`).join(', ')}.`);
+    lines.push('Câu hỏi về MỘT NGƯỜI cụ thể (ai đã đăng ký, thông tin của ai): không trả lời, hướng dẫn dùng mục Tra cứu trên web.');
+    return lines.join('\n');
+}
+
+async function getStatsText() {
+    if (Date.now() - statsCache.at < STATS_TTL_MS && statsCache.text) return statsCache.text;
+    try {
+        const snap = await getDb().ref('delegates').once('value');
+        statsCache = { at: Date.now(), text: buildStatsText(snap.val()) };
+    } catch (e) {
+        logger.warn('stats unavailable', { message: e.message });
+        if (!statsCache.text) return 'SỐ LIỆU ĐĂNG KÝ THỰC TẾ: tạm thời chưa lấy được, mời xem trên f30n.fast.com.vn.';
+    }
+    return statsCache.text;
+}
+
 // Kiểm tra & làm sạch lịch sử chat gửi lên
 function cleanMessages(raw) {
     if (!Array.isArray(raw)) return null;
@@ -114,7 +177,11 @@ async function askClaude(messages) {
         model: CLAUDE_MODEL,
         max_tokens: MAX_OUTPUT_TOKENS,
         output_config: { effort: 'low' },
-        system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
+        // Khối 1 cố định (được cache); khối 2 là số liệu đăng ký thay đổi, đặt SAU điểm cache
+        system: [
+            { type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } },
+            { type: 'text', text: await getStatsText() },
+        ],
         messages,
     });
     if (response.stop_reason === 'refusal') {
@@ -180,4 +247,4 @@ exports.f30nChat = onRequest({
 }, handleChat);
 
 // Cho kiểm thử cục bộ
-exports._internal = { cleanMessages, handleChat, SYSTEM_PROMPT, setClient: c => { client = c; }, setDb: d => { dbOverride = d; } };
+exports._internal = { buildStatsText, resetStats: () => { statsCache = { at: 0, text: '' }; }, cleanMessages, handleChat, SYSTEM_PROMPT, setClient: c => { client = c; }, setDb: d => { dbOverride = d; } };

@@ -10,6 +10,11 @@ const Anthropic = AnthropicModule.default || AnthropicModule;
 const store = {};
 const fakeDb = ({
     ref: p => ({
+        once: async () => ({ val: () => (p === 'delegates' ? {
+            a: { branch: 'FHN', travel: 'Máy bay', sports: ['Bóng đá'], relativesCount: 2, name: 'Nguyen Van A', phone: '0900000000' },
+            b: { group: 'Đà Nẵng', travel: 'Tàu hỏa', sports: ['Pickleball', 'Cầu lông'] },
+            c: { company: 'FAST Sài Gòn', travel: 'tự túc', relativesPublic: ['x'] },
+        } : null) }),
         transaction: async fn => {
             const v = fn(store[p]);
             if (v === undefined) return { committed: false };
@@ -55,11 +60,27 @@ function call(body, ip = '1.2.3.4') {
     assert.deepStrictEqual(_internal.cleanMessages([{ role: 'assistant', content: 'chào' }, { role: 'user', content: ' a ' }, { role: 'user', content: 'b' }]), [{ role: 'user', content: 'a\nb' }]);
     assert.strictEqual(_internal.cleanMessages([{ role: 'user', content: 'x'.repeat(5000) }])[0].content.length, 1000);
 
+    // Số liệu đăng ký tổng hợp: chỉ có số, không lộ tên/SĐT
+    const st = _internal.buildStatsText({
+        a: { branch: 'FHN', travel: 'Máy bay', sports: ['Bóng đá'], relativesCount: 2, name: 'Nguyen Van A', phone: '0900000000' },
+        b: { group: 'Đà Nẵng', travel: 'Tàu hỏa', sports: ['Pickleball', 'Cầu lông'] },
+        c: { company: 'FAST Sài Gòn', travel: 'tự túc', relativesPublic: ['x'] },
+    });
+    assert.match(st, /Tổng đã đăng ký: 6 người \(3 CBNV \+ 3 người thân\)/);
+    assert.match(st, /Hà Nội \(FHN\): 1 CBNV \+ 2 người thân = 3 người/);
+    assert.match(st, /Máy bay 3, Tàu hỏa 1, Tự túc 2/);
+    assert.match(st, /Pickleball 1, Bóng đá 1, Cầu lông 1/);
+    assert.ok(!/Nguyen|0900000000/.test(st));
+
     // Gọi thành công
+
     let r = await call({ messages: [{ role: 'user', content: 'Khai mạc mấy giờ?' }] });
     assert.strictEqual(r.code, 200, JSON.stringify(r));
     assert.match(r.body.reply, /15:00/);
     assert.strictEqual(lastBody.model, 'claude-haiku-5-5');
+    assert.strictEqual(lastBody.system.length, 2);
+    assert.match(lastBody.system[1].text, /Tổng đã đăng ký: 6 người/);
+    assert.strictEqual(lastBody.system[1].cache_control, undefined);
     assert.strictEqual(lastBody.output_config.effort, 'low');
     assert.strictEqual(lastBody.fallbacks, undefined);
     assert.strictEqual(lastBody.system[0].cache_control.type, 'ephemeral');
