@@ -35,7 +35,7 @@
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
     <script src="theme.js?v=20261216-1"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261220-1">
+    <link rel="stylesheet" href="style.css?v=20261220-2">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -1687,62 +1687,93 @@
                 </div>
             </div>
 
-            <!-- A2. 5 DẤU ẤN KIẾN TẠO: dòng thời gian trên nền sân khấu chung -->
-            <section id="dau-an-hanh-trinh" class="da-plain relative overflow-hidden py-16 sm:py-20 text-fast-textMain">
-                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-                        <span class="inline-block px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/40 text-fast-dark text-xs font-extrabold uppercase tracking-[0.25em] mb-4">Dấu ấn hành trình</span>
-                        <h2 class="da-title font-display font-black text-fast-dark text-3xl sm:text-5xl leading-tight mb-4"><span class="da-five">5</span> dấu ấn kiến tạo <span class="da-gold">30 năm FAST</span></h2>
+            <!-- A2. 5 DẤU ẤN KIẾN TẠO: 5 thẻ cùng kiểu "Cẩm nang" / "Tổng quan chương trình" (đầu thẻ màu + nội dung) -->
+            <section id="dau-an-hanh-trinh" class="py-16 sm:py-20 bg-fast-body">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                    <div class="text-center max-w-3xl mx-auto space-y-3">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-fast-primary/10 border border-fast-primary/30 text-fast-dark text-xs font-extrabold uppercase tracking-[0.2em]">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Dấu ấn hành trình
+                        </span>
+                        <h2 class="font-display font-black text-3xl sm:text-4xl text-fast-dark leading-tight"><span class="text-fast-orange">5</span> dấu ấn kiến tạo <span class="text-fast-primary">30 năm FAST</span></h2>
                         <p class="text-fast-textMuted text-base sm:text-lg">Từ những dòng mã nguồn kế toán đầu tiên năm 1997 đến hệ sinh thái quản trị doanh nghiệp toàn diện.</p>
                     </div>
-                    <ol class="da-track">
-                        <svg class="da-wave" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C100,0 150,60 250,30 S400,0 500,30 S650,60 750,30 S900,0 1000,30"/></svg>
-                        <li class="da-step da-up" style="--ac:var(--th-5eead4,#5EEAD4);--i:1">
-                            <div class="da-node"><span class="da-num">01</span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="cpu" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Dấu ấn 01</span>
-                                <h3>Tiên Phong Công Nghệ Quản Trị</h3>
-                                <p>Ba thập kỷ không ngừng đổi mới từ phần mềm kế toán đến giải pháp ERP, Cloud và AI chuyên sâu.</p>
-                            </article>
-                        </li>
-                        <li class="da-step da-down" style="--ac:var(--th-5eead4,#5EEAD4);--i:2">
-                            <div class="da-node"><span class="da-num">02</span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="handshake" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Dấu ấn 02</span>
-                                <h3>Đồng Hành Bền Vững</h3>
-                                <p>Giữ vững tinh thần chuyên nghiệp, tận tâm phục vụ và nâng cao chất lượng giải pháp qua từng thế hệ sản phẩm.</p>
-                            </article>
-                        </li>
-                        <li class="da-step da-up" style="--ac:var(--th-ff8a5c,#FF8A5C);--i:3">
-                            <div class="da-node"><span class="da-num">03</span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="globe" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Dấu ấn 03</span>
-                                <h3>Hội Ngộ 3 Miền FHN – FDN – FSG</h3>
-                                <p>Đại gia đình CBNV FAST Hà Nội, Đà Nẵng và TP.HCM hội tụ tại quần thể FLC Quảng Bình.</p>
-                            </article>
-                        </li>
-                        <li class="da-step da-down" style="--ac:var(--th-fde047,#FDE047);--i:4">
-                            <div class="da-node"><span class="da-num">04</span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="trophy" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Dấu ấn 04</span>
-                                <h3>Gala 30 Năm & Hội Thao Biển</h3>
-                                <p>Bùng nổ năng lượng với các bộ môn thi đấu thể thao, Team Building bãi biển và Đêm Gala Dinner 30 năm.</p>
-                            </article>
-                        </li>
-                        <li class="da-step da-up" style="--ac:var(--th-fde047,#FDE047);--i:5">
-                            <div class="da-node"><span class="da-num">05</span></div>
-                            <article class="da-card">
-                                <div class="da-ic"><i data-lucide="compass" class="w-6 h-6"></i></div>
-                                <span class="da-kicker">Dấu ấn 05</span>
-                                <h3>Khát Vọng Vươn Tầm Tương Lai</h3>
-                                <p>Khẳng định cam kết "Am hiểu nghiệp vụ, Tận tâm đồng hành", mở ra chặng đường phát triển mới.</p>
-                            </article>
-                        </li>
+
+                    <!-- Thanh tiến trình 5 dấu ấn (chỉ để định hướng) -->
+                    <ol class="ct-strip ct-strip-5" aria-hidden="true">
+                        <li><span class="ct-dot">1</span><small>Công nghệ</small></li>
+                        <li><span class="ct-dot">2</span><small>Đồng hành</small></li>
+                        <li><span class="ct-dot">3</span><small>3 miền</small></li>
+                        <li><span class="ct-dot">4</span><small>Gala &amp; Hội thao</small></li>
+                        <li class="ct-strip-gala"><span class="ct-dot"><i data-lucide="sparkles" class="w-4 h-4"></i></span><small>Tương lai</small></li>
                     </ol>
+
+                    <div class="ct-grid ct-grid-5">
+                        <article class="cn-card ct-day">
+                            <div class="cn-head cn-teal">
+                                <span class="ct-date"><b>01</b>dấu ấn</span>
+                                <div>
+                                    <span class="cn-kicker">Công nghệ</span>
+                                    <h3 class="font-display font-extrabold text-lg leading-snug">Tiên Phong Công Nghệ Quản Trị</h3>
+                                </div>
+                            </div>
+                            <div class="ct-body">
+                                <span class="cn-ic cn-ic-teal"><i data-lucide="cpu" class="w-5 h-5"></i></span>
+                                <p>Ba thập kỷ không ngừng đổi mới từ phần mềm kế toán đến giải pháp ERP, Cloud và AI chuyên sâu.</p>
+                            </div>
+                        </article>
+                        <article class="cn-card ct-day">
+                            <div class="cn-head cn-teal">
+                                <span class="ct-date"><b>02</b>dấu ấn</span>
+                                <div>
+                                    <span class="cn-kicker">Đồng hành</span>
+                                    <h3 class="font-display font-extrabold text-lg leading-snug">Đồng Hành Bền Vững</h3>
+                                </div>
+                            </div>
+                            <div class="ct-body">
+                                <span class="cn-ic cn-ic-teal"><i data-lucide="handshake" class="w-5 h-5"></i></span>
+                                <p>Giữ vững tinh thần chuyên nghiệp, tận tâm phục vụ và nâng cao chất lượng giải pháp qua từng thế hệ sản phẩm.</p>
+                            </div>
+                        </article>
+                        <article class="cn-card ct-day">
+                            <div class="cn-head cn-teal">
+                                <span class="ct-date"><b>03</b>dấu ấn</span>
+                                <div>
+                                    <span class="cn-kicker">3 miền</span>
+                                    <h3 class="font-display font-extrabold text-lg leading-snug">Hội Ngộ 3 Miền FHN – FDN – FSG</h3>
+                                </div>
+                            </div>
+                            <div class="ct-body">
+                                <span class="cn-ic cn-ic-teal"><i data-lucide="globe" class="w-5 h-5"></i></span>
+                                <p>Đại gia đình CBNV FAST Hà Nội, Đà Nẵng và TP.HCM hội tụ tại quần thể FLC Quảng Bình.</p>
+                            </div>
+                        </article>
+                        <article class="cn-card ct-day">
+                            <div class="cn-head cn-teal">
+                                <span class="ct-date"><b>04</b>dấu ấn</span>
+                                <div>
+                                    <span class="cn-kicker">Gala &amp; Hội thao</span>
+                                    <h3 class="font-display font-extrabold text-lg leading-snug">Gala 30 Năm &amp; Hội Thao Biển</h3>
+                                </div>
+                            </div>
+                            <div class="ct-body">
+                                <span class="cn-ic cn-ic-teal"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <p>Bùng nổ năng lượng với các bộ môn thi đấu thể thao, Team Building bãi biển và Đêm Gala Dinner 30 năm.</p>
+                            </div>
+                        </article>
+                        <article class="cn-card ct-day ct-gala">
+                            <div class="cn-head ct-head-gala">
+                                <span class="ct-date"><b>05</b>dấu ấn</span>
+                                <div>
+                                    <span class="cn-kicker">Tương lai</span>
+                                    <h3 class="font-display font-extrabold text-lg leading-snug">Khát Vọng Vươn Tầm Tương Lai</h3>
+                                </div>
+                            </div>
+                            <div class="ct-body">
+                                <span class="cn-ic ct-ic-gold"><i data-lucide="compass" class="w-5 h-5"></i></span>
+                                <p>Khẳng định cam kết "Am hiểu nghiệp vụ, Tận tâm đồng hành", mở ra chặng đường phát triển mới.</p>
+                            </div>
+                        </article>
+                    </div>
                 </div>
             </section>
 

@@ -195,3 +195,17 @@ html.fc-open #f30n-chat-fab { display: none; }
 @media (min-width:768px){.ct-banner{flex-direction:row;align-items:center;gap:1.5rem;padding:1.75rem 2rem}}
 @media (max-width:639px){.ct-strip b{font-size:12px}.ct-strip small{display:none}}
 @media (prefers-reduced-motion:reduce){.ct-day.cn-card:hover{transform:none}}
+/* 5 dấu ấn (Về F30N #dau-an-hanh-trinh): dùng lại .ct-* ; điện thoại 1 cột, md 2 cột (thẻ 05 trải 2 cột), xl 5 cột */
+.ct-strip-5{grid-template-columns:repeat(5,1fr);max-width:64rem}
+.ct-strip-5::before{left:10%;right:10%}
+.ct-grid-5{grid-template-columns:1fr}
+@media (min-width:640px){.ct-grid-5{grid-template-columns:repeat(2,1fr)}.ct-grid-5>.ct-day:last-child{grid-column:1/-1}}
+@media (min-width:1280px){.ct-grid-5{grid-template-columns:repeat(5,1fr)}.ct-grid-5>.ct-day:last-child{grid-column:auto}}
+.ct-date{text-transform:none}
+.ct-grid-5 .ct-date{font-size:11px}
+.ct-body{display:flex;gap:.9rem;align-items:flex-start;padding:1.25rem 1.25rem 1.4rem;flex:1}
+.ct-body p{font-size:14px;line-height:1.6;color:var(--text-main);margin:0}
+.ct-ic-gold{background:var(--th-fef3c7,#FEF3C7);color:var(--th-8a5a00,#8A5A00)}
+.ct-strip-5 small{display:block!important;margin-top:.4rem}
+@media (max-width:639px){.ct-strip-5 small{font-size:11px}}
+@media (min-width:1280px){.ct-grid-5 .ct-body{flex-direction:column;gap:.75rem}.ct-grid-5 .cn-head{min-height:148px}}
