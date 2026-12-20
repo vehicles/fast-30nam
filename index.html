@@ -35,7 +35,7 @@
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
     <script src="theme.js?v=20261216-1"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261220-2">
+    <link rel="stylesheet" href="style.css?v=20261220-3">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -1087,16 +1087,19 @@
                     </div>
                 </nav>
 
-                <!-- SÂN KHẤU QUAY SỐ CHÍNH (Tích hợp thanh chọn 7 hạng giải gọn phía trên + Khung quay lớn) -->
-                <div class="bg-fast-deeper/75 border-2 border-fast-gold/65 rounded-3xl p-5 sm:p-8 lg:p-10 shadow-2xl backdrop-blur-md space-y-6">
+                <!-- Tiêu đề trang: cùng mẫu tiêu đề mục (pill có icon + h2 font-black) -->
+                <div class="text-center max-w-3xl mx-auto space-y-3">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-fast-sun/40 text-fast-sun text-xs font-extrabold uppercase tracking-[0.2em]">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Gala Dinner 30 năm · 11/07/2027
+                    </span>
+                    <h2 class="font-display font-black text-3xl sm:text-4xl text-white leading-tight">Vòng quay <span class="text-fast-sun">may mắn</span></h2>
+                    <p class="text-teal-50/80 text-base sm:text-lg">7 hạng giải · 28 suất quà dành cho CBNV FAST 3 miền</p>
+                </div>
 
-                    <!-- Tiêu đề + Bộ chọn hạng giải dạng sân khấu (không dùng tab): ‹ Giải đang quay › -->
-                    <div class="space-y-4 pb-5 border-b border-white/15">
-                        <div class="flex items-center justify-center gap-3 flex-wrap text-center">
-                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-tight">
-                                Vòng Quay <span class="text-gradient-gold">May Mắn</span>
-                            </h2>
-                        </div>
+                <!-- SÂN KHẤU QUAY SỐ CHÍNH (Tích hợp thanh chọn 7 hạng giải gọn phía trên + Khung quay lớn) -->
+                <div class="ld-stage-panel space-y-6">
+                    <!-- Bộ chọn hạng giải dạng sân khấu (không dùng tab): ‹ Giải đang quay › -->
+                    <div class="pb-5 border-b border-white/15">
                         <div id="ld-prize-stage" class="ld-prize-stage"></div>
                     </div>
 
@@ -1116,76 +1119,112 @@
 
                     <!-- Nút điều khiển quay số to rõ -->
                     <div class="flex flex-wrap justify-center gap-4 pt-1">
-                        <button type="button" onclick="startLuckyDraw()" id="btn-start-draw" class="px-10 sm:px-14 py-4 sm:py-5 rounded-2xl btn-fast-orange text-white font-display font-extrabold text-base sm:text-xl shadow-2xl transition flex items-center gap-3">
+                        <button type="button" onclick="startLuckyDraw()" id="btn-start-draw" class="btn btn-primary ld-btn-lg">
                             <i data-lucide="dices" class="w-5 h-5"></i>
                             <span>Bắt đầu quay số</span>
                         </button>
-                        <button type="button" onclick="resetLuckyDraw()" class="px-6 sm:px-8 py-4 sm:py-5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm sm:text-base transition flex items-center gap-2">
+                        <button type="button" onclick="resetLuckyDraw()" class="btn btn-secondary on-dark ld-btn-lg">
                             <i data-lucide="rotate-cw" class="w-4 h-4"></i>
                             <span>Làm mới khung</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Bảng Vàng Trúng Thưởng -->
-                <div class="bg-fast-deeper/75 rounded-3xl p-6 sm:p-8 border border-fast-gold/50 shadow-xl space-y-6 backdrop-blur-md">
-                    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/15 pb-3">
-                        <h3 class="font-display font-bold text-fast-sun text-base uppercase tracking-wider">🏆 Bảng vàng trúng thưởng</h3>
-                        <!-- Chỉ hiện khi BTC đã đăng nhập (bật/tắt trong app-fixed.js) -->
-                        <button type="button" id="btn-winners-wall" onclick="openWinnersWall()" class="hidden px-3.5 py-1.5 rounded-full bg-fast-sun hover:bg-amber-300 text-fast-ink text-xs font-extrabold shadow">🖼️ Trình chiếu bảng vàng</button>
-                        <span id="overall-winner-count" class="text-xs font-extrabold px-4 py-1.5 rounded-full bg-white/15 text-white border border-white/20">Tổng đã trao: 0 / 28 giải</span>
+                <!-- Bảng Vàng Trúng Thưởng: thẻ cùng kiểu .cn-card (đầu thẻ màu), giữ nguyên id history-card-*, .slot-badge, .winners-list-container cho app-fixed.js -->
+                <div class="ld-board space-y-5">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="cn-head-ic ld-board-ic"><i data-lucide="trophy" class="w-6 h-6"></i></span>
+                            <div>
+                                <span class="cn-kicker text-amber-200">7 hạng giải · 28 suất</span>
+                                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">Bảng vàng trúng thưởng</h3>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <!-- Chỉ hiện khi BTC đã đăng nhập (bật/tắt trong app-fixed.js) -->
+                            <button type="button" id="btn-winners-wall" onclick="openWinnersWall()" class="hidden btn btn-secondary btn-sm on-dark"><i data-lucide="presentation" class="w-4 h-4"></i><span>Trình chiếu bảng vàng</span></button>
+                            <span id="overall-winner-count" class="ld-chip ld-chip-lg">Tổng đã trao: 0 / 28 giải</span>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="winner-cards-grid">
-                        <div class="bg-white/10 rounded-3xl p-4 border border-white/15" id="history-card-Giải Bảy">
-                            <div class="flex items-center justify-between pb-2 border-b border-white/15">
-                                <span class="font-extrabold text-sm text-fast-sun">🏆 Giải Bảy</span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fast-ink/70 text-white slot-badge">0/7 suất</span>
+                    <div class="ld-grid" id="winner-cards-grid">
+                        <article class="ld-card" id="history-card-Giải Bảy">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 7</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Bảy</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/7 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 mt-3"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </div>
-                        <div class="bg-white/10 rounded-3xl p-4 border border-white/15" id="history-card-Giải Sáu">
-                            <div class="flex items-center justify-between pb-2 border-b border-white/15">
-                                <span class="font-extrabold text-sm text-fast-sun">🏆 Giải Sáu</span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fast-ink/70 text-white slot-badge">0/6 suất</span>
+                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
+                        </article>
+                        <article class="ld-card" id="history-card-Giải Sáu">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 6</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Sáu</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/6 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 mt-3"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </div>
-                        <div class="bg-white/10 rounded-3xl p-4 border border-white/15" id="history-card-Giải Năm">
-                            <div class="flex items-center justify-between pb-2 border-b border-white/15">
-                                <span class="font-extrabold text-sm text-fast-sun">🏆 Giải Năm</span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fast-ink/70 text-white slot-badge">0/5 suất</span>
+                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
+                        </article>
+                        <article class="ld-card" id="history-card-Giải Năm">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 5</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Năm</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/5 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 mt-3"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </div>
-                        <div class="bg-white/10 rounded-3xl p-4 border border-white/15" id="history-card-Giải Tư">
-                            <div class="flex items-center justify-between pb-2 border-b border-white/15">
-                                <span class="font-extrabold text-sm text-fast-sun">🏆 Giải Tư</span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fast-ink/70 text-white slot-badge">0/4 suất</span>
+                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
+                        </article>
+                        <article class="ld-card" id="history-card-Giải Tư">
+                            <div class="cn-head cn-teal ld-head">
+                                <span class="cn-head-ic"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 4</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Tư</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/4 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 mt-3"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </div>
-                        <div class="bg-white/15 rounded-3xl p-4 border border-fast-sun/35" id="history-card-Giải Ba">
-                            <div class="flex items-center justify-between pb-2 border-b border-white/15">
-                                <span class="font-extrabold text-sm text-fast-sun">🥉 Giải Ba</span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fast-ink/70 text-amber-200 slot-badge">0/3 suất</span>
+                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
+                        </article>
+                        <article class="ld-card ld-card-top" id="history-card-Giải Ba">
+                            <div class="cn-head ld-head-gold ld-head">
+                                <span class="cn-head-ic"><i data-lucide="award" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 3</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Ba</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/3 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 mt-3"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </div>
-                        <div class="bg-white/15 rounded-3xl p-4 border border-fast-sun/45" id="history-card-Giải Nhì">
-                            <div class="flex items-center justify-between pb-2 border-b border-white/15">
-                                <span class="font-extrabold text-sm text-fast-sun">🥈 Giải Nhì</span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fast-ink/70 text-amber-200 slot-badge">0/2 suất</span>
+                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
+                        </article>
+                        <article class="ld-card ld-card-top" id="history-card-Giải Nhì">
+                            <div class="cn-head ld-head-gold ld-head">
+                                <span class="cn-head-ic"><i data-lucide="award" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 2</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Nhì</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/2 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 mt-3"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
-                        </div>
-                        <div class="bg-gradient-to-br from-fast-sun/25 to-fast-orange/25 rounded-3xl p-4 border-2 border-fast-sun shadow-md lg:col-span-2" id="history-card-Giải Nhất">
-                            <div class="flex items-center justify-between pb-2 border-b border-fast-sun/35">
-                                <span class="font-black text-sm text-fast-sun">⭐ Giải Nhất VIP</span>
-                                <span class="text-xs font-extrabold px-3 py-0.5 rounded-full bg-fast-orange text-white slot-badge">0/1 suất</span>
+                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div></div>
+                        </article>
+                        <article class="ld-card ld-card-top ld-card-vip" id="history-card-Giải Nhất">
+                            <div class="cn-head ld-head-gold ld-head">
+                                <span class="cn-head-ic"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+                                <div class="flex-1 min-w-0">
+                                    <span class="cn-kicker">Hạng 1</span>
+                                    <h4 class="font-display font-extrabold text-lg leading-snug">Giải Nhất VIP</h4>
+                                </div>
+                                <span class="ld-chip slot-badge">0/1 suất</span>
                             </div>
-                            <div class="winners-list-container space-y-2 mt-3"><div class="text-xs text-teal-50/80 italic text-center py-4">Chưa có CBNV trúng giải</div></div>
-                        </div>
+                            <div class="winners-list-container space-y-2 p-4"><div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có CBNV trúng giải</div></div>
+                        </article>
                     </div>
                 </div>
             </div>
