@@ -930,8 +930,12 @@ function normalizeAndValidateDelegateInput(rawInput) {
     }
 
     const email = normalizeEmailAddress(rawInput.email);
+    // Đại biểu tự đăng ký / tự sửa: bắt buộc email công ty để nhận nhắc lịch qua Teams. BTC sửa hộ: vẫn cho để trống.
+    if (!email && rawInput.requireEmail) {
+        return { error: "Vui lòng nhập Email công ty (ví dụ: tenban@fast.com.vn) để nhận nhắc lịch F30N qua Teams." };
+    }
     if (email && !isValidEmailAddress(email)) {
-        return { error: "Địa chỉ Email không hợp lệ (ví dụ: tenban@fast.com.vn), hoặc bạn có thể để trống." };
+        return { error: "Địa chỉ Email không hợp lệ (ví dụ: tenban@fast.com.vn)." };
     }
 
     const company = normalizeShortText(rawInput.company, 100) || group;
@@ -2059,6 +2063,7 @@ async function handlePageRegistrationSubmit(event) {
         role: document.getElementById('p-reg-role').value,
         phone: document.getElementById('p-reg-phone').value,
         email: document.getElementById('p-reg-email').value,
+        requireEmail: true,
         travel: document.getElementById('p-reg-travel').value,
         activity: document.getElementById('p-reg-activity').value,
         sports: selectedSports,
@@ -3370,6 +3375,7 @@ async function handleSelfEditSubmit() {
         role: document.getElementById('edit-role').value,
         phone: selfEditSession.phone,
         email: document.getElementById('edit-email').value,
+        requireEmail: true,
         travel: document.getElementById('edit-travel').value,
         activity: document.getElementById('edit-activity').value,
         bus: existing.bus,
@@ -5373,6 +5379,51 @@ function exportDelegatesCSV() {
     if (currentBusFilter !== 'ALL') filterTags.push(normalizeSearchText(currentBusFilter).replace(/\s+/g, '-'));
     downloadCsvFile(`FAST30-Danh-Sach-${filterTags.join('-')}-${dateTag}.csv`, headers, rows);
     showToast(`Đã kết xuất ${list.length} đại biểu (tổng ${list.reduce((s, i) => s + getDelegateSeatCount(i), 0)} người) ra file CSV!`);
+}
+
+// File cho Workflows trên Teams (xem docs/HUONG-DAN-NHAC-TIN-TEAMS.md): mỗi dòng một CBNV, có nội dung nhắc soạn sẵn.
+// Cột GuiLuc (dd/MM/yyyy HH:mm) và DaGui để trống cho BTC điền; Workflows gửi dòng đến giờ và đánh dấu DaGui.
+function buildTeamsReminderText(item) {
+    const sports = Array.isArray(item.sports) ? item.sports.filter(sp => SPORTS_LIST.includes(sp)) : [];
+    const parts = [`F30N nhắc Anh/Chị ${item.name || ''}:`];
+    parts.push(`Di chuyển: ${normalizeTravelMethod(item.travel)}.`);
+    const bus = normalizeBusLabel(item.bus);
+    if (bus) parts.push(`Xe đưa đón: ${bus}.`);
+    if (sports.length) parts.push(`Thi đấu: ${sports.join(', ')}.`);
+    const rels = getRelativesArray(item).length;
+    if (rels) parts.push(`Người thân đi kèm: ${rels}.`);
+    parts.push('Xem lịch trình và thẻ đại biểu tại f30n.fast.com.vn. Cần hỗ trợ: hotline 0903 664 886.');
+    return parts.join(' ');
+}
+
+function exportTeamsReminderCSV() {
+    if (!requireAdminAuth('kết xuất danh sách nhắc tin Teams')) return;
+    const list = getFilteredDelegatesList();
+    if (!list.length) { showToast("Không có dữ liệu đại biểu để kết xuất."); return; }
+    const headers = ["Email", "HoTen", "ChiNhanh", "Ma", "SoXe", "DiChuyen", "TheThao", "NoiDung", "GuiLuc", "DaGui"];
+    const rows = [];
+    let missing = 0;
+    list.forEach(item => {
+        const email = getDelegatePrivateData(item).email || '';
+        if (!email) missing++;
+        rows.push([
+            email,
+            item.name || '',
+            getMemberBranch(item),
+            item.code || '',
+            normalizeBusLabel(item.bus),
+            normalizeTravelMethod(item.travel),
+            Array.isArray(item.sports) ? item.sports.join(', ') : '',
+            buildTeamsReminderText(item),
+            '',
+            ''
+        ]);
+    });
+    // Người thiếu email xếp cuối để BTC dễ lọc và bổ sung
+    rows.sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1));
+    const dateTag = new Date().toISOString().slice(0, 10);
+    downloadCsvFile(`F30N-Nhac-Tin-Teams-${dateTag}.csv`, headers, rows);
+    showToast(missing ? `Đã xuất ${rows.length} dòng. ${missing} người chưa có email (ở cuối file).` : `Đã xuất ${rows.length} dòng, đủ email.`);
 }
 
 function exportRelativesCSV() {
