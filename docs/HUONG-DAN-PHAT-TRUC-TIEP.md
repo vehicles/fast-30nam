@@ -92,7 +92,7 @@ Kiểm tra tốc độ mạng tại sân trước 1 ngày bằng [fast.com](http
 
 ### 3.1. Chèn bảng tỉ số lên video (OBS)
 
-Bảng hiện **tên 2 đội, tỉ số và VĐV đang thi đấu** ở giữa phía dưới hình. Trọng tài bấm điểm trên web F30N là bảng đổi theo ngay, người xem YouTube/Facebook ở đâu cũng thấy. Chỉ làm được khi sân đó phát bằng **OBS (Cách C)**. Sân quay bằng điện thoại thì người xem vẫn thấy tỉ số dưới khung video trên web F30N.
+Bảng hiện **tên 2 đội, tỉ số và VĐV đang thi đấu** ở góc dưới bên trái hình. Trọng tài bấm điểm trên web F30N là bảng đổi theo ngay, người xem YouTube/Facebook ở đâu cũng thấy. Chỉ làm được khi sân đó phát bằng **OBS (Cách C)**. Sân quay bằng điện thoại thì người xem vẫn thấy tỉ số dưới khung video trên web F30N.
 
 **Lấy link bảng tỉ số (BTC):** đăng nhập BTC → trang giải của môn → tab **🏆 Điều hành giải** → trên một trận bất kỳ của sân đó bấm **📺 Bảng tỉ số OBS**. Link được chép sẵn, gửi cho người phụ trách OBS của sân.
 
@@ -103,14 +103,14 @@ Link theo **sân**, không theo trận, ví dụ:
 **Gắn vào OBS (người quay):**
 1. Ô **Sources** → **＋** → **Browser** → đặt tên `Bảng tỉ số`.
 2. **URL**: dán link trên. **Width** `1920`, **Height** `1080` (khớp khung hình đang phát).
-3. Bấm **OK**. Bảng nằm giữa phía dưới, nền trong suốt. Kéo nguồn `Bảng tỉ số` lên trên nguồn máy quay trong danh sách.
+3. Bấm **OK**. Bảng nằm góc dưới bên trái, nền trong suốt. Kéo nguồn `Bảng tỉ số` lên trên nguồn máy quay trong danh sách.
 4. Bảng không hiện hoặc hiện dòng chữ đỏ: chuột phải nguồn → **Refresh**, rồi kiểm tra lại link.
 
 **Tùy chỉnh thêm bằng cách nối vào cuối link:**
 
 | Thêm | Tác dụng |
 |---|---|
-| `&vitri=bl` | Đổi vị trí: `bc` giữa dưới (mặc định), `bl` dưới trái, `br` dưới phải, `tl` trên trái, `tr` trên phải, `tc` giữa trên |
+| `&vitri=bc` | Đổi vị trí: `bl` dưới trái (mặc định), `bc` giữa dưới, `br` dưới phải, `tl` trên trái, `tr` trên phải, `tc` giữa trên |
 | `&co=0.8` | Thu nhỏ/phóng to (0.5 đến 3) |
 | `&tran=PB-M2` | Ghim cố định một trận (thay cho `san`) |
 

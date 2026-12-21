@@ -7,7 +7,7 @@
 //   san   = tên sân như trên lịch, ví dụ "Sân 1", "Sân Cầu lông 1", "Sân bóng FLC"
 //           -> tự hiện trận đang LIVE trên sân đó; hết trận giữ tỉ số chung cuộc 3 phút rồi chuyển trận kế tiếp
 //   tran  = mã trận cố định, ví dụ PB-M1 (bỏ qua san)
-//   vitri = bc (giữa dưới, mặc định) | bl | br | tl | tr | tc
+//   vitri = bl (dưới trái, mặc định) | bc | br | tl | tr | tc
 //   co    = phóng to/thu nhỏ, 0.5 – 3 (mặc định 1)
 // Hướng dẫn: docs/HUONG-DAN-PHAT-TRUC-TIEP.md, mục 3.1.
 
@@ -66,8 +66,8 @@ const sbEl = (id) => document.getElementById(id);
 const sbRoot = sbEl('sb');
 
 (function applyLayout() {
-    const pos = ['tl', 'tr', 'tc', 'bl', 'br', 'bc'].includes(sbParams.get('vitri')) ? sbParams.get('vitri') : 'bc';
-    sbRoot.classList.remove('pos-bc');
+    const pos = ['tl', 'tr', 'tc', 'bl', 'br', 'bc'].includes(sbParams.get('vitri')) ? sbParams.get('vitri') : 'bl';
+    sbRoot.classList.remove('pos-bl');
     sbRoot.classList.add('pos-' + pos);
     const scale = parseFloat(sbParams.get('co'));
     if (scale >= 0.5 && scale <= 3) document.documentElement.style.setProperty('--sb-scale', String(scale));
