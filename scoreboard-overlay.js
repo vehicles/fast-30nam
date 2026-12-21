@@ -1,5 +1,5 @@
 // ==================== BẢNG TỈ SỐ CHÈN LÊN VIDEO PHÁT TRỰC TIẾP (OBS) ====================
-// Trang bang-ti-so.html: nền trong suốt, chỉ ĐỌC f30nSportTournaments/{môn} (Rules cho đọc công khai),
+// Trang bang-ti-so.html: nền trong suốt, chỉ ĐỌC f30nSportTournaments/{môn} và delegates (Rules cho đọc công khai),
 // tự đổi tỉ số ngay khi trọng tài bấm điểm trên web F30N. Không cần đăng nhập, không ghi gì.
 //
 // Tham số trên link:
@@ -7,7 +7,7 @@
 //   san   = tên sân như trên lịch, ví dụ "Sân 1", "Sân Cầu lông 1", "Sân bóng FLC"
 //           -> tự hiện trận đang LIVE trên sân đó; hết trận giữ tỉ số chung cuộc 3 phút rồi chuyển trận kế tiếp
 //   tran  = mã trận cố định, ví dụ PB-M1 (bỏ qua san)
-//   vitri = tl (trên trái, mặc định) | tr | tc | bl | br | bc
+//   vitri = bc (giữa dưới, mặc định) | bl | br | tl | tr | tc
 //   co    = phóng to/thu nhỏ, 0.5 – 3 (mặc định 1)
 // Hướng dẫn: docs/HUONG-DAN-PHAT-TRUC-TIEP.md, mục 3.1.
 
@@ -66,8 +66,8 @@ const sbEl = (id) => document.getElementById(id);
 const sbRoot = sbEl('sb');
 
 (function applyLayout() {
-    const pos = ['tl', 'tr', 'tc', 'bl', 'br', 'bc'].includes(sbParams.get('vitri')) ? sbParams.get('vitri') : 'tl';
-    sbRoot.classList.remove('pos-tl');
+    const pos = ['tl', 'tr', 'tc', 'bl', 'br', 'bc'].includes(sbParams.get('vitri')) ? sbParams.get('vitri') : 'bc';
+    sbRoot.classList.remove('pos-bc');
     sbRoot.classList.add('pos-' + pos);
     const scale = parseFloat(sbParams.get('co'));
     if (scale >= 0.5 && scale <= 3) document.documentElement.style.setProperty('--sb-scale', String(scale));
@@ -142,6 +142,57 @@ function sbSetScore(id, val) {
     if (changed) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 }
 
+// ---------- VĐV đang thi đấu (Pickleball MLP cuộn sóng) ----------
+// Cùng cách tính với getOrderedTeamMembersForSport + getRollingPairForSportTeam (app-fixed.js):
+// VĐV đăng ký môn của đội, xếp theo thứ tự BTC sắp (customOrder) rồi theo thời điểm đăng ký;
+// cặp trên sân = VĐV thứ k và k+1, k = tổng điểm 2 đội / số điểm mỗi sóng.
+// Thể thức khác web chưa phân VĐV cho từng trận nên bảng chỉ hiện tên đội.
+let sbDelegates = [];
+
+function sbBranchOf(d) {
+    const t = `${d.branch || ''} ${d.group || ''} ${d.company || ''}`.normalize('NFC').toUpperCase();
+    if (t.includes('FHN') || t.includes('HÀ NỘI') || t.includes('HA NOI')) return 'FHN';
+    if (t.includes('FDN') || t.includes('FĐN') || t.includes('ĐÀ NẴNG') || t.includes('DA NANG')) return 'FDN';
+    if (t.includes('FSG') || t.includes('TP.HCM') || t.includes('HỒ CHÍ MINH') || t.includes('HO CHI MINH') || t.includes('SÀI GÒN')) return 'FSG';
+    return '';
+}
+
+function sbWaveSize(node) {
+    const def = sbSport === 'Pickleball' ? 'mlp_wave' : '';
+    const type = node?.fmt?.type || def;
+    if (type !== 'mlp_wave' || sbSport !== 'Pickleball') return 0;
+    const w = parseInt(node?.fmt?.cfg?.wave, 10);
+    return w >= 1 && w <= 20 ? w : 5;
+}
+
+function sbTeamMembers(node, code) {
+    const removed = new Set(Array.isArray(node?.removedIds) ? node.removedIds : []);
+    const order = Array.isArray(node?.customOrder?.[code]) ? node.customOrder[code] : [];
+    const idx = new Map(order.map((id, i) => [id, i]));
+    return sbDelegates
+        .filter(d => !removed.has(d.key) && sbBranchOf(d) === code && Array.isArray(d.sports) && d.sports.includes(sbSport))
+        .sort((a, b) => {
+            const ia = idx.has(a.key) ? idx.get(a.key) : 999999;
+            const ib = idx.has(b.key) ? idx.get(b.key) : 999999;
+            return ia !== ib ? ia - ib : (a.createdAt || 0) - (b.createdAt || 0);
+        });
+}
+
+function sbCourtPlayers(node, m, code) {
+    const wave = sbWaveSize(node);
+    if (!wave) return [];
+    const ms = sbTeamMembers(node, code);
+    if (!ms.length) return [];
+    if (ms.length === 1) return [ms[0].name];
+    const k = Math.floor(((Number(m.scoreA) || 0) + (Number(m.scoreB) || 0)) / wave);
+    return [ms[k % ms.length].name, ms[(k + 1) % ms.length].name];
+}
+
+function sbSetPlayers(id, names) {
+    const el = sbEl(id);
+    el.replaceChildren(...names.map(n => { const s = document.createElement('span'); s.textContent = String(n || ''); return s; }));
+}
+
 let sbLastNode = null;
 let sbLoaded = false;
 
@@ -165,6 +216,11 @@ function sbRender() {
     sbEl('sb-code-b').textContent = m.teamB;
     sbEl('sb-full-a').textContent = sbTeamName(node, m.teamA);
     sbEl('sb-full-b').textContent = sbTeamName(node, m.teamB);
+    const pa = sbCourtPlayers(node, m, m.teamA);
+    const pb = sbCourtPlayers(node, m, m.teamB);
+    sbSetPlayers('sb-players-a', pa);
+    sbSetPlayers('sb-players-b', pb);
+    sbRoot.classList.toggle('has-players', pa.length > 0 || pb.length > 0);
     sbSetScore('sb-score-a', m.scoreA);
     sbSetScore('sb-score-b', m.scoreB);
     const tag = sbEl('sb-tag');
@@ -193,6 +249,12 @@ function sbRender() {
         console.warn('[Bảng tỉ số] Không đọc được dữ liệu:', err?.code || err);
         sbShowHint('Bảng tỉ số F30N: không đọc được dữ liệu giải. Kiểm tra mạng của máy phát.');
     });
+    // Danh sách VĐV (để hiện cặp đang trên sân)
+    app.database().ref('delegates').on('value', (snap) => {
+        const val = snap.val() || {};
+        sbDelegates = Object.keys(val).map(k => ({ key: k, ...val[k] }));
+        if (sbLoaded) sbRender();
+    }, (err) => console.warn('[Bảng tỉ số] Không đọc được danh sách VĐV:', err?.code || err));
     // Tự chuyển sang trận kế tiếp khi hết 3 phút giữ tỉ số chung cuộc
     setInterval(() => { if (sbLoaded) sbRender(); }, 15000);
 })();
