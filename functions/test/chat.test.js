@@ -81,6 +81,9 @@ function call(body, ip = '1.2.3.4') {
         honorList: [{ name: 'Lê Văn C', tenure: '30 năm' }],
     });
     assert.match(lt, /ĐANG ĐÓNG/);
+    const bt = _internal.buildLiveText({ delegates: { a: { name: 'Nguyễn Văn A', branch: 'FHN', bus: '3', relativesCount: 1 }, b: { name: 'Lê B', group: 'Đà Nẵng', bus: 'Xe 03' }, c: { name: 'C', branch: 'FSG' } } });
+    assert.match(bt, /Xe 03 \(3 ghế gồm người thân\): Nguyễn Văn A \(FHN, \+1 người thân\), Lê B \(FDN\)/);
+    assert.match(bt, /1 CBNV chưa được xếp xe/);
     assert.match(lt, /Giải Nhất \(1\/1\): Trần Thị B – FDN \(quay lúc 11\/07 21:05\)/);
     assert.match(lt, /Đội FHN \(Hà Nội\): 1 VĐV – Nguyễn Văn A/);
     assert.match(lt, /Trận 1 \(07:30\): FHN vs FDN 2–1 \(Kết thúc\)/);
@@ -97,7 +100,7 @@ function call(body, ip = '1.2.3.4') {
     assert.strictEqual(lastBody.model, 'claude-haiku-5-5');
     assert.strictEqual(lastBody.system.length, 2);
     assert.match(lastBody.system[1].text, /Tổng đã đăng ký: 6 người/);
-    assert.strictEqual(lastBody.system[1].cache_control, undefined);
+    assert.deepStrictEqual(lastBody.system[1].cache_control, { type: 'ephemeral' });
     assert.strictEqual(lastBody.output_config.effort, 'low');
     assert.strictEqual(lastBody.fallbacks, undefined);
     assert.strictEqual(lastBody.system[0].cache_control.type, 'ephemeral');
