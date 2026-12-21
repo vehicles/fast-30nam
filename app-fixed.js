@@ -3172,7 +3172,9 @@ function showLookupCard(item) {
     const resultDiv = document.getElementById('lookup-result');
     if (!resultDiv || !item) return;
     resultDiv.classList.remove('hidden');
-    resultDiv.innerHTML = buildDelegateBadgeCardHtml(item) + buildBadgeActionsHtml(item, false) + buildSelfEditButtonHtml(item);
+    resultDiv.innerHTML = buildDelegateBadgeCardHtml(item) + buildBadgeActionsHtml(item, false)
+        + (typeof window.buildZaloGroupButtonHtml === 'function' ? window.buildZaloGroupButtonHtml(item) : '')
+        + buildSelfEditButtonHtml(item);
     if (delegateHasRemoteAvatar(item)) loadAvatarByKey(getDelegateAvatarKey(item));
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
