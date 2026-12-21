@@ -4756,26 +4756,26 @@ function syncSelectedPrizePill() {
     if (box) {
         const dots = Array.from({ length: max }, (_, i) =>
             `<span class="ld-dot ${i < drawn ? 'is-on' : ''} ${i === drawn && !full ? 'is-next' : ''}"></span>`).join('');
-        const ladder = order.map((n, i) => {
-            const st = ldPrizeLeft(n) === 0 ? 'is-done' : (i === idx ? 'is-cur' : '');
-            return `<span class="ld-rung ${st}" title="${escapeHTML(n)}: ${prizeCounts[n] || 0}/${prizeConfig[n].max}"></span>`;
-        }).join('');
         const status = full
             ? (next ? `✅ Đã trao đủ · Tiếp theo: <b>${escapeHTML(next)}</b>` : '🎉 Đã trao hết 28 giải')
             : `Suất <b>${drawn + 1}</b> / ${max} · còn ${max - drawn} suất`;
         box.innerHTML = `
             <div class="ld-ps tier-${meta.tier} ${full ? 'is-full' : ''}">
-                <button type="button" class="ld-arrow" onclick="stepPrize(-1)" ${idx === 0 || isDrawing ? 'disabled' : ''} aria-label="Hạng giải trước">‹</button>
                 <div class="ld-ps-main">
                     <div class="ld-ps-kicker"><span class="ld-ps-icon">${meta.icon}</span>${idx + 1}/${order.length} · Đang quay</div>
                     <div class="ld-ps-name">${escapeHTML(currentPrize)}</div>
                     <div class="ld-dots">${dots}</div>
                     <div class="ld-ps-status">${status}</div>
                 </div>
-                <button type="button" class="ld-arrow" onclick="stepPrize(1)" ${idx === order.length - 1 || isDrawing ? 'disabled' : ''} aria-label="Hạng giải sau">›</button>
             </div>
-            <div class="ld-ladder" aria-hidden="true">${ladder}</div>`;
+            <div class="ld-ps-hint">Bấm vào hạng giải ở Bảng vàng bên dưới để đổi giải · phím ← →</div>`;
     }
+    document.querySelectorAll('[id^="history-card-"]').forEach(c => {
+        const cur = c.id === `history-card-${currentPrize}`;
+        c.classList.toggle('is-cur', cur);
+        c.classList.toggle('is-locked', !!isDrawing);
+        c.setAttribute('aria-pressed', String(cur));
+    });
     const btn = document.getElementById('btn-start-draw');
     const lbl = btn && btn.querySelector('span');
     if (lbl && !isDrawing) lbl.textContent = full ? (next ? `Sang ${next} ›` : 'Đã trao hết giải') : `Quay ${currentPrize}`;
@@ -4789,6 +4789,17 @@ function stepPrize(dir) {
     selectPrizeCard(order[i]);
 }
 
+// Bấm thẻ giải ở Bảng vàng: chọn giải rồi cuộn lên sân khấu quay
+function pickPrizeFromBoard(prizeName) {
+    if (isDrawing || !prizeConfig[prizeName]) return;
+    selectPrizeCard(prizeName);
+    const panel = document.querySelector('#luckydraw-view .ld-stage-panel');
+    const top = panel ? panel.getBoundingClientRect().top : 0;
+    if (panel && (top < 0 || top > window.innerHeight * 0.4)) {
+        panel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+}
+
 function selectPrizeCard(prizeName) {
     if (isDrawing) return;
     if (!prizeConfig[prizeName]) return;
@@ -4800,7 +4811,9 @@ document.addEventListener('keydown', (e) => {
     const v = document.getElementById('luckydraw-view');
     if (!v || v.classList.contains('hidden')) return;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    if ([...document.querySelectorAll('[role="dialog"]')].some(d => !d.classList.contains('hidden') && getComputedStyle(d).display !== 'none')) return;
+    // Chỉ chặn khi có hộp thoại THỰC SỰ đang hiện (khung chat thu gọn vẫn có role=dialog nhưng nằm trong phần tử cha bị ẩn)
+    const isShown = d => (typeof d.checkVisibility === 'function') ? d.checkVisibility() : d.getClientRects().length > 0;
+    if ([...document.querySelectorAll('[role="dialog"]')].some(d => !d.classList.contains('hidden') && isShown(d))) return;
     if (e.key === 'ArrowLeft') { stepPrize(-1); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { stepPrize(1); e.preventDefault(); }
 });
@@ -5074,26 +5087,25 @@ function updateWinnerHistoryUI() {
         const listEl = card.querySelector('.winners-list-container');
         if (badge) badge.textContent = `${winners.length}/${prizeConfig[prizeName].max} suất`;
         if (listEl) {
-            listEl.innerHTML = winners.length === 0
-                ? `<div class="text-xs text-teal-100/70 italic text-center py-4">Chưa có người trúng</div>`
-                : winners.map(w => {
-                    const keyOrCode = String(w.firebaseKey || w.id || w.code || '');
-                    const removeBtn = isAdminLoggedIn
-                        ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" aria-label="Xóa riêng kết quả này" class="px-2 py-1 rounded-xl bg-white/10 hover:bg-rose-600 text-white/80 hover:text-white text-xs font-bold shrink-0 transition">✕</button>`
-                        : '';
-                    return `
-                        <div onclick="openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="cursor-pointer p-2.5 rounded-2xl bg-fast-ink/75 hover:bg-fast-ink border border-fast-sun/35 flex items-center justify-between gap-2 text-xs transition">
-                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name)}" class="w-9 h-9 rounded-xl object-cover border border-fast-sun/60 bg-white shrink-0">
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-white truncate">${escapeHTML(w.name)}</div>
-                                    <div class="font-mono text-xs text-fast-sun truncate">${escapeHTML(w.code || '—')} · ${escapeHTML(getMemberBranch(w))}</div>
-                                </div>
-                            </div>
-                            ${removeBtn}
-                        </div>
-                    `;
-                }).join('');
+            // Mỗi suất một ô: suất đã quay hiện người trúng, suất chưa quay hiện ô trống "Suất n"
+            const max = prizeConfig[prizeName].max;
+            const filled = winners.map(w => {
+                const keyOrCode = String(w.firebaseKey || w.id || w.code || '');
+                const removeBtn = isAdminLoggedIn
+                    ? `<button type="button" onclick="event.stopPropagation(); deleteLuckyDrawWinner(${jsArg(keyOrCode)})" title="Xóa riêng kết quả này" aria-label="Xóa riêng kết quả này" class="ld-seat-x">✕</button>`
+                    : '';
+                return `
+                    <div onclick="event.stopPropagation(); openDelegateCardModal(${jsArg(w.code || w.id || '')})" class="ld-seat is-won">
+                        <img src="${getDelegateAvatarSrc(w)}" ${getAvatarImgAttrs(w)} alt="${escapeHTML(w.name || '')}" class="ld-seat-av">
+                        <span class="ld-seat-txt"><b>${escapeHTML(w.name || '')}</b><small>${escapeHTML(w.code || '—')} · ${escapeHTML(getMemberBranch(w))}</small></span>
+                        ${removeBtn}
+                    </div>`;
+            });
+            const empty = Array.from({ length: Math.max(0, max - winners.length) }, (_, i) => {
+                const n = winners.length + i + 1;
+                return `<div class="ld-seat is-empty"><span class="ld-seat-av">${n}</span><span class="ld-seat-txt"><b>Suất ${n}</b><small>Chưa quay</small></span></div>`;
+            });
+            listEl.innerHTML = filled.concat(empty).join('');
         }
     });
     const overall = document.getElementById('overall-winner-count');
@@ -5117,7 +5129,7 @@ function resetLuckyDraw() {
                     FAST30-XXXX
                 </div>
                 <h3 id="draw-winner-name" class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white">Sẵn sàng quay số</h3>
-                <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Chọn hạng giải phía trên rồi bấm "Bắt đầu quay số"</p>
+                <p id="draw-winner-company" class="text-sm sm:text-base lg:text-lg text-teal-100/85">Bấm vào hạng giải ở Bảng vàng rồi bấm "Bắt đầu quay số"</p>
             </div>
         `;
     }
