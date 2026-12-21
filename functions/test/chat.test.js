@@ -72,6 +72,23 @@ function call(body, ip = '1.2.3.4') {
     assert.match(st, /Pickleball 1, Bóng đá 1, Cầu lông 1/);
     assert.ok(!/Nguyen|0900000000/.test(st));
 
+    // Dữ liệu trực tiếp: Lucky Draw, thể thao, vinh danh, cổng đăng ký
+    const lt = _internal.buildLiveText({
+        delegates: { a: { name: 'Nguyễn Văn A', branch: 'FHN', sports: ['Bóng đá'], tenure: '25', phone: '0900000000' } },
+        registrationOpen: false,
+        luckyDrawWinners: { k1: { name: 'Trần Thị B', branch: 'FDN', prizeWon: 'Giải Nhất', quota: 1, drawnAt: Date.UTC(2027, 6, 11, 14, 5) } },
+        f30nSportTournaments: { 'Bóng đá': { matches: [{ round: 'Trận 1 (07:30)', teamA: 'FHN', teamB: 'FDN', scoreA: 2, scoreB: 1, finished: true }] } },
+        honorList: [{ name: 'Lê Văn C', tenure: '30 năm' }],
+    });
+    assert.match(lt, /ĐANG ĐÓNG/);
+    assert.match(lt, /Giải Nhất \(1\/1\): Trần Thị B – FDN \(quay lúc 11\/07 21:05\)/);
+    assert.match(lt, /Đội FHN \(Hà Nội\): 1 VĐV – Nguyễn Văn A/);
+    assert.match(lt, /Trận 1 \(07:30\): FHN vs FDN 2–1 \(Kết thúc\)/);
+    assert.match(lt, /30 năm \(1 người\): Lê Văn C/);
+    assert.match(lt, /25 năm \(1 người\): Nguyễn Văn A \(FHN\)/);
+    assert.ok(!/0900000000/.test(lt));
+    assert.match(_internal.buildLiveText({}), /LUCKY DRAW: chưa quay giải nào/);
+
     // Gọi thành công
 
     let r = await call({ messages: [{ role: 'user', content: 'Khai mạc mấy giờ?' }] });
