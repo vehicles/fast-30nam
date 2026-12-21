@@ -1,0 +1,12 @@
+{
+  "_ghi_chu": "enabled=false: hàm f30nZnsSend CHƯA được deploy (không cần secret Zalo). Chỉ bật khi anh Tuấn xác nhận và đã có Template ID + secret ZALO_APP_SECRET, ZALO_REFRESH_TOKEN.",
+  "enabled": false,
+  "appId": "",
+  "templates": {
+    "xac_nhan_dang_ky": { "id": "", "label": "Mẫu 1 – Xác nhận đăng ký", "params": ["ten", "ma_dai_bieu", "phuong_tien"] },
+    "nhac_kiem_tra": { "id": "", "label": "Mẫu 2 – Nhắc kiểm tra thông tin", "params": ["ten", "ma_dai_bieu", "thoi_gian"] },
+    "nhac_tap_trung": { "id": "", "label": "Mẫu 3 – Nhắc lịch tập trung", "params": ["ten", "phuong_tien", "so_xe", "thoi_gian", "dia_diem"] },
+    "nhac_thi_dau": { "id": "", "label": "Mẫu 4 – Nhắc lịch thi đấu", "params": ["ten", "mon_thi", "thoi_gian", "dia_diem"] },
+    "thong_bao": { "id": "", "label": "Mẫu 5 – Thông báo cập nhật", "params": ["ten", "noi_dung", "thoi_gian"] }
+  }
+}

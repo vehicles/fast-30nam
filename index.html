@@ -932,8 +932,8 @@
 
                             <div class="grid sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-bold text-fast-textMain uppercase tracking-wider mb-1.5">Email đăng nhập Teams * <span class="text-xs font-normal normal-case text-fast-textMuted">(để nhận nhắc lịch qua Teams)</span></label>
-                                    <input type="email" id="p-reg-email" required maxlength="120" placeholder="Email Anh/Chị dùng để đăng nhập Teams" class="w-full px-4 py-3 rounded-2xl border border-fast-border focus:border-fast-primary outline-none text-sm">
+                                    <label class="block text-xs font-bold text-fast-textMain uppercase tracking-wider mb-1.5">Email <span class="text-xs font-normal normal-case text-fast-textMuted">(Không bắt buộc)</span></label>
+                                    <input type="email" id="p-reg-email" maxlength="120" placeholder="tenban@fast.com.vn (có thể bỏ qua)" class="w-full px-4 py-3 rounded-2xl border border-fast-border focus:border-fast-primary outline-none text-sm">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-fast-textMain uppercase tracking-wider mb-1.5">Phương án di chuyển tới Quảng Bình *</label>
@@ -1408,9 +1408,13 @@
                                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                                 <span>Xuất danh sách (CSV)</span>
                             </button>
-                            <button type="button" onclick="exportTeamsReminderCSV()" title="File cho Workflows trên Teams: mỗi dòng một CBNV có email, kèm nội dung nhắc soạn sẵn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-fast-dark hover:bg-fast-primary text-white text-xs font-extrabold shadow-2xs transition">
-                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                                <span>Xuất nhắc tin Teams (CSV)</span>
+                            <button type="button" onclick="openZnsPanel()" title="Gửi tin Zalo ZNS cá nhân hóa cho các đại biểu đang lọc" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-fast-dark hover:bg-fast-primary text-white text-xs font-extrabold shadow-2xs transition">
+                                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                                <span>Nhắc qua Zalo (ZNS)</span>
+                            </button>
+                            <button type="button" onclick="openZaloGroupsPanel()" title="Dán link mời nhóm Zalo theo chi nhánh / theo xe" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-fast-dark hover:bg-fast-primary text-white text-xs font-extrabold shadow-2xs transition">
+                                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                                <span>Link nhóm Zalo</span>
                             </button>
                             <button type="button" onclick="exportRelativesCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-2xs transition">
                                 <i data-lucide="users" class="w-3.5 h-3.5"></i>
@@ -2410,7 +2414,7 @@
                     </div>
                     <div class="grid sm:grid-cols-2 gap-4">
                         <div><label class="block text-xs font-bold mb-1">Số điện thoại *</label><input type="tel" id="edit-phone" required inputmode="numeric" maxlength="15" class="w-full px-3.5 py-2.5 rounded-xl border border-fast-border text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold mb-1">Email đăng nhập Teams <span class="font-normal text-fast-textMuted">(nhận nhắc lịch)</span></label><input type="email" id="edit-email" maxlength="120" class="w-full px-3.5 py-2.5 rounded-xl border border-fast-border text-sm outline-none"></div>
+                        <div><label class="block text-xs font-bold mb-1">Email (Không bắt buộc)</label><input type="email" id="edit-email" maxlength="120" class="w-full px-3.5 py-2.5 rounded-xl border border-fast-border text-sm outline-none"></div>
                     </div>
                     <div class="grid sm:grid-cols-3 gap-4">
                         <div>
@@ -2710,7 +2714,9 @@
     <script src="fx.js?v=20261216-1"></script>
     <script src="f30-stage.js?v=20261216-1"></script>
     <script src="hoithao-formats.js?v=20261216-1"></script>
-    <script src="app-fixed.js?v=20261221-5"></script>
+    <script src="app-fixed.js?v=20261221-7"></script>
+    <script src="zns-admin.js?v=20261221-1"></script>
+    <script src="zalo-groups.js?v=20261221-1"></script>
     <script src="extras.js?v=20261216-1"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>

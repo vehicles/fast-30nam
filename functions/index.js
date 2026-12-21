@@ -323,5 +323,27 @@ exports.f30nChat = onRequest({
     concurrency: 40,
 }, handleChat);
 
+// ----- Zalo ZNS: chỉ deploy khi zns-config.json bật (tránh bắt nhập secret Zalo khi chưa dùng) -----
+const ZNS = require('./zns.js');
+if (ZNS.CONFIG.enabled) {
+    const { getAuth } = require('firebase-admin/auth');
+    const ZALO_APP_SECRET = defineSecret('ZALO_APP_SECRET');
+    const ZALO_REFRESH_TOKEN = defineSecret('ZALO_REFRESH_TOKEN');
+    const zns = ZNS.createZns({
+        getDb, getAuth, logger,
+        appSecret: () => ZALO_APP_SECRET.value().trim(),
+        initialRefreshToken: () => ZALO_REFRESH_TOKEN.value().trim(),
+    });
+    exports.f30nZnsSend = onRequest({
+        region: 'asia-southeast1',
+        secrets: [ZALO_APP_SECRET, ZALO_REFRESH_TOKEN],
+        cors: ALLOWED_ORIGINS,
+        memory: '256MiB',
+        timeoutSeconds: 540,
+        maxInstances: 1,
+        concurrency: 1,
+    }, zns.handle);
+}
+
 // Cho kiểm thử cục bộ
 exports._internal = { buildStatsText, buildLiveText, resetStats: () => { statsCache = { at: 0, text: '' }; }, cleanMessages, handleChat, SYSTEM_PROMPT, setClient: c => { client = c; }, setDb: d => { dbOverride = d; } };

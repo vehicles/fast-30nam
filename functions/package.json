@@ -5,7 +5,7 @@
   "main": "index.js",
   "engines": { "node": "22" },
   "scripts": {
-    "test": "node test/chat.test.js"
+    "test": "node test/chat.test.js && node test/zns.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

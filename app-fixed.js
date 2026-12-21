@@ -2063,7 +2063,6 @@ async function handlePageRegistrationSubmit(event) {
         role: document.getElementById('p-reg-role').value,
         phone: document.getElementById('p-reg-phone').value,
         email: document.getElementById('p-reg-email').value,
-        requireEmail: true,
         travel: document.getElementById('p-reg-travel').value,
         activity: document.getElementById('p-reg-activity').value,
         sports: selectedSports,
@@ -3173,7 +3172,9 @@ function showLookupCard(item) {
     const resultDiv = document.getElementById('lookup-result');
     if (!resultDiv || !item) return;
     resultDiv.classList.remove('hidden');
-    resultDiv.innerHTML = buildDelegateBadgeCardHtml(item) + buildBadgeActionsHtml(item, false) + buildSelfEditButtonHtml(item);
+    resultDiv.innerHTML = buildDelegateBadgeCardHtml(item) + buildBadgeActionsHtml(item, false)
+        + (typeof window.buildZaloGroupButtonHtml === 'function' ? window.buildZaloGroupButtonHtml(item) : '')
+        + buildSelfEditButtonHtml(item);
     if (delegateHasRemoteAvatar(item)) loadAvatarByKey(getDelegateAvatarKey(item));
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
@@ -3375,7 +3376,6 @@ async function handleSelfEditSubmit() {
         role: document.getElementById('edit-role').value,
         phone: selfEditSession.phone,
         email: document.getElementById('edit-email').value,
-        requireEmail: true,
         travel: document.getElementById('edit-travel').value,
         activity: document.getElementById('edit-activity').value,
         bus: existing.bus,
@@ -4414,6 +4414,11 @@ function downloadICS() {
         'DTEND:20270712T100000Z',
         'SUMMARY:FAST 30 Năm (1997–2027) — FLC Quang Binh Beach & Golf Resort (4N3Đ)',
         'LOCATION:FLC Quang Binh Beach & Golf Resort, Hải Ninh, Quảng Ninh, Quảng Bình',
+        'DESCRIPTION:Lịch trình và thông tin cá nhân: https://f30n.fast.com.vn · Hotline F30N: 0903 664 886',
+        // Điện thoại tự nhắc trước 7 ngày, 1 ngày và 3 giờ
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:F30N còn 7 ngày – kiểm tra thông tin trên f30n.fast.com.vn', 'TRIGGER:-P7D', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Ngày mai khởi hành F30N – chuẩn bị CCCD/hộ chiếu', 'TRIGGER:-P1D', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:F30N sắp bắt đầu – xem giờ tập trung trên f30n.fast.com.vn', 'TRIGGER:-PT3H', 'END:VALARM',
         'END:VEVENT',
         'END:VCALENDAR'
     ].join('\r\n');
