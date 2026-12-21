@@ -87,8 +87,34 @@ Kiểm tra tốc độ mạng tại sân trước 1 ngày bằng [fast.com](http
 1. Cài [OBS Studio](https://obsproject.com). Cắm máy quay qua card capture HDMI→USB.
 2. **Settings → Stream**: Service **YouTube - RTMPS**, dán **Stream key**.
 3. **Settings → Output**: Bitrate 3000–4500 kbps; **Video**: 1280×720, 30 fps.
-4. (Tùy chọn) Thêm nguồn **Browser** trỏ tới trang F30N để hiện bảng tỷ số trên hình.
+4. (Nên làm) Thêm **bảng tỉ số** lên hình theo [mục 3.1](#31-chèn-bảng-tỉ-số-lên-video-obs).
 5. Bấm **Start Streaming**.
+
+### 3.1. Chèn bảng tỉ số lên video (OBS)
+
+Bảng hiện **tên 2 đội và tỉ số** đè lên góc hình. Trọng tài bấm điểm trên web F30N là bảng đổi theo ngay, người xem YouTube/Facebook ở đâu cũng thấy. Chỉ làm được khi sân đó phát bằng **OBS (Cách C)**. Sân quay bằng điện thoại thì người xem vẫn thấy tỉ số dưới khung video trên web F30N.
+
+**Lấy link bảng tỉ số (BTC):** đăng nhập BTC → trang giải của môn → tab **🏆 Điều hành giải** → trên một trận bất kỳ của sân đó bấm **📺 Bảng tỉ số OBS**. Link được chép sẵn, gửi cho người phụ trách OBS của sân.
+
+Link theo **sân**, không theo trận, ví dụ:
+`https://f30n.fast.com.vn/bang-ti-so.html?mon=pickleball&san=Sân 1`
+Đặt một lần cho cả buổi. Bảng tự hiện trận đang **LIVE** trên sân đó; hết trận giữ tỉ số chung cuộc 3 phút rồi chuyển sang trận kế tiếp (nhãn **SẮP DIỄN RA**).
+
+**Gắn vào OBS (người quay):**
+1. Ô **Sources** → **＋** → **Browser** → đặt tên `Bảng tỉ số`.
+2. **URL**: dán link trên. **Width** `1920`, **Height** `1080` (khớp khung hình đang phát).
+3. Bấm **OK**. Bảng nằm góc trên bên trái, nền trong suốt. Kéo nguồn `Bảng tỉ số` lên trên nguồn máy quay trong danh sách.
+4. Bảng không hiện hoặc hiện dòng chữ đỏ: chuột phải nguồn → **Refresh**, rồi kiểm tra lại link.
+
+**Tùy chỉnh thêm bằng cách nối vào cuối link:**
+
+| Thêm | Tác dụng |
+|---|---|
+| `&vitri=bc` | Đổi vị trí: `tl` trên trái (mặc định), `tr` trên phải, `tc` giữa trên, `bl` dưới trái, `br` dưới phải, `bc` giữa dưới |
+| `&co=0.8` | Thu nhỏ/phóng to (0.5 đến 3) |
+| `&tran=PB-M2` | Ghim cố định một trận (thay cho `san`) |
+
+> Bóng đá: bảng chuyển sang **LIVE** khi có bàn thắng đầu tiên. Trước đó (0–0) bảng hiện **SẮP DIỄN RA**.
 
 ---
 
@@ -178,6 +204,7 @@ Link được chấp nhận:
 **Ngày D-1**
 - [ ] Đo tốc độ upload tại từng sân
 - [ ] Phát thử 5 phút từ mỗi sân, kiểm tra nút **▶ Xem trực tiếp** trên web
+- [ ] Sân dùng OBS: gắn bảng tỉ số (mục 3.1), nhờ trọng tài bấm thử +1 rồi −1 để thấy bảng đổi theo
 - [ ] Sạc đầy điện thoại và sạc dự phòng
 
 **Ngày thi đấu**
