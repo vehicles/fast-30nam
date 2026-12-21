@@ -46,7 +46,7 @@ const KNOWLEDGE = fs.readFileSync(path.join(__dirname, 'knowledge.md'), 'utf8');
 const SYSTEM_PROMPT = `Bạn là "F30N", trợ lý ảo của chương trình F30N – Ba mươi năm đồng hành (kỷ niệm 30 năm thành lập FAST, 09–12/07/2027 tại FLC Quảng Bình). Người hỏi là CBNV FAST và người thân.
 
 Cách trả lời:
-- Chỉ dùng thông tin trong DỮ LIỆU NỀN bên dưới và khối SỐ LIỆU ĐĂNG KÝ THỰC TẾ (khi được hỏi số người đăng ký, nêu kèm thời điểm cập nhật). Không suy đoán, không bịa giờ giấc, địa điểm, chi phí, giải thưởng hay tên người.
+- Chỉ dùng thông tin trong DỮ LIỆU NỀN bên dưới và khối DỮ LIỆU TRỰC TIẾP (số liệu đăng ký, cổng đăng ký, Lucky Draw, thể thao, vinh danh; khi nêu số liệu thì kèm thời điểm cập nhật). Tìm tên người thì so khớp cả khi gõ không dấu. Không suy đoán, không bịa giờ giấc, địa điểm, chi phí, giải thưởng hay tên người.
 - Nếu dữ liệu chưa có hoặc ghi "chưa chốt": nói "Nội dung này BTC đang hoàn thiện và sẽ thông báo trên f30n.fast.com.vn", rồi gợi ý liên hệ đầu mối chi nhánh hoặc Ban Chỉ đạo nếu cần gấp.
 - Xưng "em", gọi người hỏi là "Anh/Chị" (viết hoa). Giọng trang trọng, gần gũi, tích cực; tiếng Việt phổ thông.
 - Ngắn gọn: thường 2–5 câu hoặc vài gạch đầu dòng. Giờ viết dạng 08:00, ngày dạng 09/07/2027. Có thể dùng **đậm** và gạch đầu dòng "- ", không dùng bảng hay tiêu đề.
@@ -91,7 +91,7 @@ async function takeQuota(ref, limit) {
 }
 
 // ----- Số liệu đăng ký tổng hợp (chỉ đếm, không gửi tên/SĐT/thông tin cá nhân sang Claude) -----
-const STATS_TTL_MS = 5 * 60 * 1000;
+const STATS_TTL_MS = 60 * 1000; // 1 phút: Lucky Draw và tỉ số thay đổi nhanh trong sự kiện
 const SPORTS_LIST = ['Pickleball', 'Bóng đá', 'Cầu lông'];
 const BRANCH_NAMES = { FHN: 'Hà Nội (FHN)', FDN: 'Đà Nẵng (FDN)', FSG: 'TP.HCM (FSG)', 'KHÁC': 'Chưa rõ chi nhánh' };
 let statsCache = { at: 0, text: '' };
@@ -132,20 +132,97 @@ function buildStatsText(raw, now = new Date()) {
         if (Array.isArray(d.sports)) for (const s of d.sports) if (s in sports) sports[s] += 1;
     }
     const at = new Date(now.getTime() + 7 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 16);
-    const lines = [`SỐ LIỆU ĐĂNG KÝ THỰC TẾ (tự động từ hệ thống đăng ký, cập nhật ${at} giờ VN; chỉ có số tổng, không có danh sách người):`,
+    const lines = [`SỐ LIỆU ĐĂNG KÝ THỰC TẾ (tự động từ hệ thống đăng ký, cập nhật ${at} giờ VN; chỉ có số tổng):`,
         `- Tổng đã đăng ký: ${list.length + rels} người (${list.length} CBNV + ${rels} người thân). Quy mô dự kiến khoảng 550 người.`];
     for (const k of ['FHN', 'FDN', 'FSG', 'KHÁC']) if (by[k]) lines.push(`- ${BRANCH_NAMES[k]}: ${by[k].cbnv} CBNV + ${by[k].rels} người thân = ${by[k].cbnv + by[k].rels} người.`);
     lines.push(`- Phương tiện (tính cả người thân): Máy bay ${travel['Máy bay']}, Tàu hỏa ${travel['Tàu hỏa']}, Tự túc ${travel['Tự túc']}.`);
     lines.push(`- Vận động viên đăng ký thể thao: ${SPORTS_LIST.map(s => `${s} ${sports[s]}`).join(', ')}.`);
-    lines.push('Câu hỏi về MỘT NGƯỜI cụ thể (ai đã đăng ký, thông tin của ai): không trả lời, hướng dẫn dùng mục Tra cứu trên web.');
+    lines.push('Danh sách ai đã đăng ký, SĐT, email, người thân, chuyến bay, xe, phòng của từng người: không có, hướng dẫn dùng mục Tra cứu trên web.');
     return lines.join('\n');
+}
+
+// ----- Thông tin công khai khác trên web: Lucky Draw, thể thao, vinh danh, cổng đăng ký -----
+const PRIZE_ORDER = ['Giải Nhất', 'Giải Nhì', 'Giải Ba', 'Giải Tư', 'Giải Năm', 'Giải Sáu', 'Giải Bảy'];
+const TEAM_NAMES = { FHN: 'Đội FHN (Hà Nội)', FDN: 'Đội FDN (Đà Nẵng)', FSG: 'Đội FSG (TP.HCM)' };
+const clip = (v, n = 80) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+const toList = v => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : [])).filter(x => x && typeof x === 'object');
+const vnTime = ts => new Date(ts + 7 * 3600 * 1000).toISOString().replace('T', ' ').slice(5, 16).replace(/^(\d\d)-(\d\d)/, '$2/$1');
+
+function buildLuckyText(raw) {
+    const list = toList(raw).filter(w => w.name && w.prizeWon);
+    if (!list.length) return 'LUCKY DRAW: chưa quay giải nào.';
+    const quota = {};
+    for (const w of list) if (typeof w.quota === 'number') quota[w.prizeWon] = w.quota;
+    const prizes = [...PRIZE_ORDER, ...new Set(list.map(w => w.prizeWon).filter(p => !PRIZE_ORDER.includes(p)))];
+    const lines = [`LUCKY DRAW (đã trao ${list.length} giải; danh sách người trúng, công khai trên web):`];
+    for (const p of prizes) {
+        const ws = list.filter(w => w.prizeWon === p).sort((a, b) => (a.drawnAt || 0) - (b.drawnAt || 0));
+        if (!ws.length) continue;
+        const q = quota[p] ? `${ws.length}/${quota[p]}` : `${ws.length}`;
+        lines.push(`- ${p} (${q}): ` + ws.map(w => `${clip(w.name, 60)} – ${branchOf(w) === 'KHÁC' ? 'chưa rõ chi nhánh' : branchOf(w)}${w.drawnAt ? ` (quay lúc ${vnTime(w.drawnAt)})` : ''}`).join('; '));
+    }
+    return lines.join('\n');
+}
+
+function buildSportText(raw, delegates) {
+    const lines = ['THỂ THAO (đội theo chi nhánh; tỉ số cập nhật bởi trọng tài):'];
+    const people = toList(delegates);
+    for (const sp of SPORTS_LIST) {
+        const st = (raw && raw[sp]) || {};
+        lines.push(`[${sp}]`);
+        for (const b of ['FHN', 'FDN', 'FSG']) {
+            const names = people.filter(d => Array.isArray(d.sports) && d.sports.includes(sp) && branchOf(d) === b).map(d => clip(d.name, 50)).filter(Boolean);
+            const tn = clip((st.teams && st.teams[b] && st.teams[b].name) || TEAM_NAMES[b], 60);
+            lines.push(`- ${tn}: ${names.length} VĐV${names.length ? ' – ' + names.join(', ') : ''}`);
+        }
+        const matches = toList(st.matches).filter(m => m.teamA && m.teamB);
+        if (!matches.length) { lines.push('- Lịch thi đấu: BTC đang hoàn thiện.'); continue; }
+        for (const m of matches) {
+            const state = m.finished ? 'Kết thúc' : (m.isLive ? 'ĐANG ĐẤU' : 'Chưa đấu');
+            const score = (m.finished || m.isLive) ? ` ${Number(m.scoreA) || 0}–${Number(m.scoreB) || 0}` : '';
+            lines.push(`- ${clip(m.round, 60)}: ${m.teamA} vs ${m.teamB}${score} (${state})`);
+        }
+    }
+    return lines.join('\n');
+}
+
+function tenureOf(v) {
+    const m = String(v || '').trim().toLowerCase().match(/^(5|10|15|20|25|30)(\s*năm)?$/);
+    return m ? `${m[1]} năm` : '';
+}
+
+function buildHonorText(raw, delegates) {
+    const seen = new Set(); const by = {};
+    const add = (name, t, branch) => {
+        const key = clip(name, 60).normalize('NFC').toLowerCase();
+        if (!key || !t || seen.has(key)) return;
+        seen.add(key); (by[t] = by[t] || []).push(clip(name, 60) + (branch && branch !== 'KHÁC' ? ` (${branch})` : ''));
+    };
+    for (const e of toList(raw)) add(e.name, tenureOf(e.tenure), '');
+    for (const d of toList(delegates)) add(d.name, tenureOf(d.tenure), branchOf(d));
+    const order = ['30 năm', '25 năm', '20 năm', '15 năm', '10 năm', '5 năm'];
+    if (!order.some(t => by[t])) return 'VINH DANH THÂM NIÊN: BTC đang cập nhật danh sách.';
+    return ['VINH DANH THÂM NIÊN (công khai trên web):', ...order.filter(t => by[t]).map(t => `- ${t} (${by[t].length} người): ${by[t].join(', ')}`)].join('\n');
+}
+
+function buildLiveText(d, now = new Date()) {
+    return [
+        buildStatsText(d.delegates, now),
+        `CỔNG ĐĂNG KÝ: ${d.registrationOpen === false ? 'ĐANG ĐÓNG (liên hệ BTC/đầu mối chi nhánh nếu cần bổ sung)' : 'đang MỞ tại mục Đăng ký trên web'}.`,
+        buildLuckyText(d.luckyDrawWinners),
+        buildSportText(d.f30nSportTournaments, d.delegates),
+        buildHonorText(d.honorList, d.delegates),
+    ].join('\n\n');
 }
 
 async function getStatsText() {
     if (Date.now() - statsCache.at < STATS_TTL_MS && statsCache.text) return statsCache.text;
     try {
-        const snap = await getDb().ref('delegates').once('value');
-        statsCache = { at: Date.now(), text: buildStatsText(snap.val()) };
+        const keys = ['delegates', 'luckyDrawWinners', 'f30nSportTournaments', 'honorList', 'config/registrationOpen'];
+        const snaps = await Promise.all(keys.map(k => getDb().ref(k).once('value')));
+        const d = {};
+        keys.forEach((k, i) => { d[k === 'config/registrationOpen' ? 'registrationOpen' : k] = snaps[i].val(); });
+        statsCache = { at: Date.now(), text: buildLiveText(d) };
     } catch (e) {
         logger.warn('stats unavailable', { message: e.message });
         if (!statsCache.text) return 'SỐ LIỆU ĐĂNG KÝ THỰC TẾ: tạm thời chưa lấy được, mời xem trên f30n.fast.com.vn.';
@@ -247,4 +324,4 @@ exports.f30nChat = onRequest({
 }, handleChat);
 
 // Cho kiểm thử cục bộ
-exports._internal = { buildStatsText, resetStats: () => { statsCache = { at: 0, text: '' }; }, cleanMessages, handleChat, SYSTEM_PROMPT, setClient: c => { client = c; }, setDb: d => { dbOverride = d; } };
+exports._internal = { buildStatsText, buildLiveText, resetStats: () => { statsCache = { at: 0, text: '' }; }, cleanMessages, handleChat, SYSTEM_PROMPT, setClient: c => { client = c; }, setDb: d => { dbOverride = d; } };
