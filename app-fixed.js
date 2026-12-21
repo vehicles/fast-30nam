@@ -4412,6 +4412,11 @@ function downloadICS() {
         'DTEND:20270712T100000Z',
         'SUMMARY:FAST 30 Năm (1997–2027) — FLC Quang Binh Beach & Golf Resort (4N3Đ)',
         'LOCATION:FLC Quang Binh Beach & Golf Resort, Hải Ninh, Quảng Ninh, Quảng Bình',
+        'DESCRIPTION:Lịch trình và thông tin cá nhân: https://f30n.fast.com.vn · Hotline F30N: 0903 664 886',
+        // Điện thoại tự nhắc trước 7 ngày, 1 ngày và 3 giờ
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:F30N còn 7 ngày – kiểm tra thông tin trên f30n.fast.com.vn', 'TRIGGER:-P7D', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Ngày mai khởi hành F30N – chuẩn bị CCCD/hộ chiếu', 'TRIGGER:-P1D', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:F30N sắp bắt đầu – xem giờ tập trung trên f30n.fast.com.vn', 'TRIGGER:-PT3H', 'END:VALARM',
         'END:VEVENT',
         'END:VCALENDAR'
     ].join('\r\n');

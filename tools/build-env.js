@@ -15,7 +15,7 @@ if (!['demo', 'prod'].includes(env)) {
     process.exit(1);
 }
 const OUT = path.resolve(process.argv[3] || path.join(ROOT, 'dist', env));
-const FILES = ['index.html', 'theme.js', 'app-fixed.js', 'extras.js', 'fx.js', 'f30-stage.js', 'hoithao-formats.js', 'livestream.js', 'referee.js', 'style.css', 'chat-widget.js'];
+const FILES = ['index.html', 'theme.js', 'app-fixed.js', 'extras.js', 'fx.js', 'f30-stage.js', 'hoithao-formats.js', 'livestream.js', 'referee.js', 'style.css', 'chat-widget.js', 'zns-admin.js'];
 const DIRS = ['assets'];
 
 const appSrc = fs.readFileSync(path.join(ROOT, 'app-fixed.js'), 'utf8');
