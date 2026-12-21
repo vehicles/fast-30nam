@@ -4794,7 +4794,8 @@ function pickPrizeFromBoard(prizeName) {
     if (isDrawing || !prizeConfig[prizeName]) return;
     selectPrizeCard(prizeName);
     const panel = document.querySelector('#luckydraw-view .ld-stage-panel');
-    if (panel && panel.getBoundingClientRect().top < 0) {
+    const top = panel ? panel.getBoundingClientRect().top : 0;
+    if (panel && (top < 0 || top > window.innerHeight * 0.4)) {
         panel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
 }
@@ -4810,7 +4811,9 @@ document.addEventListener('keydown', (e) => {
     const v = document.getElementById('luckydraw-view');
     if (!v || v.classList.contains('hidden')) return;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    if ([...document.querySelectorAll('[role="dialog"]')].some(d => !d.classList.contains('hidden') && getComputedStyle(d).display !== 'none')) return;
+    // Chỉ chặn khi có hộp thoại THỰC SỰ đang hiện (khung chat thu gọn vẫn có role=dialog nhưng nằm trong phần tử cha bị ẩn)
+    const isShown = d => (typeof d.checkVisibility === 'function') ? d.checkVisibility() : d.getClientRects().length > 0;
+    if ([...document.querySelectorAll('[role="dialog"]')].some(d => !d.classList.contains('hidden') && isShown(d))) return;
     if (e.key === 'ArrowLeft') { stepPrize(-1); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { stepPrize(1); e.preventDefault(); }
 });
