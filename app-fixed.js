@@ -930,9 +930,9 @@ function normalizeAndValidateDelegateInput(rawInput) {
     }
 
     const email = normalizeEmailAddress(rawInput.email);
-    // Đại biểu tự đăng ký / tự sửa: bắt buộc email công ty để nhận nhắc lịch qua Teams. BTC sửa hộ: vẫn cho để trống.
+    // Đại biểu tự đăng ký / tự sửa: bắt buộc email đăng nhập Teams (không giới hạn đuôi, có người dùng hotmail) để nhận nhắc lịch. BTC sửa hộ: vẫn cho để trống.
     if (!email && rawInput.requireEmail) {
-        return { error: "Vui lòng nhập Email công ty (ví dụ: tenban@fast.com.vn) để nhận nhắc lịch F30N qua Teams." };
+        return { error: "Vui lòng nhập Email Anh/Chị dùng để đăng nhập Teams, để nhận nhắc lịch F30N." };
     }
     if (email && !isValidEmailAddress(email)) {
         return { error: "Địa chỉ Email không hợp lệ (ví dụ: tenban@fast.com.vn)." };
