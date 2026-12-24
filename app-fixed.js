@@ -1874,7 +1874,6 @@ function buildDelegateBadgeCardHtml(item) {
             </div>
         `
         : '';
-    const activityText = item.activity || '—';
     const roleText = item.role || item.group || 'CBNV FAST';
 
     // extras.js (tải thẻ PNG) đọc dữ liệu qua các thuộc tính data-badge-*: đổi giao diện thì giữ nguyên các thuộc tính này
@@ -1904,10 +1903,6 @@ function buildDelegateBadgeCardHtml(item) {
                 <div class="dl-tiles${busLabel ? '' : ' is-single'}">
                     ${busTileHtml}
                     <div class="dl-tile">
-                        <div data-badge-row="1" data-badge-label="Chương trình" data-badge-value="${escapeHTML(activityText)}">
-                            <span class="dl-label">Chương trình</span>
-                            <strong class="dl-val">${escapeHTML(activityText)}</strong>
-                        </div>
                         <div data-badge-row="2" data-badge-label="Môn thể thao" data-badge-value="${escapeHTML(sportsList)}">
                             <span class="dl-label">Môn thể thao</span>
                             <strong class="dl-val dl-val-gold">${escapeHTML(sportsList)}</strong>

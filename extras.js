@@ -143,7 +143,7 @@ function readBadgeDataFromCard(card) {
     const field = name => text(card.querySelector(`[data-badge-field="${name}"]`));
     const rows = [...card.querySelectorAll('[data-badge-row]')]
         .sort((x, y) => Number(x.dataset.badgeRow) - Number(y.dataset.badgeRow))
-        .map(r => ({ label: r.dataset.badgeLabel || '', value: r.dataset.badgeValue || '', gold: r.dataset.badgeRow !== '1' }))
+        .map(r => ({ label: r.dataset.badgeLabel || '', value: r.dataset.badgeValue || '', gold: true }))
         .filter(r => r.label && r.value);
     const relHead = [...card.querySelectorAll('div')].find(d => text(d).includes('Người thân đi kèm') && d.children.length === 0);
     const img = card.querySelector('img[data-avatar-key]');   // không lấy nhầm ảnh logo
