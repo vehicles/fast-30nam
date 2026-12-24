@@ -322,18 +322,21 @@ html.fc-open #f30n-chat-fab { display: none; }
 .dl-card{container-type:inline-size}
 @container (max-width:330px){.dl-foot-info>div{display:block}.dl-code{font-size:.8rem}}
 /* Bóng xanh FAST ở mép đầu/chân thẻ giáp thân thẻ (ảnh tải về vẽ giống vậy trong renderBadgeCanvas) */
-.dl-top{background:linear-gradient(0deg,rgba(var(--thr-00979c,0,151,156),.42),rgba(var(--thr-00979c,0,151,156),0) 62%),var(--dl-bar)}
-.dl-foot{background:linear-gradient(180deg,rgba(var(--thr-00979c,0,151,156),.42),rgba(var(--thr-00979c,0,151,156),0) 48%),var(--dl-bar)}
+.dl-top{background:linear-gradient(0deg,rgba(var(--thr-00979c,0,151,156),.8),rgba(var(--thr-00979c,0,151,156),.4) 45%,rgba(var(--thr-00979c,0,151,156),.08)),var(--dl-bar)}
+.dl-foot{background:linear-gradient(180deg,rgba(var(--thr-00979c,0,151,156),.8),rgba(var(--thr-00979c,0,151,156),.4) 45%,rgba(var(--thr-00979c,0,151,156),.08)),var(--dl-bar)}
 
 /* ===== Slide trình chiếu (.sl-*): cùng bộ với thẻ đại biểu ===== */
-.sl-bar{color:var(--th-00484b,#00484B);border-bottom:2px solid var(--th-e5c158,#E5C158);background:linear-gradient(0deg,rgba(var(--thr-00979c,0,151,156),.42),rgba(var(--thr-00979c,0,151,156),0) 62%),linear-gradient(120deg,var(--th-fdf6df,#FDF6DF),var(--th-efd693,#EFD693))}
+.sl-bar{color:var(--th-00484b,#00484B);border-bottom:2px solid var(--th-e5c158,#E5C158);background:linear-gradient(0deg,rgba(var(--thr-00979c,0,151,156),.8),rgba(var(--thr-00979c,0,151,156),.4) 45%,rgba(var(--thr-00979c,0,151,156),.08)),linear-gradient(120deg,var(--th-fdf6df,#FDF6DF),var(--th-efd693,#EFD693))}
 .sl-code{background:var(--th-c2410c,#C2410C);color:#fff}
 .sl-ring{background:linear-gradient(135deg,var(--th-fdf6df,#FDF6DF),var(--th-e5c158,#E5C158))}
 .sl-frame{position:relative;z-index:1;width:11rem;overflow:hidden;border-radius:26px;border:4px solid var(--th-e5c158,#E5C158);text-align:center;box-shadow:0 12px 26px rgba(0,0,0,.5);background:linear-gradient(160deg,var(--th-003e41,#003E41),var(--th-00686b,#00686B) 60%,var(--th-00898e,#00898E))}
 .sl-photo{aspect-ratio:1/1;overflow:hidden;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
 .sl-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .sl-branch{position:relative;display:inline-block;margin:-1.1rem auto .7rem;padding:.25rem .8rem;border-radius:.6rem;background:rgba(var(--thr-00282a,0,40,42),.88);border:1px solid var(--th-e5c158,#E5C158);color:var(--th-fde047,#FDE047);font-size:.75rem;font-weight:800;white-space:nowrap}
-.sl-foot{padding:.55rem .5rem;border-top:2px solid var(--th-e5c158,#E5C158);color:var(--th-003e41,#003E41);font:800 1rem/1.3 ui-monospace,Consolas,Menlo,monospace;background:linear-gradient(180deg,rgba(var(--thr-00979c,0,151,156),.42),rgba(var(--thr-00979c,0,151,156),0) 60%),linear-gradient(120deg,var(--th-fdf6df,#FDF6DF),var(--th-efd693,#EFD693))}
+.sl-foot{padding:.55rem .5rem;border-top:2px solid var(--th-e5c158,#E5C158);color:var(--th-003e41,#003E41);font:800 1rem/1.3 ui-monospace,Consolas,Menlo,monospace;background:linear-gradient(180deg,rgba(var(--thr-00979c,0,151,156),.8),rgba(var(--thr-00979c,0,151,156),.4) 45%,rgba(var(--thr-00979c,0,151,156),.08)),linear-gradient(120deg,var(--th-fdf6df,#FDF6DF),var(--th-efd693,#EFD693))}
 @media (min-width:640px){.sl-frame{width:17rem}.sl-branch{font-size:.95rem;margin-top:-1.4rem}.sl-foot{font-size:1.3rem}}
 @media (min-width:1024px) and (min-height:900px){.sl-frame{width:22rem;border-width:5px}.sl-branch{font-size:1.1rem}.sl-foot{font-size:1.6rem;padding:.7rem}}
 #draw-winner-card-slot>#ld-roll-frame{padding-top:0;padding-bottom:0}
+/* Bóng xanh đậm hơn -> chữ đầu/chân thẻ đậm hơn cho dễ đọc */
+.dl-card{--dl-bar-title:var(--th-003437,#003437);--dl-bar-text:var(--th-00282a,#00282A);--dl-bar-label:var(--th-003437,#003437)}
+.sl-bar{color:var(--th-003437,#003437)}.sl-foot{color:var(--th-00282a,#00282A)}

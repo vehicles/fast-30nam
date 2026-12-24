@@ -178,7 +178,7 @@ async function renderBadgeCanvas(d) {
 
     const col = hex => F30Theme.color(hex);
     const MONO = 'Consolas, Menlo, "Courier New", monospace';
-    const GOLD = col('#E5C158'), SUN = col('#FDE047'), BAR_DARK = col('#00484B'), BAR_TEXT = col('#003E41');
+    const GOLD = col('#E5C158'), SUN = col('#FDE047'), BAR_DARK = col('#003437'), BAR_TEXT = col('#00282A');
 
     // Vẽ nội dung lên canvas tạm (chưa biết chiều cao), sau đó ghép nền. Bố cục khớp thẻ .dl-card trong style.css
     const tmp = document.createElement('canvas');
@@ -192,8 +192,8 @@ async function renderBadgeCanvas(d) {
         const g = c.createLinearGradient(0, y, W, y + h);
         g.addColorStop(0, col('#FDF6DF')); g.addColorStop(1, col('#EFD693'));
         c.fillStyle = g; c.fillRect(0, y, W, h);
-        const sh = isTop ? c.createLinearGradient(0, y + h, 0, y + h * 0.38) : c.createLinearGradient(0, y, 0, y + h * 0.48);
-        sh.addColorStop(0, tealA(0.42)); sh.addColorStop(1, tealA(0));
+        const sh = isTop ? c.createLinearGradient(0, y + h, 0, y) : c.createLinearGradient(0, y, 0, y + h);
+        sh.addColorStop(0, tealA(0.8)); sh.addColorStop(0.45, tealA(0.4)); sh.addColorStop(1, tealA(0.08));
         c.fillStyle = sh; c.fillRect(0, y, W, h);
     };
 
@@ -347,12 +347,13 @@ async function renderBadgeCanvas(d) {
     c.fillStyle = BAR_DARK; c.fillText(quote, tx, fy + 122);
     y += FOOT;
 
-    // Ghép: nền gradient, nội dung, viền vàng. Góc VUÔNG, không có vùng trong suốt: Paint/Zalo/Facebook
-    // hay tô trắng phần trong suốt nên góc bo tròn sẽ bị trắng khi chia sẻ
+    // Ghép: nền gradient, nội dung, viền vàng bo góc. 4 góc ngoài trong suốt (Paint/Zalo có thể tự tô trắng)
     const H = Math.ceil(y);
     const out = document.createElement('canvas');
     out.width = W; out.height = H;
     const o = out.getContext('2d');
+    o.save();
+    badgeRoundRect(o, 0, 0, W, H, 64); o.clip();
     const bg = o.createLinearGradient(0, 0, W * 0.4, H);
     bg.addColorStop(0, col('#003E41')); bg.addColorStop(0.6, col('#00686B')); bg.addColorStop(1, col('#00898E'));
     o.fillStyle = bg; o.fillRect(0, 0, W, H);
@@ -360,8 +361,9 @@ async function renderBadgeCanvas(d) {
     glow.addColorStop(0, 'rgba(253,224,71,0.2)'); glow.addColorStop(1, 'rgba(253,224,71,0)');
     o.fillStyle = glow; o.fillRect(0, 0, W, H);
     o.drawImage(tmp, 0, 0);
+    o.restore();
     o.strokeStyle = GOLD; o.lineWidth = 12;
-    o.strokeRect(6, 6, W - 12, H - 12);
+    badgeRoundRect(o, 6, 6, W - 12, H - 12, 58); o.stroke();
     return out;
 }
 
