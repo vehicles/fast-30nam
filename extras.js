@@ -185,15 +185,21 @@ async function renderBadgeCanvas(d) {
     tmp.width = W; tmp.height = 2800;
     const c = tmp.getContext('2d');
     c.textBaseline = 'alphabetic';
-    const bar = (y, h) => {
+    const teal = parseInt(col('#00979C').slice(1), 16);
+    const tealA = a => `rgba(${teal >> 16 & 255},${teal >> 8 & 255},${teal & 255},${a})`;
+    // Nền champagne + bóng xanh ở mép giáp thân thẻ (đầu thẻ: mép dưới, chân thẻ: mép trên)
+    const bar = (y, h, isTop) => {
         const g = c.createLinearGradient(0, y, W, y + h);
         g.addColorStop(0, col('#FDF6DF')); g.addColorStop(1, col('#EFD693'));
         c.fillStyle = g; c.fillRect(0, y, W, h);
+        const sh = isTop ? c.createLinearGradient(0, y + h, 0, y + h * 0.38) : c.createLinearGradient(0, y, 0, y + h * 0.48);
+        sh.addColorStop(0, tealA(0.42)); sh.addColorStop(1, tealA(0));
+        c.fillStyle = sh; c.fillRect(0, y, W, h);
     };
 
     // Đầu thẻ
     const TOP = 184;
-    bar(0, TOP);
+    bar(0, TOP, true);
     c.fillStyle = '#fff';
     badgeRoundRect(c, PAD, 32, 150, 122, 28); c.fill();
     c.strokeStyle = GOLD; c.lineWidth = 5; c.stroke();
@@ -312,7 +318,7 @@ async function renderBadgeCanvas(d) {
     // Chân thẻ: mã QR, thời gian, địa điểm, khẩu hiệu
     const hasQr = Boolean(d.code && typeof qrcode === 'function');
     const QBOX = 272, FOOT = hasQr ? QBOX + 80 : 230;
-    bar(y, FOOT);
+    bar(y, FOOT, false);
     c.fillStyle = GOLD; c.fillRect(0, y - 2, W, 5);
     let tx = PAD;
     if (hasQr) {
@@ -341,13 +347,12 @@ async function renderBadgeCanvas(d) {
     c.fillStyle = BAR_DARK; c.fillText(quote, tx, fy + 122);
     y += FOOT;
 
-    // Ghép: nền gradient + viền vàng bo góc, rồi nội dung
+    // Ghép: nền gradient, nội dung, viền vàng. Góc VUÔNG, không có vùng trong suốt: Paint/Zalo/Facebook
+    // hay tô trắng phần trong suốt nên góc bo tròn sẽ bị trắng khi chia sẻ
     const H = Math.ceil(y);
     const out = document.createElement('canvas');
     out.width = W; out.height = H;
     const o = out.getContext('2d');
-    o.save();
-    badgeRoundRect(o, 0, 0, W, H, 64); o.clip();
     const bg = o.createLinearGradient(0, 0, W * 0.4, H);
     bg.addColorStop(0, col('#003E41')); bg.addColorStop(0.6, col('#00686B')); bg.addColorStop(1, col('#00898E'));
     o.fillStyle = bg; o.fillRect(0, 0, W, H);
@@ -355,9 +360,8 @@ async function renderBadgeCanvas(d) {
     glow.addColorStop(0, 'rgba(253,224,71,0.2)'); glow.addColorStop(1, 'rgba(253,224,71,0)');
     o.fillStyle = glow; o.fillRect(0, 0, W, H);
     o.drawImage(tmp, 0, 0);
-    o.restore();
     o.strokeStyle = GOLD; o.lineWidth = 12;
-    badgeRoundRect(o, 6, 6, W - 12, H - 12, 58); o.stroke();
+    o.strokeRect(6, 6, W - 12, H - 12);
     return out;
 }
 
