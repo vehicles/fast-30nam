@@ -1864,80 +1864,66 @@ function buildDelegateBadgeCardHtml(item) {
         `
         : '';
 
-    const busRowHtml = busLabel
+    // "Xe 04" -> số to như ô "Điểm trình"; nhãn xe dạng chữ khác thì dùng cỡ nhỏ hơn
+    const busNumber = (busLabel.match(/^Xe (\d+)$/) || [])[1] || '';
+    const busTileHtml = busLabel
         ? `
-            <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
-                <span class="text-teal-100/80 shrink-0">Xe di chuyển resort</span>
-                <strong class="text-fast-sun text-right">🚌 ${escapeHTML(busLabel)}</strong>
+            <div class="dl-tile dl-tile-gold" data-badge-row="3" data-badge-label="Xe di chuyển resort" data-badge-value="🚌 ${escapeHTML(busLabel)}">
+                <span class="dl-label">Xe đi resort</span>
+                <strong class="${busNumber ? 'dl-num' : 'dl-num dl-num-text'}">${escapeHTML(busNumber || busLabel)}</strong>
             </div>
         `
         : '';
+    const activityText = item.activity || '—';
+    const roleText = item.role || item.group || 'CBNV FAST';
 
+    // extras.js (tải thẻ PNG) đọc dữ liệu qua các thuộc tính data-badge-*: đổi giao diện thì giữ nguyên các thuộc tính này
     return `
-        <div class="relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
-             style="background: radial-gradient(circle at 90% 12%, rgba(var(--thr-fde047,253,224,71), 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(var(--thr-ff6b35,255,107,53), 0.22), transparent 45%), linear-gradient(145deg, var(--th-003e41,#003E41) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
-
+        <div class="dl-card">
             <span hidden data-badge-marker="${escapeHTML(item.code || '')}"></span>
-            <div class="px-4 sm:px-8 py-3 sm:py-3.5 bg-fast-ink/80 border-b border-fast-gold/35 flex items-center justify-between gap-2 pr-12 sm:pr-14">
-                <div class="flex items-center gap-2 min-w-0">
-                    ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-fast-sun truncate">
-                        FAST 30 NĂM<br>1997–2027
-                    </span>
+            <div class="dl-top">
+                ${buildFast30CardLogoHtml()}
+                <div class="min-w-0">
+                    <p class="dl-top-title">FAST 30 NĂM · 1997–2027</p>
+                    <p class="dl-top-sub">Thẻ đại biểu</p>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-fast-orange text-white font-mono text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">
-                    ${escapeHTML(item.code || 'FAST30-XXXX')}
-                </span>
             </div>
 
-            <div class="p-5 sm:p-8 space-y-5">
-                <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
-                    <div class="relative shrink-0">
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1.5 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-xl">
-                            <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}" class="w-full h-full object-cover rounded-2xl bg-white">
-                        </div>
-                    </div>
+            <div class="dl-photo">
+                <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}">
+                <span class="dl-code">${escapeHTML(item.code || 'FAST30-XXXX')}</span>
+            </div>
 
-                    <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-1.5">
-                        <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-fast-sun/40 text-xs font-extrabold uppercase tracking-wider text-fast-sun">
-                            CHI NHÁNH ${escapeHTML(branch)}
-                        </span>
-
-                        <div class="flex items-center justify-center sm:justify-between gap-2.5 flex-wrap">
-                            <h4 class="font-display font-extrabold text-2xl sm:text-3xl text-white leading-snug break-words">
-                                ${escapeHTML(item.name || '')}
-                            </h4>
-                        </div>
-
-                        <p class="text-sm text-teal-100 font-semibold">
-                            ${escapeHTML(item.role || item.group || 'CBNV FAST')}
-                        </p>
-                        <p class="text-xs sm:text-sm text-amber-200/95 font-medium">
-                            FLC Quảng Bình · 09–12/07/2027
-                        </p>
-                    </div>
+            <div class="dl-body">
+                <div class="dl-id">
+                    <span class="dl-branch" data-badge-field="branch">CHI NHÁNH ${escapeHTML(branch)}</span>
+                    <h4 class="dl-name">${escapeHTML(item.name || '')}</h4>
+                    <p class="dl-role" data-badge-field="role">${escapeHTML(roleText)}</p>
                 </div>
 
-                <div class="grid grid-cols-1 gap-2.5 pt-4 border-t border-white/15 text-xs sm:text-sm">
-                    <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
-                        <span class="text-teal-100/80 shrink-0">Chương trình</span>
-                        <strong class="text-white text-right">${escapeHTML(item.activity || '—')}</strong>
+                <div class="dl-tiles${busLabel ? '' : ' is-single'}">
+                    ${busTileHtml}
+                    <div class="dl-tile">
+                        <div data-badge-row="1" data-badge-label="Chương trình" data-badge-value="${escapeHTML(activityText)}">
+                            <span class="dl-label">Chương trình</span>
+                            <strong class="dl-val">${escapeHTML(activityText)}</strong>
+                        </div>
+                        <div data-badge-row="2" data-badge-label="Môn thể thao" data-badge-value="${escapeHTML(sportsList)}">
+                            <span class="dl-label">Môn thể thao</span>
+                            <strong class="dl-val dl-val-gold">${escapeHTML(sportsList)}</strong>
+                        </div>
                     </div>
-                    <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
-                        <span class="text-teal-100/80 shrink-0">Môn thể thao</span>
-                        <strong class="text-fast-sun text-right">${escapeHTML(sportsList)}</strong>
-                    </div>
-                    ${busRowHtml}
                 </div>
 
                 ${relativesBlock}
+            </div>
 
-                <div class="pt-4 border-t border-white/15 flex items-center gap-4">
-                    ${buildBadgeQrHtml(item)}
-                    <div class="flex-1 min-w-0 space-y-2 text-left">
-                        <p class="text-xs sm:text-sm text-amber-100/95 italic">“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
-                        ${item.code ? '<p class="text-xs sm:text-xs text-teal-100/80">Quét mã QR để mở thẻ trên điện thoại</p>' : ''}
-                    </div>
+            <div class="dl-foot" data-badge-event="FLC Quảng Bình · 09–12/07/2027">
+                ${buildBadgeQrHtml(item)}
+                <div class="dl-foot-info">
+                    <div><span class="dl-label">Thời gian</span><strong>09–12/07/2027</strong></div>
+                    <div><span class="dl-label">Địa điểm</span><strong>FLC Quảng Bình</strong></div>
+                    <p>“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
                 </div>
             </div>
         </div>

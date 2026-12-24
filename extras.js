@@ -140,17 +140,19 @@ function badgeInitials(name) {
 // Đọc dữ liệu từ thẻ đang hiển thị (đúng những gì người dùng thấy)
 function readBadgeDataFromCard(card) {
     const text = el => (el?.textContent || '').replace(/\s+/g, ' ').trim();
-    const rows = [...card.querySelectorAll('.grid > div')].map(r => {
-        return { label: text(r.querySelector('span')), value: text(r.querySelector('strong')), gold: r.querySelector('strong')?.className.includes('FDE047') };
-    }).filter(r => r.label && r.value && !r.label.includes('\n'));
+    const field = name => text(card.querySelector(`[data-badge-field="${name}"]`));
+    const rows = [...card.querySelectorAll('[data-badge-row]')]
+        .sort((x, y) => Number(x.dataset.badgeRow) - Number(y.dataset.badgeRow))
+        .map(r => ({ label: r.dataset.badgeLabel || '', value: r.dataset.badgeValue || '', gold: r.dataset.badgeRow !== '1' }))
+        .filter(r => r.label && r.value);
     const relHead = [...card.querySelectorAll('div')].find(d => text(d).includes('Người thân đi kèm') && d.children.length === 0);
-    const img = card.querySelector('img');
+    const img = card.querySelector('img[data-avatar-key]');   // không lấy nhầm ảnh logo
     return {
         code: card.querySelector(':scope > [data-badge-marker]')?.getAttribute('data-badge-marker') || '',
         name: text(card.querySelector('h4')),
-        branch: text(card.querySelector('h4')?.closest('.space-y-1\\.5')?.querySelector('span')),
-        role: text(card.querySelector('h4')?.closest('.space-y-1\\.5')?.querySelectorAll('p')[0]),
-        event: text(card.querySelector('h4')?.closest('.space-y-1\\.5')?.querySelectorAll('p')[1]),
+        branch: field('branch'),
+        role: field('role'),
+        event: card.querySelector('[data-badge-event]')?.dataset.badgeEvent || '',
         rows,
         relatives: relHead ? text(relHead) : '',
         avatarKey: img?.getAttribute('data-avatar-key') || '',
