@@ -33,9 +33,9 @@
 
     <!-- CSS tĩnh build từ assets/css/f30n.input.css (tools/build-css.mjs) — không còn Tailwind CDN -->
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
-    <script src="theme.js?v=20261216-1"></script>
+    <script src="theme.js?v=20261224-1"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261221-3">
+    <link rel="stylesheet" href="style.css?v=20261224-1">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -967,7 +967,7 @@
                                     <label class="block text-xs font-bold text-fast-dark uppercase tracking-wider">
                                         Ảnh chân dung gắn Thẻ Đại Biểu & Clip chào mừng
                                     </label>
-                                    <span class="text-xs text-fast-textMuted">Tự nén vuông 240×240 · Tối đa 5MB</span>
+                                    <span class="text-xs text-fast-textMuted">Tự nén vuông 480×480 · Tối đa 5MB</span>
                                 </div>
                                 <div class="flex flex-col sm:flex-row items-center gap-4">
                                     <div class="w-24 h-24 rounded-2xl bg-white border-2 border-dashed border-fast-primary/40 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
@@ -2446,7 +2446,7 @@
                         </div>
                         <div class="flex-1 space-y-1.5">
                             <div class="flex items-center justify-between">
-                                <label class="text-xs font-bold text-fast-dark">Ảnh đại biểu (Tự nén vuông 240×240 · Tối đa 5MB)</label>
+                                <label class="text-xs font-bold text-fast-dark">Ảnh đại biểu (Tự nén vuông 480×480 · Tối đa 5MB)</label>
                                 <button type="button" id="edit-avatar-clear" onclick="clearAvatarSelection('edit')" class="hidden text-xs text-red-500 font-bold">Xóa ảnh</button>
                             </div>
                             <input type="file" id="edit-avatar-file" accept="image/png,image/jpeg,image/webp" onchange="handleAvatarFileChange(event, 'edit')" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-fast-primary/10 file:text-fast-dark cursor-pointer">
@@ -2503,7 +2503,7 @@
     <div id="delegate-card-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-3 sm:px-6 py-8 text-center">
             <div onclick="closeDelegateCardModal()" class="fixed inset-0 bg-fast-deeper/85 backdrop-blur-sm"></div>
-            <div class="relative inline-block w-full max-w-xl sm:max-w-2xl overflow-visible text-left align-middle bg-transparent shadow-none rounded-3xl z-10">
+            <div class="relative inline-block dl-modal w-full overflow-visible text-left align-middle bg-transparent shadow-none rounded-3xl z-10">
                 <button type="button" onclick="closeDelegateCardModal()" aria-label="Đóng thẻ" class="absolute -top-3 -right-3 z-30 w-10 h-10 rounded-full bg-fast-ink/95 hover:bg-fast-orange text-white border border-fast-gold/70 shadow-xl flex items-center justify-center transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
@@ -2714,10 +2714,10 @@
     <script src="fx.js?v=20261216-1"></script>
     <script src="f30-stage.js?v=20261216-1"></script>
     <script src="hoithao-formats.js?v=20261216-1"></script>
-    <script src="app-fixed.js?v=20261221-7"></script>
+    <script src="app-fixed.js?v=20261224-2"></script>
     <script src="zns-admin.js?v=20261221-1"></script>
     <script src="zalo-groups.js?v=20261221-1"></script>
-    <script src="extras.js?v=20261216-1"></script>
+    <script src="extras.js?v=20261224-1"></script>
     <script src="referee.js?v=20261213-2"></script>
     <script src="livestream.js"></script>
     <script src="chat-widget.js?v=20261220-1"></script>
