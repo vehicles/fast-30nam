@@ -317,4 +317,7 @@ html.fc-open #f30n-chat-fab { display: none; }
 @media (max-width:400px){.dl-name{font-size:1.75rem}.dl-foot{gap:.75rem;padding:.8rem .85rem}.dl-foot-info strong{font-size:.84rem}.dl-foot-info p{font-size:.75rem}.dl-num:not(.dl-num-text){font-size:2.3rem}.dl-foot-info{grid-template-columns:minmax(0,1fr);gap:.3rem}.dl-foot-info>div{display:flex;align-items:baseline;gap:.5rem}.dl-foot-info .dl-label{flex:none;width:4.1rem}}
 /* Màu đầu và chân thẻ */
 .dl-foot .dl-label{color:var(--dl-bar-label)}
-.dl-card{--dl-bar:linear-gradient(120deg,#FFFFFF,var(--th-fff7d6,#FFF7D6));--dl-bar-title:var(--th-00585b,#00585B);--dl-bar-text:var(--th-003e41,#003E41);--dl-bar-label:var(--th-00686b,#00686B)}
+.dl-card{--dl-bar:linear-gradient(120deg,var(--th-fdf6df,#FDF6DF),var(--th-efd693,#EFD693));--dl-bar-title:var(--th-00484b,#00484B);--dl-bar-text:var(--th-003e41,#003E41);--dl-bar-label:var(--th-00484b,#00484B)}
+/* Khung hẹp (thẻ trong màn tra cứu trên điện thoại): nhãn nằm trên giá trị để không tràn */
+.dl-card{container-type:inline-size}
+@container (max-width:330px){.dl-foot-info>div{display:block}.dl-code{font-size:.8rem}}

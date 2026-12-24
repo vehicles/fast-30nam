@@ -1883,7 +1883,7 @@ function buildDelegateBadgeCardHtml(item) {
             <div class="dl-top">
                 ${buildFast30CardLogoHtml()}
                 <div class="min-w-0">
-                    <p class="dl-top-title">FAST 30 NĂM · 1997–2027</p>
+                    <p class="dl-top-title">FAST 30 NĂM · <span class="whitespace-nowrap">1997–2027</span></p>
                     <p class="dl-top-sub">Thẻ đại biểu</p>
                 </div>
             </div>
