@@ -128,8 +128,9 @@ const auth = firebase.auth();
 
 // Tối ưu cho quy mô 500-600 người trên Firebase Spark (Free) không dùng Storage
 const MAX_AVATAR_RAW_BYTES = 5 * 1024 * 1024;  // File ảnh gốc tối đa 5MB
-const AVATAR_TARGET_SIZE = 240;                // Nén vuông 240x240px để nhẹ dung lượng & băng thông
-const AVATAR_TARGET_QUALITY = 0.68;            // Chất lượng nén ~12-20KB/ảnh
+const AVATAR_TARGET_SIZE = 480;                // Nén vuông tối đa 480x480px cho thẻ đại biểu tràn khung (ảnh cũ 240px vẫn dùng được)
+const AVATAR_TARGET_QUALITY = 0.68;            // Chất lượng nén ban đầu
+const AVATAR_BUDGET_CHARS = 80000;             // Mức mong muốn ~60KB/ảnh để đỡ tốn băng thông Firebase
 const MAX_AVATAR_DATAURL_CHARS = 120000;       // Giới hạn an toàn ~88KB sau nén
 const ENABLE_DEV_TOOLS = false;                // Tắt nút Tạo mẫu & Xóa toàn bộ khi chạy thật
 // Mã đăng ký: FAST30- + 6 ký tự ngẫu nhiên (crypto), bỏ ký tự dễ nhầm 0/O, 1/I/L
@@ -1614,17 +1615,24 @@ function compressAvatarToSquareDataUrl(file, maxSize = AVATAR_TARGET_SIZE, quali
                 const sx = Math.floor((img.width - side) / 2);
                 const sy = Math.floor((img.height - side) / 2);
 
-                const canvas = document.createElement('canvas');
-                canvas.width = maxSize;
-                canvas.height = maxSize;
-                const ctx = canvas.getContext('2d');
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'high';
-                ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+                // Không phóng to ảnh nhỏ hơn maxSize
+                const render = (size, q) => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                    return canvas.toDataURL('image/jpeg', q);
+                };
+                const target = Math.max(1, Math.min(maxSize, side));
 
-                let compressed = canvas.toDataURL('image/jpeg', quality);
-                if (compressed.length > MAX_AVATAR_DATAURL_CHARS) {
-                    compressed = canvas.toDataURL('image/jpeg', 0.52);
+                // Ảnh nhiều chi tiết: giảm dần chất lượng rồi tới kích thước cho vừa mức mong muốn
+                let compressed = '';
+                for (const [size, q] of [[target, quality], [target, 0.52], [Math.min(target, 360), 0.6], [Math.min(target, 240), 0.68], [Math.min(target, 240), 0.52]]) {
+                    compressed = render(size, q);
+                    if (compressed.length <= AVATAR_BUDGET_CHARS) break;
                 }
                 if (compressed.length > MAX_AVATAR_DATAURL_CHARS) {
                     reject(new Error("Ảnh sau nén vẫn vượt ngưỡng dung lượng cho phép. Vui lòng chọn ảnh khác."));
