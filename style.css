@@ -321,3 +321,6 @@ html.fc-open #f30n-chat-fab { display: none; }
 /* Khung hẹp (thẻ trong màn tra cứu trên điện thoại): nhãn nằm trên giá trị để không tràn */
 .dl-card{container-type:inline-size}
 @container (max-width:330px){.dl-foot-info>div{display:block}.dl-code{font-size:.8rem}}
+/* Bóng xanh FAST ở mép đầu/chân thẻ giáp thân thẻ (ảnh tải về vẽ giống vậy trong renderBadgeCanvas) */
+.dl-top{background:linear-gradient(0deg,rgba(var(--thr-00979c,0,151,156),.42),rgba(var(--thr-00979c,0,151,156),0) 62%),var(--dl-bar)}
+.dl-foot{background:linear-gradient(180deg,rgba(var(--thr-00979c,0,151,156),.42),rgba(var(--thr-00979c,0,151,156),0) 48%),var(--dl-bar)}
