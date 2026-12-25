@@ -2000,6 +2000,15 @@ function buildDelegateBadgeCardHtml(item) {
     `;
 }
 
+// Tên trên slide: họ và đệm màu trắng, tên gọi màu vàng cỡ lớn, chữ chạy vào lần lượt
+function buildSlideNameHtml(rawName, animate = true) {
+    const words = String(rawName || '').trim().split(/\s+/).filter(Boolean);
+    const given = words.pop() || 'FASTer';
+    const family = words.join(' ');
+    const html = (t, delay) => animate ? F30Fx.lettersHtml(t.toUpperCase(), escapeHTML, delay, 32) : escapeHTML(t.toUpperCase());
+    return `${family ? `<span class="sl-family">${html(family, 250)}</span> ` : ''}<span class="sl-given">${html(given, 250 + family.length * 32)}</span>`;
+}
+
 // Con dấu trang trí: ai có thẻ là đã đăng ký
 function buildBadgeStampHtml() {
     return `
@@ -4292,7 +4301,7 @@ function renderCurrentReelSlide(restartTimer = true) {
                     <div class="sl-photo">
                         <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="f30-ken">
                     </div>
-                    <span class="sl-branch">CHI NHÁNH ${escapeHTML(branch)}</span>
+                    <span class="sl-branch"><span>CHI NHÁNH ${escapeHTML(branch)}</span></span>
                     <div class="sl-foot">${escapeHTML(person.code || 'FAST30-XXXX')}</div>
                 </div>
             </div>
@@ -4301,9 +4310,7 @@ function renderCurrentReelSlide(restartTimer = true) {
                 <span class="inline-block px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-white/15 border border-fast-sun/50 text-fast-sun text-xs sm:text-xs font-extrabold uppercase tracking-wider">
                     CHÀO MỪNG FASTer
                 </span>
-                <h2 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-6xl text-white leading-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
-                    ${F30Fx.lettersHtml(person.name || '', escapeHTML, 250, 32)}
-                </h2>
+                <h2 class="sl-name sl-name-lg" aria-label="${escapeHTML(person.name || '')}">${buildSlideNameHtml(person.name)}</h2>
                 <p class="text-xs sm:text-lg text-teal-100 font-medium truncate">
                     ${escapeHTML(person.role || person.group || 'CBNV FAST')}
                 </p>
@@ -4923,7 +4930,7 @@ function renderLuckyDrawRollingFrame(person, prizeName, slotText, phase) {
                         <div id="ld-roll-initials" class="w-full h-full rounded-full bg-fast-ink flex items-center justify-center font-display font-black text-4xl sm:text-5xl text-fast-sun"></div>
                     </div>
                     <div id="ld-roll-code" class="font-mono font-black text-3xl sm:text-5xl lg:text-6xl tracking-wider text-[#FF8A5B]"></div>
-                    <div id="ld-roll-name" class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl leading-tight"></div>
+                    <div id="ld-roll-name" class="sl-roll-name text-3xl sm:text-5xl lg:text-6xl leading-tight"></div>
                     <div id="ld-roll-branch" class="text-sm sm:text-lg text-teal-100 font-semibold"></div>
                 </div>
                 <div id="ld-roll-suspense" class="hidden absolute inset-0 flex items-center justify-center bg-fast-ink/80 backdrop-blur-sm">
@@ -5894,12 +5901,8 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
                     </div>
 
                     <div class="min-w-0 flex-1 w-full text-center md:text-left space-y-2.5 sm:space-y-3">
-                        <span class="inline-block px-4 py-1.5 rounded-xl bg-white/15 border border-fast-sun/50 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-fast-sun">
-                            CHI NHÁNH ${escapeHTML(branch)}
-                        </span>
-                        <h4 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white leading-tight break-words drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)]">
-                            ${escapeHTML(person.name || '')}
-                        </h4>
+                        <span class="sl-tag"><span>CHI NHÁNH ${escapeHTML(branch)}</span></span>
+                        <h4 class="sl-name" aria-label="${escapeHTML(person.name || '')}">${buildSlideNameHtml(person.name, false)}</h4>
                         <p class="text-base sm:text-xl lg:text-2xl text-teal-100 font-semibold">
                             ${escapeHTML(person.role || person.group || 'CBNV FAST')}
                         </p>
@@ -6194,12 +6197,8 @@ function buildHonorSlideCardHtml(entry) {
                 </div>
 
                 <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-2">
-                    <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-fast-sun/40 text-xs font-extrabold uppercase tracking-wider text-fast-sun">
-                        Chi nhánh ${escapeHTML(branch)}
-                    </span>
-                    <h4 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight break-words">
-                        ${F30Fx.lettersHtml(item.name || '', escapeHTML, 250, 32)}
-                    </h4>
+                    <span class="sl-tag"><span>CHI NHÁNH ${escapeHTML(branch)}</span></span>
+                    <h4 class="sl-name" aria-label="${escapeHTML(item.name || '')}">${buildSlideNameHtml(item.name || '')}</h4>
                     <p class="text-sm sm:text-lg text-teal-100 font-semibold">${escapeHTML(item.role || item.group || 'CBNV FAST')}</p>
                     <p class="text-sm sm:text-base text-amber-200 font-bold">Đồng hành cùng FAST từ ${HONOR_EVENT_YEAR - years}</p>
                 </div>
@@ -6230,9 +6229,7 @@ function buildBlankNameHonorCardHtml(entry) {
             </div>
             <div class="px-6 py-12 sm:py-16 text-center space-y-4">
                 <div class="font-display font-black text-7xl sm:text-9xl leading-none f30-shine">${years}</div>
-                <h4 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight break-words">
-                    ${F30Fx.lettersHtml(entry?.name || 'CBNV FAST', escapeHTML, 250, 32)}
-                </h4>
+                <h4 class="sl-name" aria-label="${escapeHTML(entry?.name || 'CBNV FAST')}">${buildSlideNameHtml(entry?.name || 'CBNV FAST')}</h4>
                 <p class="text-sm sm:text-base text-amber-200 font-bold">Đồng hành cùng FAST từ ${HONOR_EVENT_YEAR - years}</p>
             </div>
         </div>
