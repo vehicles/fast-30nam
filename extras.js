@@ -163,8 +163,7 @@ function readBadgeDataFromCard(card) {
 }
 
 async function renderBadgeCanvas(d) {
-    const W = BADGE_W, PAD = 54, inner = W - PAD * 2;
-    const FF = d.fontFamily;
+    const W = BADGE_W;
     try { await document.fonts?.ready; } catch (_) {}
 
     let avatarSrc = d.avatarSrc;
@@ -176,195 +175,193 @@ async function renderBadgeCanvas(d) {
     }
     const [avatar, logo] = await Promise.all([badgeLoadImage(avatarSrc), badgeLoadImage('assets/logo-30-removebg-preview.png')]);
 
+    // Bố cục khớp thẻ .dl-card trong style.css: u = 1cqw, B = độ dày viền
     const col = hex => F30Theme.color(hex);
-    const MONO = 'Consolas, Menlo, "Courier New", monospace';
-    const GOLD = col('#E5C158'), SUN = col('#FDE047'), BAR_DARK = col('#003437'), BAR_TEXT = col('#00282A');
+    const COND = '"Barlow Condensed", "Be Vietnam Pro", sans-serif', TEXT = '"Be Vietnam Pro", sans-serif';
+    const B = 12, u = (W - B * 2) / 100, X = B + 5 * u, inner = W - X * 2;
+    const GOLD = col('#E5C158'), SUN = col('#FDE047'), MINT = col('#CCFBF1'), TEAL = col('#007276');
+    // Nạp đúng bộ chữ tiếng Việt của phông trước khi vẽ (mất mạng thì dùng phông dự phòng)
+    const words = String(d.name || '').toUpperCase().split(/\s+/).filter(Boolean);
+    const given = words.pop() || 'FASTER', family = words.join(' ');
+    const sample = `${family} ${given} ${d.branch} ${d.rows.map(r => r.value).join(' ')} FAST 30 NĂM ĐÃ ĐĂNG KÝ ĐẠI BIỂU Quảng Bình 0123456789–/·`;
+    try {
+        await Promise.race([
+            Promise.all([document.fonts.load(`700 40px ${COND}`, sample), document.fonts.load(`italic 800 40px ${COND}`, sample)]),
+            new Promise(r => setTimeout(r, 4000))
+        ]);
+    } catch (_) {}
 
-    // Vẽ nội dung lên canvas tạm (chưa biết chiều cao), sau đó ghép nền. Bố cục khớp thẻ .dl-card trong style.css
     const tmp = document.createElement('canvas');
     tmp.width = W; tmp.height = 2800;
     const c = tmp.getContext('2d');
     c.textBaseline = 'alphabetic';
-    const teal = parseInt(col('#00979C').slice(1), 16);
-    const tealA = a => `rgba(${teal >> 16 & 255},${teal >> 8 & 255},${teal & 255},${a})`;
-    // Nền champagne + bóng xanh ở mép giáp thân thẻ (đầu thẻ: mép dưới, chân thẻ: mép trên)
-    const bar = (y, h, isTop) => {
-        const g = c.createLinearGradient(0, y, W, y + h);
-        g.addColorStop(0, col('#FDF6DF')); g.addColorStop(1, col('#EFD693'));
-        c.fillStyle = g; c.fillRect(0, y, W, h);
-        const sh = isTop ? c.createLinearGradient(0, y + h, 0, y) : c.createLinearGradient(0, y, 0, y + h);
-        sh.addColorStop(0, tealA(0.8)); sh.addColorStop(0.45, tealA(0.4)); sh.addColorStop(1, tealA(0.08));
-        c.fillStyle = sh; c.fillRect(0, y, W, h);
-    };
 
-    // Đầu thẻ
-    const TOP = 184;
-    bar(0, TOP, true);
-    c.fillStyle = '#fff';
-    badgeRoundRect(c, PAD, 32, 150, 122, 28); c.fill();
-    c.strokeStyle = GOLD; c.lineWidth = 5; c.stroke();
-    if (logo) {
-        const s = Math.min(130 / logo.width, 102 / logo.height);
-        c.drawImage(logo, PAD + 75 - logo.width * s / 2, 93 - logo.height * s / 2, logo.width * s, logo.height * s);
-    }
-    c.fillStyle = BAR_DARK;
-    c.font = `800 44px ${FF}`;
-    c.fillText('FAST 30 NĂM · 1997–2027', PAD + 180, 86);
-    c.font = `700 33px ${FF}`;
-    c.fillText('THẺ ĐẠI BIỂU', PAD + 180, 134);
-
-    // Ảnh chân dung tràn khung, mờ dần xuống nền thẻ
-    const ph = document.createElement('canvas');
-    ph.width = W; ph.height = W;
+    // Ảnh chân dung mờ dần ở trên và dưới
+    const S = W - B * 2, ph = document.createElement('canvas');
+    ph.width = S; ph.height = S;
     const p = ph.getContext('2d');
     p.imageSmoothingQuality = 'high';
     if (avatar) {
-        const s = Math.max(W / avatar.width, W / avatar.height);
-        p.fillStyle = '#fff'; p.fillRect(0, 0, W, W);
-        p.drawImage(avatar, (W - avatar.width * s) / 2, (W - avatar.height * s) / 2, avatar.width * s, avatar.height * s);
+        const k = Math.max(S / avatar.width, S / avatar.height);
+        p.fillStyle = '#fff'; p.fillRect(0, 0, S, S);
+        p.drawImage(avatar, (S - avatar.width * k) / 2, (S - avatar.height * k) / 2, avatar.width * k, avatar.height * k);
+        const fade = p.createLinearGradient(0, 0, 0, S);
+        [[0.03, 0], [0.2, 1], [0.58, 1], [0.98, 0]].forEach(([at, o]) => fade.addColorStop(at, `rgba(0,0,0,${o})`));
+        p.globalCompositeOperation = 'destination-in';
+        p.fillStyle = fade; p.fillRect(0, 0, S, S);
     } else {
-        const ig = p.createLinearGradient(0, 0, W, W);
-        ig.addColorStop(0, col('#00898E')); ig.addColorStop(1, col('#004A4D'));
-        p.fillStyle = ig; p.fillRect(0, 0, W, W);
-        p.fillStyle = SUN; p.font = `800 420px ${FF}`; p.textAlign = 'center';
-        p.fillText(badgeInitials(d.name), W / 2, W / 2 + 130);
+        p.globalAlpha = 0.22;
+        p.fillStyle = SUN; p.font = `800 420px ${TEXT}`; p.textAlign = 'center';
+        p.fillText(badgeInitials(d.name), S / 2, S / 2 + 150);
     }
-    const fade = p.createLinearGradient(0, 0, 0, W);
-    fade.addColorStop(0, '#000'); fade.addColorStop(0.6, '#000'); fade.addColorStop(0.82, 'rgba(0,0,0,0.45)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
-    p.globalCompositeOperation = 'destination-in';
-    p.fillStyle = fade; p.fillRect(0, 0, W, W);
-    c.drawImage(ph, 0, TOP);
-    c.fillStyle = GOLD; c.fillRect(0, TOP - 3, W, 5);
+    c.drawImage(ph, B, B + 9 * u);
 
-    if (d.code) {
-        c.font = `800 38px ${MONO}`;
-        const pw = c.measureText(d.code).width + 56, px = W - PAD + 10 - pw, py = TOP + 34;
-        c.fillStyle = col('#C2410C');
-        badgeRoundRect(c, px, py, pw, 72, 24); c.fill();
-        c.fillStyle = '#fff'; c.textAlign = 'center';
-        c.fillText(d.code, px + pw / 2, py + 49);
-    }
-
-    // Chi nhánh, họ tên, phòng ban
-    c.textAlign = 'center';
-    let y = TOP + W - 230;
-    if (d.branch) {
-        const label = d.branch.toUpperCase();
-        badgeFitFont(c, label, 800, 33, 24, FF, inner - 60);
-        const bw = c.measureText(label).width + 64, bh = 72;
-        c.fillStyle = 'rgba(0,40,42,0.82)';
-        badgeRoundRect(c, (W - bw) / 2, y, bw, bh, 24); c.fill();
-        c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke();
-        c.fillStyle = SUN;
-        c.fillText(label, W / 2, y + 48);
-        y += bh;
-    }
-    c.save();
-    c.shadowColor = 'rgba(0,40,42,0.75)'; c.shadowBlur = 24; c.shadowOffsetY = 5;
-    c.font = `800 80px ${FF}`;
+    // Đầu thẻ
+    const top = B + 4 * u, LW = 146, LH = 120;
     c.fillStyle = '#fff';
-    badgeWrap(c, d.name, inner, 2).forEach(line => { y += 94; c.fillText(line, W / 2, y); });
-    if (d.role) {
-        badgeFitFont(c, d.role, 600, 39, 28, FF, inner);
-        y += 66; c.fillStyle = col('#CCFBF1'); c.fillText(d.role, W / 2, y);
+    badgeRoundRect(c, X, top, LW, LH, 28); c.fill();
+    c.strokeStyle = GOLD; c.lineWidth = 5; c.stroke();
+    if (logo) {
+        const k = Math.min((LW - 20) / logo.width, (LH - 20) / logo.height);
+        c.drawImage(logo, X + (LW - logo.width * k) / 2, top + (LH - logo.height * k) / 2, logo.width * k, logo.height * k);
     }
+    const shadow = (blur, dy, a) => { c.shadowColor = `rgba(0,40,42,${a})`; c.shadowBlur = blur; c.shadowOffsetY = dy; };
+    c.save(); shadow(18, 5, 0.55);
+    c.font = `700 ${7.2 * u}px ${COND}`; c.fillStyle = SUN;
+    c.fillText('FAST 30 NĂM · 1997–2027', X + LW + 3 * u, top + LH / 2 + 2.5 * u);
     c.restore();
-    y += 44;
 
-    // Ô thông tin: xe (vàng, bên trái) và môn thể thao
-    const bus = d.rows.find(r => r.label.includes('Xe'));
-    const others = d.rows.filter(r => r !== bus);
-    const busText = bus ? bus.value.replace(/^🚌\s*/, '') : '';
-    const busNum = (busText.match(/^Xe (\d+)$/) || [])[1] || '';
-    const gap = 28, busW = bus ? Math.round((inner - gap) * 3 / 8) : 0;
-    const infoX = PAD + (bus ? busW + gap : 0), infoW = inner - (bus ? busW + gap : 0);
-    c.font = `800 38px ${FF}`;
-    const infoLines = others.map(r => badgeWrap(c, r.value, infoW - 72, 3));
-    const busLines = bus && !busNum ? badgeWrap(c, busText, busW - 50, 3) : [];
-    const infoH = infoLines.reduce((sum, l) => sum + 46 + l.length * 48 + 14, 0);
-    const tileH = Math.max(210, infoH + 60, busLines.length * 48 + 116);
-    const tile = (x, w, fill, stroke) => {
-        c.fillStyle = fill; badgeRoundRect(c, x, y, w, tileH, 40); c.fill();
-        c.strokeStyle = stroke; c.lineWidth = 3; c.stroke();
-    };
-    if (bus) {
-        tile(PAD, busW, 'rgba(253,224,71,0.16)', 'rgba(253,224,71,0.55)');
-        const cx = PAD + busW / 2;
-        let ty = y + (tileH - (busNum ? 146 : 46 + busLines.length * 48)) / 2 + 32;
-        c.font = `600 32px ${FF}`; c.fillStyle = col('#FDE68A');
-        c.fillText('Xe đi resort', cx, ty);
-        c.fillStyle = SUN;
-        if (busNum) { c.font = `800 106px ${FF}`; c.fillText(busNum, cx, ty + 106); }
-        else { c.font = `800 38px ${FF}`; busLines.forEach(l => { ty += 48; c.fillText(l, cx, ty); }); }
+    // Nhãn chi nhánh hình bình hành
+    let y = top + LH + 47 * u;
+    if (d.branch) {
+        const label = d.branch.toUpperCase(), h = 8.3 * u, sk = h * 0.21;
+        c.font = `700 ${4.8 * u}px ${COND}`;
+        const w = c.measureText(label).width + 6.8 * u;
+        c.fillStyle = col('#CF410A');
+        c.beginPath(); c.moveTo(X + sk / 2, y); c.lineTo(X + w + sk / 2, y); c.lineTo(X + w - sk / 2, y + h); c.lineTo(X - sk / 2, y + h); c.closePath(); c.fill();
+        c.fillStyle = '#fff'; c.fillText(label, X + 3.4 * u, y + h * 0.7);
+        y += h;
     }
-    c.textAlign = 'left';
-    if (others.length) {
-        tile(infoX, infoW, 'rgba(0,40,42,0.62)', 'rgba(255,255,255,0.14)');
-        let ty = y + (tileH - infoH) / 2;
-        others.forEach((r, i) => {
-            c.font = `600 32px ${FF}`; c.fillStyle = col('#99F6E4');
-            ty += 40; c.fillText(r.label, infoX + 36, ty); ty += 6;
-            c.font = `800 38px ${FF}`; c.fillStyle = SUN;
-            infoLines[i].forEach(l => { ty += 48; c.fillText(l, infoX + 36, ty); });
-            ty += 14;
-        });
+
+    // Họ tên: họ và đệm màu trắng, tên gọi màu vàng cỡ lớn
+    const stampTop = y;
+    y += 1.6 * u;
+    c.save(); shadow(28, 7, 0.6);
+    if (family) {
+        const size = badgeFitFont(c, family, 'italic 800', Math.round(9.6 * u), 48, COND, inner * 0.94);
+        y += size * 1.0; c.fillStyle = '#fff'; c.fillText(family, X, y); y += size * 0.14;
     }
-    y += tileH + 44;
+    const gSize = badgeFitFont(c, given, 'italic 800', Math.round(21 * u), 90, COND, inner - 29 * u);
+    y += gSize * 0.98; c.fillStyle = SUN; c.fillText(given, X, y); y += gSize * 0.14;
+    c.restore();
+    if (d.role) {
+        c.font = `600 ${3.6 * u}px ${TEXT}`; c.fillStyle = MINT;
+        badgeWrap(c, d.role, inner * 0.72, 2).forEach(l => { y += 4.9 * u; c.fillText(l, X, y); });
+        y += 1.2 * u;
+    }
+    drawBadgeStamp(c, W - B - 16.5 * u, stampTop + 27 * u, 13 * u, COND);
+    y += 3.5 * u;
+
+    // Hàng thông tin: xe · mã đại biểu · môn thể thao
+    const byLabel = k => d.rows.find(r => r.label.includes(k))?.value || '';
+    const cells = [
+        { label: 'Xe đi resort', value: byLabel('Xe').replace(/^🚌\s*/, ''), color: SUN, max: 26 * u, long: 6 },
+        { label: 'Mã đại biểu', value: d.code.replace(/^FAST30-/, ''), color: '#fff', max: 40 * u, long: 99 },
+        { label: 'Môn thể thao', value: byLabel('Môn'), color: SUN, max: 0, long: 12 }
+    ].filter(x => x.value);
+    let x = X, rowH = 0;
+    cells.forEach((cell, i) => {
+        if (i) x += 4 * u;
+        const size = (cell.value.length > cell.long ? 5 : 8) * u;
+        c.font = `600 ${3.1 * u}px ${TEXT}`; c.fillStyle = MINT;
+        c.fillText(cell.label, x, y + 3.4 * u);
+        const labelW = c.measureText(cell.label).width;
+        c.font = `700 ${size}px ${COND}`; c.fillStyle = cell.color;
+        const lines = badgeWrap(c, cell.value, cell.max || W - X - x, 4);
+        lines.forEach((l, k) => c.fillText(l, x, y + 4.4 * u + size * (0.96 + k * 1.2)));
+        cell.next = x + Math.max(labelW, ...lines.map(l => c.measureText(l).width)) + 4 * u;
+        rowH = Math.max(rowH, 4.4 * u + size * 1.2 * lines.length);
+        x = cell.next;
+    });
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    cells.slice(0, -1).forEach(cell => c.fillRect(cell.next, y, 2, rowH));
+    y += rowH + 4 * u;
     if (d.relatives) {
-        c.font = `700 34px ${FF}`; c.fillStyle = SUN;
-        y += 20; c.fillText(d.relatives, PAD, y); y += 44;
+        c.font = `700 ${3.3 * u}px ${TEXT}`; c.fillStyle = SUN;
+        y += 1.5 * u; c.fillText(d.relatives, X, y); y += 4 * u;
     }
 
-    // Chân thẻ: mã QR, thời gian, địa điểm, khẩu hiệu
-    const hasQr = Boolean(d.code && typeof qrcode === 'function');
-    const QBOX = 272, FOOT = hasQr ? QBOX + 80 : 230;
-    bar(y, FOOT, false);
-    c.fillStyle = GOLD; c.fillRect(0, y - 2, W, 5);
-    let tx = PAD;
-    if (hasQr) {
-        const qr = qrcode(0, 'M');
-        qr.addData(f30xBadgeLink(d.code)); qr.make();
-        const n = qr.getModuleCount(), qpad = 22, cell = (QBOX - qpad * 2) / n, qy = y + 40;
-        c.fillStyle = '#fff';
-        badgeRoundRect(c, PAD, qy, QBOX, QBOX, 30); c.fill();
-        c.fillStyle = '#00282A';
-        for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
-            if (qr.isDark(r, k)) c.fillRect(Math.floor(PAD + qpad + k * cell), Math.floor(qy + qpad + r * cell), Math.ceil(cell), Math.ceil(cell));
-        }
-        tx = PAD + QBOX + 44;
-    }
+    // Chân thẻ vàng: thời gian, địa điểm, mã QR
+    const footY = y, FOOT = 33 * u;
+    const fg = c.createLinearGradient(0, footY, W, footY + FOOT);
+    fg.addColorStop(0, SUN); fg.addColorStop(1, col('#FBBF24'));
+    c.fillStyle = fg; c.fillRect(0, footY, W, FOOT + B);
     const [place, time] = String(d.event || '').split(' · ');
-    const colW = (W - PAD - tx) / 2, fy = y + FOOT / 2 - 52;
     [['Thời gian', time], ['Địa điểm', place]].forEach(([label, value], i) => {
         if (!value) return;
-        const x = tx + i * (colW + 8);
-        c.font = `600 32px ${FF}`; c.fillStyle = BAR_DARK; c.fillText(label, x, fy);
-        badgeFitFont(c, value, 800, 40, 26, FF, colW - 12);
-        c.fillStyle = BAR_TEXT; c.fillText(value, x, fy + 50);
+        const fy = footY + (7 + i * 13) * u;
+        c.font = `600 ${3.1 * u}px ${TEXT}`; c.fillStyle = col('#7C2D12'); c.fillText(label, X, fy);
+        badgeFitFont(c, value, 700, Math.round(6.4 * u), 36, COND, inner - 32 * u);
+        c.fillStyle = col('#00282A'); c.fillText(value, X, fy + 6.6 * u);
     });
-    const quote = '“Am hiểu nghiệp vụ, Tận tâm đồng hành”';
-    badgeFitFont(c, quote, 'italic 500', 33, 24, FF, W - PAD - tx);
-    c.fillStyle = BAR_DARK; c.fillText(quote, tx, fy + 122);
-    y += FOOT;
+    if (d.code && typeof qrcode === 'function') {
+        const Q = 27 * u, qx = W - X - Q, qy = footY + (FOOT - Q) / 2, qpad = 22;
+        const qr = qrcode(0, 'M');
+        qr.addData(f30xBadgeLink(d.code)); qr.make();
+        const n = qr.getModuleCount(), cell = (Q - qpad * 2) / n;
+        c.fillStyle = '#fff'; badgeRoundRect(c, qx, qy, Q, Q, 30); c.fill();
+        c.fillStyle = '#00282A';
+        for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
+            if (qr.isDark(r, k)) c.fillRect(Math.floor(qx + qpad + k * cell), Math.floor(qy + qpad + r * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+    }
 
-    // Ghép: nền gradient, nội dung, viền vàng bo góc. 4 góc ngoài trong suốt (Paint/Zalo có thể tự tô trắng)
-    const H = Math.ceil(y);
+    // Ghép: nền xanh, nội dung, viền vàng bo góc. 4 góc ngoài trong suốt (Paint/Zalo có thể tự tô trắng)
+    const H = Math.ceil(footY + FOOT + B);
     const out = document.createElement('canvas');
     out.width = W; out.height = H;
     const o = out.getContext('2d');
     o.save();
     badgeRoundRect(o, 0, 0, W, H, 64); o.clip();
-    const bg = o.createLinearGradient(0, 0, W * 0.4, H);
-    bg.addColorStop(0, col('#003E41')); bg.addColorStop(0.6, col('#00686B')); bg.addColorStop(1, col('#00898E'));
+    const bg = o.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, TEAL); bg.addColorStop(0.7, TEAL); bg.addColorStop(1, col('#00585B'));
     o.fillStyle = bg; o.fillRect(0, 0, W, H);
-    const glow = o.createRadialGradient(W * 0.08, H * 0.88, 0, W * 0.08, H * 0.88, W * 0.65);
-    glow.addColorStop(0, 'rgba(253,224,71,0.2)'); glow.addColorStop(1, 'rgba(253,224,71,0)');
-    o.fillStyle = glow; o.fillRect(0, 0, W, H);
     o.drawImage(tmp, 0, 0);
     o.restore();
-    o.strokeStyle = GOLD; o.lineWidth = 12;
-    badgeRoundRect(o, 6, 6, W - 12, H - 12, 58); o.stroke();
+    o.strokeStyle = GOLD; o.lineWidth = B;
+    badgeRoundRect(o, B / 2, B / 2, W - B, H - B, 58); o.stroke();
     return out;
+}
+
+// Con dấu "ĐÃ ĐĂNG KÝ" (giống buildBadgeStampHtml trong app-fixed.js)
+function drawBadgeStamp(c, cx, cy, r, font) {
+    const RED = '#C6281E', CREAM = '#FFF8E6', k = r / 100;
+    const ring = (rad, w) => { c.beginPath(); c.arc(0, 0, rad * k, 0, Math.PI * 2); c.lineWidth = w * k; c.strokeStyle = RED; c.stroke(); };
+    c.save();
+    c.translate(cx, cy);
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 20; c.shadowOffsetY = 10;
+    c.beginPath(); c.arc(0, 0, 97 * k, 0, Math.PI * 2); c.fillStyle = CREAM; c.fill();
+    c.restore();
+    ring(92, 4); ring(66, 2);
+    c.fillStyle = RED; c.textAlign = 'center'; c.font = `700 ${17 * k}px ${font}`;
+    const arc = (text, rad, dir) => {
+        const step = [...text].map(ch => (c.measureText(ch).width + k) / (rad * k));
+        let ang = -step.reduce((a, b) => a + b, 0) / 2;
+        [...text].forEach((ch, i) => {
+            const at = ang + step[i] / 2;
+            c.save(); c.rotate(dir * at); c.fillText(ch, 0, dir > 0 ? -rad * k : rad * k); c.restore();
+            ang += step[i];
+        });
+    };
+    arc('FAST 30 NĂM', 74, 1); arc('ĐẠI BIỂU', 86, -1);
+    c.beginPath(); c.moveTo(-16 * k, -47 * k); c.lineTo(-5 * k, -36 * k); c.lineTo(16 * k, -60 * k);
+    c.lineWidth = 8 * k; c.strokeStyle = RED; c.stroke();
+    c.rotate(-11 * Math.PI / 180);
+    badgeRoundRect(c, -108 * k, -26 * k, 216 * k, 56 * k, 7 * k);
+    c.fillStyle = RED; c.fill(); c.lineWidth = 4 * k; c.strokeStyle = CREAM; c.stroke();
+    c.fillStyle = '#fff'; c.font = `700 ${37 * k}px ${font}`; c.fillText('ĐÃ ĐĂNG KÝ', 0, 15 * k);
+    c.restore();
 }
 
 // Nút tải thẻ nằm NGOÀI thẻ (khối [data-badge-actions] đặt ngay sau thẻ)
