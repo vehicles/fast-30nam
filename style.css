@@ -342,3 +342,21 @@ html.fc-open #f30n-chat-fab { display: none; }
 .sl-roll-name{font-family:'Barlow Condensed','Be Vietnam Pro',sans-serif;font-weight:800;font-style:italic;text-transform:uppercase}
 @media (min-width:640px){.sl-family{font-size:2.8rem}.sl-given{font-size:5.4rem}.sl-foot{font-size:1.9rem}.sl-branch{font-size:1.5rem;margin-top:-1.6rem}.sl-tag{font-size:1.4rem}}
 @media (min-width:1024px) and (min-height:900px){.sl-name-lg .sl-family{font-size:4.2rem}.sl-name-lg .sl-given{font-size:8.5rem}.sl-foot{font-size:2.3rem}.sl-branch{font-size:1.8rem}}
+/* Ảnh tập thể ở slide bìa và slide mở đầu đoàn: người đứng sát đáy, chữ dồn lên trên để không che mặt */
+#reel-photo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s}
+#reel-photo.is-on{opacity:1}
+#reel-photo>div{position:absolute;left:50%;bottom:0;width:max(100vw,80vh);transform:translateX(-50%);overflow:hidden;-webkit-mask-image:linear-gradient(transparent 8%,#000 48%);mask-image:linear-gradient(transparent 8%,#000 48%)}
+#reel-photo img{display:block;width:100%;height:auto}
+#reel-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--thr-003c3f,0,60,63),.9) 0,rgba(var(--thr-005054,0,80,84),.78) 45%,rgba(var(--thr-00585b,0,88,91),.12) 64%,rgba(var(--thr-00585b,0,88,91),.08) 84%,rgba(var(--thr-00282a,0,40,42),.88) 100%)}
+#welcome-reel-slide.has-photo{align-items:flex-start}
+/* Màn ngang: thu khối chữ lại để nằm trên đầu người trong ảnh */
+@media (orientation:landscape){
+#welcome-reel-slide.has-photo>*{zoom:.85}
+#welcome-reel-slide.has-photo>:has([data-reel-cd]){zoom:.8}
+}
+@media (orientation:landscape) and (max-height:900px){
+#reel-photo>div{bottom:-7vh}
+#welcome-reel-slide.has-photo>*{zoom:.56}
+#welcome-reel-slide.has-photo>:has([data-reel-cd]){zoom:.52}
+}
+@media (max-width:639px){.reel-intro-title{font-size:2.3rem;line-height:1.2}}
