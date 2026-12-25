@@ -4183,6 +4183,41 @@ const REEL_BRANCH_META = {
     FDN: { title: 'Đoàn Đà Nẵng', city: 'FAST Đà Nẵng' },
     FSG: { title: 'Đoàn Sài Gòn', city: 'FAST TP. Hồ Chí Minh' }
 };
+// Ảnh tập thể làm nền slide bìa và slide mở đầu từng đoàn (file tĩnh, không tốn băng thông Firebase).
+// TẠM DÙNG ảnh các khối có sẵn, chưa phải ảnh đúng đoàn: có ảnh thật thì chỉ cần đổi src ở đây.
+// crop: giữ lại bao nhiêu phần chiều cao ảnh tính từ trên xuống (cắt bớt nền gạch phía dưới chân)
+const REEL_PHOTOS = {
+    cover: { src: 'assets/bh2.webp', crop: 0.9 },
+    FHN: { src: 'assets/kinh-doanh-1.webp', crop: 0.98 },
+    FDN: { src: 'assets/bh1.webp', crop: 0.9 },
+    FSG: { src: 'assets/tv3.webp', crop: 0.92 }
+};
+
+function getReelPhoto(slide) {
+    if (!slide) return null;
+    return (slide.__cover ? REEL_PHOTOS.cover : (slide.__intro ? REEL_PHOTOS[slide.branch] : null)) || null;
+}
+
+function updateReelPhoto(slide) {
+    const layer = document.getElementById('reel-photo');
+    const img = layer?.querySelector('img');
+    if (!img) return;
+    const photo = getReelPhoto(slide);
+    document.getElementById('welcome-reel-slide')?.classList.toggle('has-photo', Boolean(photo));
+    if (!photo) { layer.classList.remove('is-on'); return; }
+    const show = () => {
+        img.parentElement.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight * photo.crop}`;
+        layer.classList.add('is-on');
+    };
+    if (img.getAttribute('src') === photo.src) {
+        if (img.complete && img.naturalWidth) show();
+        return;
+    }
+    layer.classList.remove('is-on');
+    img.onload = show; // ảnh lỗi thì giữ nền sân khấu như cũ
+    img.src = photo.src;
+}
+
 let reelFx = null;
 let reelRenderedKey = '';
 
@@ -4209,7 +4244,7 @@ function buildReelIntroSlideHtml(intro) {
             <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-fast-sun/50 text-fast-sun text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em]">
                 Chào mừng
             </span>
-            <h2 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-none f30-shine drop-shadow-[0_6px_30px_rgba(253,224,71,0.25)]">
+            <h2 class="reel-intro-title font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-none f30-shine drop-shadow-[0_6px_30px_rgba(253,224,71,0.25)]">
                 ${F30Fx.lettersHtml(meta.title.toUpperCase(), escapeHTML, 100, 45)}
             </h2>
             <p class="text-base sm:text-2xl text-teal-100 font-semibold">${escapeHTML(meta.city)}</p>
@@ -4249,6 +4284,7 @@ function renderCurrentReelSlide(restartTimer = true) {
                 <p class="text-sm text-white/80">Hãy đăng ký hoặc chọn chi nhánh khác để chạy clip chào mừng.</p>
             </div>
         `;
+        updateReelPhoto(null);
         stopReelTimers();
         return;
     }
@@ -4269,6 +4305,10 @@ function renderCurrentReelSlide(restartTimer = true) {
     const slideKey = person.__cover ? 'cover' : (person.__intro ? `intro-${person.branch}` : (person.firebaseKey || person.id));
     if (!restartTimer && slideKey === reelRenderedKey) return;
     reelRenderedKey = slideKey;
+
+    updateReelPhoto(person);
+    const nextPhoto = getReelPhoto(reelList[(reelIndex + 1) % reelList.length]);
+    if (nextPhoto) new Image().src = nextPhoto.src;
 
     // Slide bìa: màn chờ có đồng hồ đếm ngược
     if (person.__cover) {

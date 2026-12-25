@@ -33,9 +33,9 @@
 
     <!-- CSS tĩnh build từ assets/css/f30n.input.css (tools/build-css.mjs) — không còn Tailwind CDN -->
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
-    <script src="theme.js?v=20261225-1"></script>
+    <script src="theme.js?v=20261225-2"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261225-1">
+    <link rel="stylesheet" href="style.css?v=20261225-2">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -2516,6 +2516,7 @@
     <div id="welcome-reel-modal" class="fixed inset-0 z-50 hidden bg-fast-ink text-white h-[100dvh] w-screen overflow-hidden" role="dialog" aria-modal="true">
         <div id="welcome-reel-wrapper" class="relative h-[100dvh] w-full flex flex-col justify-between overflow-hidden">
 
+            <div id="reel-photo" aria-hidden="true"><div><img alt="" decoding="async"></div></div>
             <canvas id="welcome-reel-fireworks-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0 opacity-80"></canvas>
             <div id="reel-cd-pill" class="hidden fixed left-4 bottom-16 sm:bottom-20 z-40 px-3.5 py-2 rounded-full bg-fast-ink/85 border border-fast-sun/50 text-fast-sun shadow-xl backdrop-blur-md text-xs sm:text-sm font-bold tabular-nums"></div>
         <!-- Nút loa: luôn hiện khi vào màn trình chiếu (phím M) -->
@@ -2714,7 +2715,7 @@
     <script src="fx.js?v=20261216-1"></script>
     <script src="f30-stage.js?v=20261216-1"></script>
     <script src="hoithao-formats.js?v=20261216-1"></script>
-    <script src="app-fixed.js?v=20261225-1"></script>
+    <script src="app-fixed.js?v=20261225-2"></script>
     <script src="zns-admin.js?v=20261221-1"></script>
     <script src="zalo-groups.js?v=20261221-1"></script>
     <script src="extras.js?v=20261225-1"></script>
