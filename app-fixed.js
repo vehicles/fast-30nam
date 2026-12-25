@@ -1947,65 +1947,69 @@ function buildDelegateBadgeCardHtml(item) {
         `
         : '';
 
-    // "Xe 04" -> số to như ô "Điểm trình"; nhãn xe dạng chữ khác thì dùng cỡ nhỏ hơn
-    const busNumber = (busLabel.match(/^Xe (\d+)$/) || [])[1] || '';
-    const busTileHtml = busLabel
-        ? `
-            <div class="dl-tile dl-tile-gold" data-badge-row="3" data-badge-label="Xe di chuyển resort" data-badge-value="🚌 ${escapeHTML(busLabel)}">
-                <span class="dl-label">Xe đi resort</span>
-                <strong class="${busNumber ? 'dl-num' : 'dl-num dl-num-text'}">${escapeHTML(busNumber || busLabel)}</strong>
-            </div>
-        `
-        : '';
     const roleText = item.role || item.group || 'CBNV FAST';
 
     // extras.js (tải thẻ PNG) đọc dữ liệu qua các thuộc tính data-badge-*: đổi giao diện thì giữ nguyên các thuộc tính này
+    // Tên gọi (chữ cuối) phóng to, họ và đệm ở dòng trên
+    const nameWords = String(item.name || '').trim().split(/\s+/).filter(Boolean);
+    const givenName = nameWords.pop() || 'FASTer';
+    const familyName = nameWords.join(' ');
     return `
         <div class="dl-card">
             <span hidden data-badge-marker="${escapeHTML(item.code || '')}"></span>
+            <div class="dl-photo"><img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}"></div>
             <div class="dl-top">
                 ${buildFast30CardLogoHtml()}
-                <div class="min-w-0">
-                    <p class="dl-top-title">FAST 30 NĂM · <span class="whitespace-nowrap">1997–2027</span></p>
-                    <p class="dl-top-sub">Thẻ đại biểu</p>
-                </div>
-            </div>
-
-            <div class="dl-photo">
-                <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}">
-                <span class="dl-code">${escapeHTML(item.code || 'FAST30-XXXX')}</span>
+                <p class="dl-top-title">FAST 30 NĂM · 1997–2027</p>
             </div>
 
             <div class="dl-body">
-                <div class="dl-id">
-                    <span class="dl-branch" data-badge-field="branch">CHI NHÁNH ${escapeHTML(branch)}</span>
-                    <h4 class="dl-name">${escapeHTML(item.name || '')}</h4>
-                    <p class="dl-role" data-badge-field="role">${escapeHTML(roleText)}</p>
-                </div>
+                <span class="dl-branch"><span data-badge-field="branch">CHI NHÁNH ${escapeHTML(branch)}</span></span>
+                <h4 class="dl-name" aria-label="${escapeHTML(item.name || '')}">
+                    ${familyName ? `<span class="dl-family${familyName.length > 16 ? ' is-long' : ''}">${escapeHTML(familyName)}</span> ` : ''}<span class="dl-given${givenName.length > 6 ? ' is-long' : ''}">${escapeHTML(givenName)}</span>
+                </h4>
+                <p class="dl-role" data-badge-field="role">${escapeHTML(roleText)}</p>
+                ${buildBadgeStampHtml()}
 
-                <div class="dl-tiles${busLabel ? '' : ' is-single'}">
-                    ${busTileHtml}
-                    <div class="dl-tile">
-                        <div data-badge-row="2" data-badge-label="Môn thể thao" data-badge-value="${escapeHTML(sportsList)}">
-                            <span class="dl-label">Môn thể thao</span>
-                            <strong class="dl-val dl-val-gold">${escapeHTML(sportsList)}</strong>
-                        </div>
+                <div class="dl-stats">
+                    ${busLabel ? `
+                    <div data-badge-row="3" data-badge-label="Xe di chuyển resort" data-badge-value="🚌 ${escapeHTML(busLabel)}">
+                        <span class="dl-label">Xe đi resort</span>
+                        <strong class="dl-gold${busLabel.length > 6 ? ' is-long' : ''}">${escapeHTML(busLabel)}</strong>
+                    </div>` : ''}
+                    <div>
+                        <span class="dl-label">Mã đại biểu</span>
+                        <strong>${escapeHTML(String(item.code || 'FAST30-XXXX').replace(/^FAST30-/, ''))}</strong>
+                    </div>
+                    <div data-badge-row="2" data-badge-label="Môn thể thao" data-badge-value="${escapeHTML(sportsList)}">
+                        <span class="dl-label">Môn thể thao</span>
+                        <strong class="dl-gold${sportsList.length > 12 ? ' is-long' : ''}">${escapeHTML(sportsList)}</strong>
                     </div>
                 </div>
-
                 ${relativesBlock}
             </div>
 
             <div class="dl-foot" data-badge-event="FLC Quảng Bình · 09–12/07/2027">
-                ${buildBadgeQrHtml(item)}
                 <div class="dl-foot-info">
                     <div><span class="dl-label">Thời gian</span><strong>09–12/07/2027</strong></div>
                     <div><span class="dl-label">Địa điểm</span><strong>FLC Quảng Bình</strong></div>
-                    <p>“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
                 </div>
+                ${buildBadgeQrHtml(item)}
             </div>
         </div>
     `;
+}
+
+// Con dấu trang trí: ai có thẻ là đã đăng ký
+function buildBadgeStampHtml() {
+    return `
+        <svg class="dl-stamp" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="dl-st-a" d="M100 100m-76 0a76 76 0 0 1 152 0"/><path id="dl-st-b" d="M100 100m-87 0a87 87 0 0 0 174 0"/></defs>
+            <circle cx="100" cy="100" r="97" fill="#FFF8E6"/><circle cx="100" cy="100" r="92" fill="none" stroke="#C6281E" stroke-width="4"/><circle cx="100" cy="100" r="66" fill="none" stroke="#C6281E" stroke-width="2"/>
+            <g fill="#C6281E" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="1"><text><textPath href="#dl-st-a" startOffset="50%">FAST 30 NĂM</textPath></text><text><textPath href="#dl-st-b" startOffset="50%">ĐẠI BIỂU</textPath></text></g>
+            <path d="M84 53l11 11 21-24" fill="none" stroke="#C6281E" stroke-width="8"/>
+            <g transform="rotate(-11 100 104)"><rect x="-8" y="76" width="216" height="56" rx="7" fill="#C6281E" stroke="#FFF8E6" stroke-width="4"/><text x="100" y="117" fill="#fff" font-size="37" font-weight="700" text-anchor="middle">ĐÃ ĐĂNG KÝ</text></g>
+        </svg>`;
 }
 
 function openDelegateCardModal(codeOrId) {
