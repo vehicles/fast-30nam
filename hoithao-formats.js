@@ -784,5 +784,5 @@ function htFocusMatch(id) {
 function htCourtPlayersHtml(list) {
     const ps = (list || []).filter(Boolean);
     if (!ps.length) return '';
-    return `<div class="flex flex-col gap-1.5 items-start">${ps.map(a => `<div class="flex items-center gap-2 min-w-0 text-left"><img src="${getDelegateAvatarSrc(a)}" ${getAvatarImgAttrs(a)} alt="" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow bg-white shrink-0"><span class="min-w-0"><span class="block text-sm font-extrabold text-fast-dark truncate">${escapeHTML(a.name)}</span>${a.role || a.code ? `<span class="block text-xs text-slate-500 font-semibold truncate">${escapeHTML(a.role || a.code)}</span>` : ''}</span></div>`).join('')}</div>`;
+    return `<div class="flex flex-col gap-1.5 items-start">${ps.map(a => `<div class="flex items-center gap-2 min-w-0 text-left"><img src="${getDelegateAvatarSrc(a)}" ${getAvatarImgAttrs(a)} alt="" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow bg-white shrink-0"><span class="min-w-0"><span class="block text-sm font-extrabold text-fast-dark leading-snug break-words">${escapeHTML(a.name)}</span>${a.role || a.code ? `<span class="block text-xs text-slate-500 font-semibold truncate">${escapeHTML(a.role || a.code)}</span>` : ''}</span></div>`).join('')}</div>`;
 }

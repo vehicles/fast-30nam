@@ -35,7 +35,7 @@
     <!-- Bảng màu BTC chọn: nạp trước CSS để áp màu đã lưu, tránh nhấp nháy -->
     <script src="theme.js?v=20261225-2"></script>
     <link rel="stylesheet" href="assets/css/f30n.css?v=20261216-1">
-    <link rel="stylesheet" href="style.css?v=20261225-2">
+    <link rel="stylesheet" href="style.css?v=20261227-3">
 
     <!-- Firebase SDK (App, App Check, Auth, Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -60,40 +60,37 @@
                     </div>
                     <div class="flex flex-col leading-tight">
                         <span class="font-display font-extrabold text-xs sm:text-sm text-fast-dark tracking-tight">FAST 30 NĂM</span>
-                        <span class="text-xs sm:text-xs font-medium text-fast-textMuted whitespace-nowrap">Quảng Bình · 09–12/07/2027</span>
+                        <span class="brand-date text-xs sm:text-xs font-medium text-fast-textMuted whitespace-nowrap">Quảng Bình · 09–12/07/2027</span>
                     </div>
                 </a>
 
                 <!-- Desktop Navigation -->
-                <nav class="hidden lg:flex items-center gap-5 text-sm font-bold text-fast-textMain">
-                    <a href="#chuong-trinh" id="nav-link-program" onclick="switchPageView('program'); return false;" class="hover:text-fast-primary transition-colors py-2">Chương trình</a>
-                    <a href="#dia-diem" id="nav-link-dia-diem" onclick="navigateToHomeSection('dia-diem'); return false;" class="hover:text-fast-primary transition-colors py-2">Địa điểm</a>
-                    <a href="#an-pham" id="nav-link-an-pham" onclick="navigateToHomeSection('an-pham'); return false;" class="hover:text-fast-primary transition-colors py-2">Ấn phẩm</a>
-                    <a href="#ve-f30n" id="nav-link-about" onclick="switchPageView('about'); return false;" class="hover:text-fast-primary transition-colors py-2">Về F30N</a>
+                <nav class="hidden lg:flex items-center gap-5 whitespace-nowrap text-sm font-bold text-fast-textMain">
                     <div id="desktop-explore-dropdown" class="relative py-2">
-                        <button type="button" id="nav-link-explore" onclick="toggleDesktopExploreMenu(event)" class="inline-flex items-center gap-1 hover:text-fast-primary transition-colors font-bold text-sm">
-                            <span>Khám phá</span>
+                        <button type="button" id="nav-link-explore" onclick="toggleDesktopExploreMenu(event)" aria-haspopup="true" aria-expanded="false" aria-controls="desktop-explore-menu" class="inline-flex items-center gap-1 hover:text-fast-primary transition-colors font-bold text-sm">
+                            <span>Sự kiện</span>
                             <i id="desktop-explore-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
                         </button>
                         <div id="desktop-explore-menu" class="hidden absolute left-0 top-full pt-1 w-52 z-50">
-                            <div class="bg-fast-card rounded-2xl shadow-xl border border-fast-border py-2 text-xs font-bold text-fast-textMain">
-                                <a href="#hoi-thao" id="nav-link-tournament" onclick="closeDesktopExploreMenu(); switchPageView('tournament'); return false;" class="block px-4 py-2.5 hover:bg-fast-body hover:text-fast-primary">🏅 Hội thao</a>
-                                <a href="#danh-sach" id="nav-link-delegates" onclick="closeDesktopExploreMenu(); switchPageView('delegates'); return false;" class="block px-4 py-2.5 hover:bg-fast-body hover:text-fast-primary">📋 Danh sách</a>
+                            <div class="bg-fast-card rounded-2xl shadow-xl border border-fast-border py-2 text-sm font-bold text-fast-textMain">
+                                <a href="#chuong-trinh" id="nav-link-program" onclick="closeDesktopExploreMenu(); switchPageView('program'); return false;" class="block px-4 py-2.5 hover:bg-fast-body hover:text-fast-primary">Chương trình</a>
+                                <a href="#dia-diem" id="nav-link-dia-diem" onclick="closeDesktopExploreMenu(); navigateToHomeSection('dia-diem'); return false;" class="block px-4 py-2.5 hover:bg-fast-body hover:text-fast-primary">Địa điểm</a>
+                                <a href="#an-pham" id="nav-link-an-pham" onclick="closeDesktopExploreMenu(); navigateToHomeSection('an-pham'); return false;" class="block px-4 py-2.5 hover:bg-fast-body hover:text-fast-primary">Ấn phẩm</a>
+                                <a href="#ve-f30n" id="nav-link-about" onclick="closeDesktopExploreMenu(); switchPageView('about'); return false;" class="block px-4 py-2.5 hover:bg-fast-body hover:text-fast-primary">Về F30N</a>
+                                <a href="#welcome-reel" onclick="closeDesktopExploreMenu(); openWelcomeReelModal(); return false;" class="block px-4 py-2.5 hover:bg-fast-body hover:text-fast-primary">Clip trình chiếu</a>
                             </div>
                         </div>
                     </div>
-                    <a href="#welcome-reel" onclick="openWelcomeReelModal(); return false;" class="inline-flex items-center gap-1.5 text-fast-primary hover:text-fast-dark transition-colors py-2" title="Clip trình chiếu (màn chờ + chào mừng)">
-                        <i data-lucide="clapperboard" class="w-4 h-4"></i>
-                    </a>
-                    <a href="#luckydraw" id="nav-link-luckydraw" onclick="switchPageView('luckydraw'); return false;" class="inline-flex items-center gap-1.5 text-fast-orange hover:text-fast-dark transition-colors py-2" title="Lucky Draw">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    </a>
+                    <a href="#hoi-thao" id="nav-link-tournament" onclick="closeDesktopExploreMenu(); switchPageView('tournament'); return false;" class="hover:text-fast-primary transition-colors py-2">Hội thao</a>
+                    <a href="#danh-sach" id="nav-link-delegates" onclick="closeDesktopExploreMenu(); switchPageView('delegates'); return false;" class="hover:text-fast-primary transition-colors py-2">Danh sách</a>
+                    <a href="#luckydraw" id="nav-link-luckydraw" onclick="closeDesktopExploreMenu(); switchPageView('luckydraw'); return false;" class="text-fast-orange hover:text-fast-dark transition-colors py-2">Lucky Draw</a>
                 </nav>
 
                 <!-- Header Actions -->
                 <div class="hidden sm:flex items-center gap-2.5 shrink-0">
                     <button type="button" onclick="openLookupModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold text-fast-dark bg-fast-lightBg/80 hover:bg-fast-lightBg border border-fast-border transition-colors" title="Tra cứu" aria-label="Tra cứu thẻ đại biểu">
                         <i data-lucide="search" class="w-4 h-4 text-fast-primary"></i>
+                        <span class="nav-lookup-txt">Tra cứu</span>
                     </button>
                     <button type="button" onclick="switchPageView('register')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold btn-fast-orange shadow-md">
                         <i data-lucide="ticket" class="w-4 h-4"></i>
@@ -116,22 +113,22 @@
         <!-- Mobile Dropdown Menu -->
         <div id="mobile-menu" class="hidden lg:hidden bg-fast-card border-t border-fast-border px-4 pt-3 pb-6 shadow-xl rounded-b-3xl">
             <nav class="flex flex-col space-y-1 text-base font-bold text-fast-textMain">
-                <a href="#chuong-trinh" onclick="closeMobileMenu(); switchPageView('program'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Chương trình chi tiết</a>
-                <a href="#dia-diem" onclick="closeMobileMenu(); navigateToHomeSection('dia-diem'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Địa điểm</a>
-                <a href="#an-pham" onclick="closeMobileMenu(); navigateToHomeSection('an-pham'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Ấn phẩm</a>
-                <a href="#ve-f30n" onclick="closeMobileMenu(); switchPageView('about'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Về F30N</a>
                 <div class="rounded-xl bg-fast-body/70 border border-fast-border/70 p-1.5 space-y-0.5">
-                    <button type="button" onclick="toggleMobileExploreSubmenu()" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-fast-dark hover:bg-white transition">
-                        <span>Khám phá</span>
+                    <button type="button" id="mobile-explore-btn" onclick="toggleMobileExploreSubmenu()" aria-expanded="false" aria-controls="mobile-explore-submenu" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-fast-dark hover:bg-white transition">
+                        <span>Sự kiện</span>
                         <i id="mobile-explore-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
                     </button>
                     <div id="mobile-explore-submenu" class="hidden pl-3 space-y-0.5 text-sm">
-                        <a href="#hoi-thao" onclick="selectExploreChildAndCollapse('tournament'); return false;" class="block px-3 py-2 rounded-xl hover:bg-white hover:text-fast-primary">🏅 Hội thao</a>
-                        <a href="#danh-sach" onclick="selectExploreChildAndCollapse('delegates'); return false;" class="block px-3 py-2 rounded-xl hover:bg-white hover:text-fast-primary">📋 Danh sách</a>
+                        <a href="#chuong-trinh" onclick="closeMobileMenu(); switchPageView('program'); return false;" class="block px-3 py-2 rounded-xl hover:bg-white hover:text-fast-primary">Chương trình</a>
+                        <a href="#dia-diem" onclick="closeMobileMenu(); navigateToHomeSection('dia-diem'); return false;" class="block px-3 py-2 rounded-xl hover:bg-white hover:text-fast-primary">Địa điểm</a>
+                        <a href="#an-pham" onclick="closeMobileMenu(); navigateToHomeSection('an-pham'); return false;" class="block px-3 py-2 rounded-xl hover:bg-white hover:text-fast-primary">Ấn phẩm</a>
+                        <a href="#ve-f30n" onclick="closeMobileMenu(); switchPageView('about'); return false;" class="block px-3 py-2 rounded-xl hover:bg-white hover:text-fast-primary">Về F30N</a>
+                        <a href="#welcome-reel" onclick="closeMobileMenu(); openWelcomeReelModal(); return false;" class="block px-3 py-2 rounded-xl hover:bg-white hover:text-fast-primary">Clip trình chiếu</a>
                     </div>
                 </div>
-                <a href="#welcome-reel" onclick="closeMobileMenu(); openWelcomeReelModal(); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-primary hover:bg-fast-body">🎬 Clip trình chiếu</a>
-                <a href="#luckydraw" onclick="closeMobileMenu(); switchPageView('luckydraw'); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-orange hover:bg-fast-body">✨ Lucky Draw</a>
+                <a href="#hoi-thao" onclick="closeMobileMenu(); switchPageView('tournament'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Hội thao</a>
+                <a href="#danh-sach" onclick="closeMobileMenu(); switchPageView('delegates'); return false;" class="px-3.5 py-2.5 rounded-xl hover:bg-fast-body hover:text-fast-primary">Danh sách</a>
+                <a href="#luckydraw" onclick="closeMobileMenu(); switchPageView('luckydraw'); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-orange hover:bg-fast-body">Lucky Draw</a>
                 <a href="#quan-tri" onclick="closeMobileMenu(); openAdminModal(); return false;" class="px-3.5 py-2.5 rounded-xl text-fast-textMuted hover:bg-fast-body">Quản trị BTC</a>
             </nav>
             <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-fast-border">
@@ -168,7 +165,7 @@
                         <div class="mb-4">
                             <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-fast-deeper/65 border border-fast-gold text-amber-200 font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow">
                                 <i data-lucide="award" class="w-4 h-4 text-fast-sun"></i>
-                                <span>KỶ NIỆM 30 NĂM THÀNH LẬP FAST · 1997 – 2027</span>
+                                <span>KỶ NIỆM 30 NĂM THÀNH LẬP FAST · <span class="whitespace-nowrap">1997 – 2027</span></span>
                             </span>
                         </div>
 
@@ -879,7 +876,7 @@
                     <div class="max-w-3xl space-y-4">
                         <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs sm:text-xs font-extrabold uppercase tracking-[0.18em]">
                             <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
-                            <span>FAST 30 năm · Quảng Bình · 09–12/07/2027</span>
+                            <span>FAST 30 năm · Quảng Bình · <span class="whitespace-nowrap">09–12/07/2027</span></span>
                         </span>
                         <h1 class="ht-hub-title font-display font-black leading-[1.15]">
                             <span class="block text-white">Đăng Ký</span>
@@ -997,7 +994,7 @@
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                     <label class="flex items-center gap-2 p-2.5 rounded-xl border border-fast-border bg-white cursor-pointer hover:border-fast-primary">
                                         <input type="checkbox" name="p-reg-sports" value="Pickleball" class="w-4 h-4 accent-fast-primary rounded">
-                                        <span class="text-sm font-medium">🏓 Pickleball</span>
+                                        <span class="text-sm font-medium"><img src="assets/pickleball.svg" alt="" class="pb-ic"> Pickleball</span>
                                     </label>
                                     <label class="flex items-center gap-2 p-2.5 rounded-xl border border-fast-border bg-white cursor-pointer hover:border-fast-primary">
                                         <input type="checkbox" name="p-reg-sports" value="Bóng đá" class="w-4 h-4 accent-fast-primary rounded">
@@ -1250,7 +1247,7 @@
                         <div class="lg:col-span-7 space-y-4">
                             <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs sm:text-xs font-extrabold uppercase tracking-[0.18em]">
                                 <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-                                <span>Hội thao nội bộ FAST 30 năm · 10–11/07/2027</span>
+                                <span>Hội thao nội bộ FAST 30 năm · <span class="whitespace-nowrap">10–11/07/2027</span></span>
                             </span>
                             <h1 class="ht-hub-title font-display font-black leading-[1.15]">
                                 <span class="block text-white">Giải Đấu Thể Thao</span>
@@ -1274,7 +1271,7 @@
                                         <div id="tourney-total-registrations" class="ht-hub-big">0</div>
                                         <div class="text-xs sm:text-sm text-teal-100 font-semibold">lượt đăng ký thi đấu</div>
                                     </div>
-                                    <div class="text-4xl sm:text-5xl leading-none" aria-hidden="true">🏓⚽🏸</div>
+                                    <div class="text-4xl sm:text-5xl leading-none" aria-hidden="true"><img src="assets/pickleball.svg" alt="" class="pb-ic">⚽🏸</div>
                                 </div>
                                 <div class="space-y-2.5 mt-5">
                                     <div class="ht-br" style="--c:var(--th-2dd4bf,#2DD4BF)"><span class="n">FHN</span><span class="bar"><i id="tourney-bar-fhn"></i></span><b id="tourney-count-fhn">0</b></div>
@@ -1324,7 +1321,7 @@
                                 <span class="block ht-hub-gold">FASTer 3 Miền</span>
                             </h1>
                             <p class="text-sm sm:text-lg text-teal-50/90 max-w-2xl leading-relaxed">
-                                Danh sách cán bộ nhân viên nội bộ FAST tham dự sự kiện Kỷ niệm 30 năm tại FLC Quảng Bình (09–12/07/2027).
+                                Danh sách cán bộ nhân viên nội bộ FAST tham dự sự kiện Kỷ niệm 30 năm tại FLC Quảng Bình <span class="whitespace-nowrap">(09–12/07/2027)</span>.
                             </p>
                             <div class="on-dark flex flex-wrap gap-3 pt-1">
                                 <button type="button" onclick="openLookupModal()" class="btn btn-secondary"><i data-lucide="search" class="w-4 h-4"></i> Tra cứu mã / thẻ</button>
@@ -1506,7 +1503,7 @@
                             <span id="st-breadcrumb-sport" class="text-fast-sun font-bold">Pickleball</span>
                         </div>
                         <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-bold flex-wrap">
-                            <button type="button" onclick="openSportTournamentPage('Pickleball')" id="st-switch-Pickleball" class="px-3 py-1.5 rounded-xl bg-fast-sun text-fast-ink font-extrabold transition">🏓 Pickleball</button>
+                            <button type="button" onclick="openSportTournamentPage('Pickleball')" id="st-switch-Pickleball" class="px-3 py-1.5 rounded-xl bg-fast-sun text-fast-ink font-extrabold transition"><img src="assets/pickleball.svg" alt="" class="pb-ic"> Pickleball</button>
                             <button type="button" onclick="openSportTournamentPage('Bóng đá')" id="st-switch-Bóng đá" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">⚽ Bóng đá</button>
                             <button type="button" onclick="openSportTournamentPage('Cầu lông')" id="st-switch-Cầu lông" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">🏸 Cầu lông</button>
                         </div>
@@ -1515,7 +1512,7 @@
                     <div class="grid lg:grid-cols-12 gap-6 items-center">
                         <div class="lg:col-span-8 space-y-2.5">
                             <span id="st-hero-eyebrow" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-fast-sun/60 text-fast-sun text-xs sm:text-xs font-extrabold uppercase tracking-[0.18em]">
-                                🏓 F30N · PICKLEBALL CUP · FAST 30TH ANNIVERSARY
+                                <img src="assets/pickleball.svg" alt="" class="pb-ic"><span>F30N · PICKLEBALL CUP · FAST 30TH ANNIVERSARY</span>
                             </span>
                             <h1 id="st-hero-title" class="ht-hub-title font-display font-black text-white leading-[1.15]">
                                 Giải Đấu Pickleball F30N
@@ -1550,7 +1547,7 @@
                                         <div id="st-total-athletes" class="ht-hub-big">0</div>
                                         <div class="text-xs sm:text-sm text-teal-100 font-semibold">vận động viên 3 đội</div>
                                     </div>
-                                    <div id="st-hero-icon" class="text-5xl sm:text-6xl leading-none" aria-hidden="true">🏓</div>
+                                    <div id="st-hero-icon" class="text-5xl sm:text-6xl leading-none" aria-hidden="true"><img src="assets/pickleball.svg" alt="" class="pb-ic"></div>
                                 </div>
                                 <div class="space-y-2.5 mt-5">
                                     <div class="ht-br" style="--c:var(--th-2dd4bf,#2DD4BF)"><span class="n">Đội FHN</span><span class="bar"><i data-bar-for="st-count-FHN"></i></span><b id="st-count-FHN">0</b></div>
@@ -2136,17 +2133,17 @@
                         </p>
                         <p class="flex items-start gap-2">
                             <i data-lucide="phone" class="w-4 h-4 text-fast-sun shrink-0 mt-0.5"></i>
-                            <span>Tổng đài: (024) 7108-8288/ 8888-8288</span>
+                            <span>Tổng đài: <span class="whitespace-nowrap">(024) 7108-8288</span> / <span class="whitespace-nowrap">8888-8288</span></span>
                         </p>
                         <p class="text-white/85 pl-6 font-semibold">Hỗ trợ ngoài giờ (8h-21h30)</p>
-                        <p class="text-white/85 pl-6">FAO, HĐĐT: (024) 7108-8288/ 8888-8288 (line 4)</p>
+                        <p class="text-white/85 pl-6">FAO, HĐĐT: <span class="whitespace-nowrap">(024) 7108-8288</span> / <span class="whitespace-nowrap">8888-8288</span> (line 4)</p>
                         <p class="flex items-center gap-2">
                             <i data-lucide="phone" class="w-4 h-4 text-fast-sun shrink-0"></i>
-                            <span>Phần mềm khác: <a href="tel:0981195590" class="hover:text-fast-sun">098-119-5590</a></span>
+                            <span>Phần mềm khác: <a href="tel:0981195590" class="whitespace-nowrap hover:text-fast-sun">098-119-5590</a></span>
                         </p>
                         <p class="flex items-center gap-2">
                             <i data-lucide="phone" class="w-4 h-4 text-fast-sun shrink-0"></i>
-                            <span>Góp ý, phản ánh: <a href="tel:0903400131" class="hover:text-fast-sun">090-340-0131</a></span>
+                            <span>Góp ý, phản ánh: <a href="tel:0903400131" class="whitespace-nowrap hover:text-fast-sun">090-340-0131</a></span>
                         </p>
                     </div>
 
@@ -2162,11 +2159,11 @@
                         </p>
                         <p class="flex items-center gap-2">
                             <i data-lucide="phone" class="w-4 h-4 text-fast-sun shrink-0"></i>
-                            <span>Tổng đài: <a href="tel:02871088788" class="hover:text-fast-sun">(028) 7108-8788</a></span>
+                            <span>Tổng đài: <a href="tel:02871088788" class="whitespace-nowrap hover:text-fast-sun">(028) 7108-8788</a></span>
                         </p>
                         <p class="flex items-start gap-2">
                             <i data-lucide="phone" class="w-4 h-4 text-fast-sun shrink-0 mt-0.5"></i>
-                            <span>Tổng đài CSKH (hỗ trợ ngoài giờ): <a href="tel:19006811" class="hover:text-fast-sun">1900-6811</a> (8h-22h)</span>
+                            <span>Tổng đài CSKH (hỗ trợ ngoài giờ): <a href="tel:19006811" class="whitespace-nowrap hover:text-fast-sun">1900-6811</a> (8h-22h)</span>
                         </p>
                     </div>
 
@@ -2182,11 +2179,11 @@
                         </p>
                         <p class="flex items-center gap-2">
                             <i data-lucide="phone" class="w-4 h-4 text-fast-sun shrink-0"></i>
-                            <span>Tổng đài: <a href="tel:02363810532" class="hover:text-fast-sun">(0236) 381-0532</a></span>
+                            <span>Tổng đài: <a href="tel:02363810532" class="whitespace-nowrap hover:text-fast-sun">(0236) 381-0532</a></span>
                         </p>
                         <p class="flex items-center gap-2">
                             <i data-lucide="phone" class="w-4 h-4 text-fast-sun shrink-0"></i>
-                            <span>Hỗ trợ ngoài giờ: <a href="tel:0905888462" class="hover:text-fast-sun">090-588-8462</a> (8h-22h)</span>
+                            <span>Hỗ trợ ngoài giờ: <a href="tel:0905888462" class="whitespace-nowrap hover:text-fast-sun">090-588-8462</a> (8h-22h)</span>
                         </p>
                     </div>
 
@@ -2461,7 +2458,7 @@
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             <label class="flex items-center gap-2 p-2 rounded-xl border border-fast-border bg-white cursor-pointer hover:border-fast-primary">
                                 <input type="checkbox" name="edit-sports" value="Pickleball" class="w-4 h-4 accent-fast-primary rounded">
-                                <span class="text-xs font-medium">🏓 Pickleball</span>
+                                <span class="text-xs font-medium"><img src="assets/pickleball.svg" alt="" class="pb-ic"> Pickleball</span>
                             </label>
                             <label class="flex items-center gap-2 p-2 rounded-xl border border-fast-border bg-white cursor-pointer hover:border-fast-primary">
                                 <input type="checkbox" name="edit-sports" value="Bóng đá" class="w-4 h-4 accent-fast-primary rounded">
@@ -2714,8 +2711,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
     <script src="fx.js?v=20261216-1"></script>
     <script src="f30-stage.js?v=20261216-1"></script>
-    <script src="hoithao-formats.js?v=20261216-1"></script>
-    <script src="app-fixed.js?v=20261225-2"></script>
+    <script src="hoithao-formats.js?v=20261227-2"></script>
+    <script src="app-fixed.js?v=20261227-3"></script>
     <script src="zns-admin.js?v=20261221-1"></script>
     <script src="zalo-groups.js?v=20261227-1"></script>
     <script src="extras.js?v=20261225-1"></script>
