@@ -50,6 +50,8 @@ Mở web, bấm nút chat, hỏi "Lễ khai mạc mấy giờ?". Nếu báo "Tr�
 | Đổi mô hình Claude (đang dùng `claude-haiku-5-5`; mạnh hơn: `claude-sonnet-5-5`, `claude-opus-5-5`) | `CLAUDE_MODEL` trong `functions/index.js`, rồi deploy lại |
 | Hạn mức: 30 câu/người/ngày, 3.000 câu/ngày toàn hệ thống | `DAILY_LIMIT`, `GLOBAL_DAILY_LIMIT` trong `functions/index.js` |
 | Thêm thông tin đã chốt (hạn đăng ký, thể lệ…) | Sửa `functions/knowledge-extra.md`, deploy lại |
+| Thời tiết theo mùa, du lịch Quảng Bình | Sửa `functions/knowledge-travel.md`, deploy lại |
+| Chủ đề được trả lời (F30N, chào hỏi, thời tiết và du lịch Quảng Bình; chủ đề khác từ chối) | Các gạch đầu dòng cuối của `SYSTEM_PROMPT` trong `functions/index.js`, rồi deploy lại |
 | Chương trình, Cẩm nang, Địa điểm, BCĐ thay đổi trên web | Chỉ cần deploy lại (dữ liệu nền tự sinh lại từ `index.html`) |
 | Đổi key | `firebase functions:secrets:set ANTHROPIC_API_KEY` rồi `firebase deploy --only functions`; xóa key cũ trên platform.claude.com |
 | Chuyển sang project bản thật | Đổi `.firebaserc`, `CHAT_ENDPOINT` (chat-widget.js), `connect-src` (index.html, source-fixed.html); làm lại mục 2–3 trên project mới |

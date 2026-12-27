@@ -106,6 +106,12 @@ function call(body, ip = '1.2.3.4') {
     assert.strictEqual(lastBody.system[0].cache_control.type, 'ephemeral');
     assert.match(lastBody.system[0].text, /Hoàng Minh Quang/);
     assert.match(lastBody.system[0].text, /Gala Dinner/);
+    // Chủ đề mở thêm: chào hỏi, thời tiết, du lịch Quảng Bình; chủ đề khác vẫn từ chối
+    assert.match(lastBody.system[0].text, /Chào hỏi, cảm ơn/);
+    assert.match(lastBody.system[0].text, /không xem được thời tiết hiện tại/);
+    assert.match(lastBody.system[0].text, /Đồi cát Quang Phú/);
+    assert.match(lastBody.system[0].text, /Mọi chủ đề khác/);
+    assert.ok(!/<!--|vnexpress/.test(lastBody.system[0].text)); // ghi chú nội bộ không gửi sang Claude
     assert.strictEqual(lastHeaders.authorization, 'Bearer test-key'); // SDK 1.x gửi key qua Authorization
 
     // Từ chối an toàn
