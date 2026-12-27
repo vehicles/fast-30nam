@@ -128,8 +128,9 @@ const auth = firebase.auth();
 
 // Tối ưu cho quy mô 500-600 người trên Firebase Spark (Free) không dùng Storage
 const MAX_AVATAR_RAW_BYTES = 5 * 1024 * 1024;  // File ảnh gốc tối đa 5MB
-const AVATAR_TARGET_SIZE = 240;                // Nén vuông 240x240px để nhẹ dung lượng & băng thông
-const AVATAR_TARGET_QUALITY = 0.68;            // Chất lượng nén ~12-20KB/ảnh
+const AVATAR_TARGET_SIZE = 480;                // Nén vuông tối đa 480x480px cho thẻ đại biểu tràn khung (ảnh cũ 240px vẫn dùng được)
+const AVATAR_TARGET_QUALITY = 0.68;            // Chất lượng nén ban đầu
+const AVATAR_BUDGET_CHARS = 60000;             // Mức mong muốn ~45KB/ảnh để đỡ tốn băng thông Firebase
 const MAX_AVATAR_DATAURL_CHARS = 120000;       // Giới hạn an toàn ~88KB sau nén
 const ENABLE_DEV_TOOLS = false;                // Tắt nút Tạo mẫu & Xóa toàn bộ khi chạy thật
 // Mã đăng ký: FAST30- + 6 ký tự ngẫu nhiên (crypto), bỏ ký tự dễ nhầm 0/O, 1/I/L
@@ -717,6 +718,7 @@ db.ref('delegates').on('value', (snapshot) => {
         allDelegatesData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
     markInitialDelegatesLoaded();
+    pruneAvatarDisk();
 
     updateDelegatesUI();
     syncHonorAdminControls();
@@ -1614,17 +1616,26 @@ function compressAvatarToSquareDataUrl(file, maxSize = AVATAR_TARGET_SIZE, quali
                 const sx = Math.floor((img.width - side) / 2);
                 const sy = Math.floor((img.height - side) / 2);
 
-                const canvas = document.createElement('canvas');
-                canvas.width = maxSize;
-                canvas.height = maxSize;
-                const ctx = canvas.getContext('2d');
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'high';
-                ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+                // Không phóng to ảnh nhỏ hơn maxSize
+                const render = (size, q) => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                    // WebP nhẹ hơn JPEG; trình duyệt không xuất được WebP (Safari) trả về PNG -> dùng JPEG
+                    const webp = canvas.toDataURL('image/webp', q);
+                    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', q);
+                };
+                const target = Math.max(1, Math.min(maxSize, side));
 
-                let compressed = canvas.toDataURL('image/jpeg', quality);
-                if (compressed.length > MAX_AVATAR_DATAURL_CHARS) {
-                    compressed = canvas.toDataURL('image/jpeg', 0.52);
+                // Ảnh nhiều chi tiết: giảm dần chất lượng rồi tới kích thước cho vừa mức mong muốn
+                let compressed = '';
+                for (const [size, q] of [[target, quality], [target, 0.52], [Math.min(target, 360), 0.6], [Math.min(target, 240), 0.68], [Math.min(target, 240), 0.52]]) {
+                    compressed = render(size, q);
+                    if (compressed.length <= AVATAR_BUDGET_CHARS) break;
                 }
                 if (compressed.length > MAX_AVATAR_DATAURL_CHARS) {
                     reject(new Error("Ảnh sau nén vẫn vượt ngưỡng dung lượng cho phép. Vui lòng chọn ảnh khác."));
@@ -1766,6 +1777,74 @@ function getAvatarImgAttrs(item) {
     return `loading="lazy" decoding="async" data-avatar-key="${escapeHTML(key)}" data-has-avatar="${needLazy ? '1' : '0'}"`;
 }
 
+// ----- Lưu ảnh đại diện trên máy người xem (IndexedDB) để lần mở trang sau không tải lại từ Firebase -----
+// Phiên bản ảnh = updatedAt (hoặc createdAt) của đại biểu: sửa thông tin/đổi ảnh thì tự tải lại.
+// Mọi lỗi (chế độ ẩn danh, hết chỗ, trình duyệt cũ) đều bỏ qua và tải từ Firebase như trước.
+const AVATAR_DISK_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
+const AVATAR_DISK_SETTLE_MS = 60 * 1000;   // vừa sửa xong: ảnh có thể chưa ghi kịp, chưa lưu xuống máy
+const AVATAR_DISK_TIMEOUT_MS = 1500;       // IndexedDB bị treo thì không chờ
+let avatarDiskPromise = null;
+
+function openAvatarDisk() {
+    if (!avatarDiskPromise) {
+        avatarDiskPromise = new Promise(resolve => {
+            try {
+                const req = indexedDB.open('f30n-avatars', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('avatars');
+                req.onsuccess = () => {
+                    req.result.onversionchange = () => req.result.close();
+                    resolve(req.result);
+                };
+                req.onerror = req.onblocked = () => resolve(null);
+            } catch (_) { resolve(null); }
+        });
+    }
+    return avatarDiskPromise;
+}
+
+function getAvatarVersion(key) {
+    const d = allDelegatesData.find(x => (x.firebaseKey || x.id) === key);
+    return Number(d?.updatedAt || d?.createdAt) || 0;
+}
+
+function readAvatarDisk(key, version) {
+    if (!version) return Promise.resolve(null);
+    const read = openAvatarDisk().then(disk => disk && new Promise(resolve => {
+        const req = disk.transaction('avatars').objectStore('avatars').get(key);
+        req.onsuccess = () => {
+            const row = req.result;
+            const ok = row && row.version === version && Date.now() - row.savedAt < AVATAR_DISK_MAX_AGE_MS && isSafeAvatarDataUrl(row.url);
+            resolve(ok ? row.url : null);
+        };
+        req.onerror = () => resolve(null);
+    })).catch(() => null);
+    return Promise.race([read, new Promise(resolve => setTimeout(resolve, AVATAR_DISK_TIMEOUT_MS, null))]);
+}
+
+function writeAvatarDisk(key, version, url) {
+    if (!version || !url || Date.now() - version < AVATAR_DISK_SETTLE_MS) return;
+    openAvatarDisk().then(disk => {
+        disk?.transaction('avatars', 'readwrite').objectStore('avatars').put({ version, url, savedAt: Date.now() }, key);
+    }).catch(() => {});
+}
+
+// Xóa khỏi máy ảnh của đại biểu đã bị xóa hoặc đã gỡ ảnh
+function pruneAvatarDisk() {
+    if (!allDelegatesData.length) return;
+    const keep = new Set(allDelegatesData.filter(d => d.hasAvatar).map(d => d.firebaseKey || d.id));
+    openAvatarDisk().then(disk => {
+        if (!disk) return;
+        const store = disk.transaction('avatars', 'readwrite').objectStore('avatars');
+        const req = store.getAllKeys();
+        req.onsuccess = () => req.result.forEach(k => { if (!keep.has(k)) store.delete(k); });
+    }).catch(() => {});
+}
+
+// Tải sẵn đúng 1 ảnh của slide kế tiếp để chuyển slide không bị nháy
+function preloadSlideAvatar(item) {
+    if (item && delegateHasRemoteAvatar(item)) loadAvatarByKey(getDelegateAvatarKey(item));
+}
+
 function loadAvatarByKey(key) {
     const cleanKey = String(key || '').trim();
     if (!cleanKey) return Promise.resolve(null);
@@ -1776,10 +1855,14 @@ function loadAvatarByKey(key) {
         return avatarPendingFetches.get(cleanKey);
     }
 
-    // Ảnh chưa có trong cache -> cần kết nối (khách xem có thể đang ngắt kết nối để tiết kiệm)
-    const req = withDbOnline(() => db.ref('avatars/' + cleanKey).once('value'))
-        .then((snap) => {
-            const raw = snap.val();
+    // Ảnh chưa có trong bộ nhớ -> đọc bản lưu trên máy, không có mới cần kết nối (khách xem có thể đang ngắt kết nối để tiết kiệm)
+    const version = getAvatarVersion(cleanKey);
+    const req = readAvatarDisk(cleanKey, version)
+        .then(saved => saved || withDbOnline(() => db.ref('avatars/' + cleanKey).once('value')).then(snap => {
+            writeAvatarDisk(cleanKey, version, isSafeAvatarDataUrl(snap.val()) ? snap.val() : null);
+            return snap.val();
+        }))
+        .then((raw) => {
             const safeUrl = isSafeAvatarDataUrl(raw) ? raw : null;
             avatarCache.set(cleanKey, safeUrl);
             if (safeUrl) {
@@ -1864,84 +1947,78 @@ function buildDelegateBadgeCardHtml(item) {
         `
         : '';
 
-    const busRowHtml = busLabel
-        ? `
-            <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
-                <span class="text-teal-100/80 shrink-0">Xe di chuyển resort</span>
-                <strong class="text-fast-sun text-right">🚌 ${escapeHTML(busLabel)}</strong>
-            </div>
-        `
-        : '';
+    const roleText = item.role || item.group || 'CBNV FAST';
 
+    // extras.js (tải thẻ PNG) đọc dữ liệu qua các thuộc tính data-badge-*: đổi giao diện thì giữ nguyên các thuộc tính này
+    // Tên gọi (chữ cuối) phóng to, họ và đệm ở dòng trên
+    const nameWords = String(item.name || '').trim().split(/\s+/).filter(Boolean);
+    const givenName = nameWords.pop() || 'FASTer';
+    const familyName = nameWords.join(' ');
     return `
-        <div class="relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
-             style="background: radial-gradient(circle at 90% 12%, rgba(var(--thr-fde047,253,224,71), 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(var(--thr-ff6b35,255,107,53), 0.22), transparent 45%), linear-gradient(145deg, var(--th-003e41,#003E41) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
-
+        <div class="dl-card">
             <span hidden data-badge-marker="${escapeHTML(item.code || '')}"></span>
-            <div class="px-4 sm:px-8 py-3 sm:py-3.5 bg-fast-ink/80 border-b border-fast-gold/35 flex items-center justify-between gap-2 pr-12 sm:pr-14">
-                <div class="flex items-center gap-2 min-w-0">
-                    ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-fast-sun truncate">
-                        FAST 30 NĂM<br>1997–2027
-                    </span>
-                </div>
-                <span class="px-3 py-1 rounded-full bg-fast-orange text-white font-mono text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">
-                    ${escapeHTML(item.code || 'FAST30-XXXX')}
-                </span>
+            <div class="dl-photo"><img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}"></div>
+            <div class="dl-top">
+                ${buildFast30CardLogoHtml()}
+                <p class="dl-top-title">FAST 30 NĂM · 1997–2027</p>
             </div>
 
-            <div class="p-5 sm:p-8 space-y-5">
-                <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
-                    <div class="relative shrink-0">
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1.5 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-xl">
-                            <img src="${avatarSrc}" ${getAvatarImgAttrs(item)} alt="${escapeHTML(item.name || 'CBNV')}" class="w-full h-full object-cover rounded-2xl bg-white">
-                        </div>
+            <div class="dl-body">
+                <span class="dl-branch"><span data-badge-field="branch">CHI NHÁNH ${escapeHTML(branch)}</span></span>
+                <h4 class="dl-name" aria-label="${escapeHTML(item.name || '')}">
+                    ${familyName ? `<span class="dl-family${familyName.length > 16 ? ' is-long' : ''}">${escapeHTML(familyName)}</span> ` : ''}<span class="dl-given${givenName.length > 6 ? ' is-long' : ''}">${escapeHTML(givenName)}</span>
+                </h4>
+                <p class="dl-role" data-badge-field="role">${escapeHTML(roleText)}</p>
+                ${buildBadgeStampHtml()}
+
+                <div class="dl-stats">
+                    ${busLabel ? `
+                    <div data-badge-row="3" data-badge-label="Xe di chuyển resort" data-badge-value="🚌 ${escapeHTML(busLabel)}">
+                        <span class="dl-label">Xe đi resort</span>
+                        <strong class="dl-gold${busLabel.length > 6 ? ' is-long' : ''}">${escapeHTML(busLabel)}</strong>
+                    </div>` : ''}
+                    <div>
+                        <span class="dl-label">Mã đại biểu</span>
+                        <strong>${escapeHTML(String(item.code || 'FAST30-XXXX').replace(/^FAST30-/, ''))}</strong>
                     </div>
-
-                    <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-1.5">
-                        <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-fast-sun/40 text-xs font-extrabold uppercase tracking-wider text-fast-sun">
-                            CHI NHÁNH ${escapeHTML(branch)}
-                        </span>
-
-                        <div class="flex items-center justify-center sm:justify-between gap-2.5 flex-wrap">
-                            <h4 class="font-display font-extrabold text-2xl sm:text-3xl text-white leading-snug break-words">
-                                ${escapeHTML(item.name || '')}
-                            </h4>
-                        </div>
-
-                        <p class="text-sm text-teal-100 font-semibold">
-                            ${escapeHTML(item.role || item.group || 'CBNV FAST')}
-                        </p>
-                        <p class="text-xs sm:text-sm text-amber-200/95 font-medium">
-                            FLC Quảng Bình · 09–12/07/2027
-                        </p>
+                    <div data-badge-row="2" data-badge-label="Môn thể thao" data-badge-value="${escapeHTML(sportsList)}">
+                        <span class="dl-label">Môn thể thao</span>
+                        <strong class="dl-gold${sportsList.length > 12 ? ' is-long' : ''}">${escapeHTML(sportsList)}</strong>
                     </div>
                 </div>
-
-                <div class="grid grid-cols-1 gap-2.5 pt-4 border-t border-white/15 text-xs sm:text-sm">
-                    <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
-                        <span class="text-teal-100/80 shrink-0">Chương trình</span>
-                        <strong class="text-white text-right">${escapeHTML(item.activity || '—')}</strong>
-                    </div>
-                    <div class="px-4 py-3 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-between gap-3">
-                        <span class="text-teal-100/80 shrink-0">Môn thể thao</span>
-                        <strong class="text-fast-sun text-right">${escapeHTML(sportsList)}</strong>
-                    </div>
-                    ${busRowHtml}
-                </div>
-
                 ${relativesBlock}
+            </div>
 
-                <div class="pt-4 border-t border-white/15 flex items-center gap-4">
-                    ${buildBadgeQrHtml(item)}
-                    <div class="flex-1 min-w-0 space-y-2 text-left">
-                        <p class="text-xs sm:text-sm text-amber-100/95 italic">“Am hiểu nghiệp vụ, Tận tâm đồng hành”</p>
-                        ${item.code ? '<p class="text-xs sm:text-xs text-teal-100/80">Quét mã QR để mở thẻ trên điện thoại</p>' : ''}
-                    </div>
+            <div class="dl-foot" data-badge-event="FLC Quảng Bình · 09–12/07/2027">
+                <div class="dl-foot-info">
+                    <div><span class="dl-label">Thời gian</span><strong>09–12/07/2027</strong></div>
+                    <div><span class="dl-label">Địa điểm</span><strong>FLC Quảng Bình</strong></div>
                 </div>
+                ${buildBadgeQrHtml(item)}
             </div>
         </div>
     `;
+}
+
+// Tên trên slide: họ và đệm màu trắng, tên gọi màu vàng cỡ lớn, chữ chạy vào lần lượt
+function buildSlideNameHtml(rawName, animate = true) {
+    const words = String(rawName || '').trim().split(/\s+/).filter(Boolean);
+    const given = words.pop() || 'FASTer';
+    const family = words.join(' ');
+    const html = (t, delay) => animate ? F30Fx.lettersHtml(t.toUpperCase(), escapeHTML, delay, 32) : escapeHTML(t.toUpperCase());
+    return `${family ? `<span class="sl-family">${html(family, 250)}</span> ` : ''}<span class="sl-given">${html(given, 250 + family.length * 32)}</span>`;
+}
+
+// Con dấu trang trí: ai có thẻ là đã đăng ký
+function buildBadgeStampHtml() {
+    return `
+        <svg class="dl-stamp" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="dl-st-a" d="M100 100m-76 0a76 76 0 0 1 152 0"/><path id="dl-st-b" d="M100 100m-87 0a87 87 0 0 0 174 0"/></defs>
+            <circle cx="100" cy="100" r="97" fill="#FFF8E6"/><circle cx="100" cy="100" r="92" fill="none" stroke="#C6281E" stroke-width="4"/><circle cx="100" cy="100" r="66" fill="none" stroke="#C6281E" stroke-width="2"/>
+            <g fill="#C6281E" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="1"><text><textPath href="#dl-st-a" startOffset="50%">FAST 30 NĂM</textPath></text><text><textPath href="#dl-st-b" startOffset="50%">ĐẠI BIỂU</textPath></text></g>
+            <path d="M84 53l11 11 21-24" fill="none" stroke="#C6281E" stroke-width="8"/>
+            <g transform="rotate(-11 100 104)"><rect x="-8" y="76" width="216" height="56" rx="7" fill="#C6281E" stroke="#FFF8E6" stroke-width="4"/><text x="100" y="117" fill="#fff" font-size="37" font-weight="700" text-anchor="middle">ĐÃ ĐĂNG KÝ</text></g>
+        </svg>`;
 }
 
 function openDelegateCardModal(codeOrId) {
@@ -4106,6 +4183,41 @@ const REEL_BRANCH_META = {
     FDN: { title: 'Đoàn Đà Nẵng', city: 'FAST Đà Nẵng' },
     FSG: { title: 'Đoàn Sài Gòn', city: 'FAST TP. Hồ Chí Minh' }
 };
+// Ảnh tập thể làm nền slide bìa và slide mở đầu từng đoàn (file tĩnh, không tốn băng thông Firebase).
+// TẠM DÙNG ảnh các khối có sẵn, chưa phải ảnh đúng đoàn: có ảnh thật thì chỉ cần đổi src ở đây.
+// crop: giữ lại bao nhiêu phần chiều cao ảnh tính từ trên xuống (cắt bớt nền gạch phía dưới chân)
+const REEL_PHOTOS = {
+    cover: { src: 'assets/bh2.webp', crop: 0.9 },
+    FHN: { src: 'assets/kinh-doanh-1.webp', crop: 0.98 },
+    FDN: { src: 'assets/bh1.webp', crop: 0.9 },
+    FSG: { src: 'assets/tv3.webp', crop: 0.92 }
+};
+
+function getReelPhoto(slide) {
+    if (!slide) return null;
+    return (slide.__cover ? REEL_PHOTOS.cover : (slide.__intro ? REEL_PHOTOS[slide.branch] : null)) || null;
+}
+
+function updateReelPhoto(slide) {
+    const layer = document.getElementById('reel-photo');
+    const img = layer?.querySelector('img');
+    if (!img) return;
+    const photo = getReelPhoto(slide);
+    document.getElementById('welcome-reel-slide')?.classList.toggle('has-photo', Boolean(photo));
+    if (!photo) { layer.classList.remove('is-on'); return; }
+    const show = () => {
+        img.parentElement.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight * photo.crop}`;
+        layer.classList.add('is-on');
+    };
+    if (img.getAttribute('src') === photo.src) {
+        if (img.complete && img.naturalWidth) show();
+        return;
+    }
+    layer.classList.remove('is-on');
+    img.onload = show; // ảnh lỗi thì giữ nền sân khấu như cũ
+    img.src = photo.src;
+}
+
 let reelFx = null;
 let reelRenderedKey = '';
 
@@ -4132,7 +4244,7 @@ function buildReelIntroSlideHtml(intro) {
             <span class="inline-block px-4 py-1 rounded-full bg-white/10 border border-fast-sun/50 text-fast-sun text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em]">
                 Chào mừng
             </span>
-            <h2 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-none f30-shine drop-shadow-[0_6px_30px_rgba(253,224,71,0.25)]">
+            <h2 class="reel-intro-title font-display font-black text-5xl sm:text-7xl lg:text-8xl leading-none f30-shine drop-shadow-[0_6px_30px_rgba(253,224,71,0.25)]">
                 ${F30Fx.lettersHtml(meta.title.toUpperCase(), escapeHTML, 100, 45)}
             </h2>
             <p class="text-base sm:text-2xl text-teal-100 font-semibold">${escapeHTML(meta.city)}</p>
@@ -4172,6 +4284,7 @@ function renderCurrentReelSlide(restartTimer = true) {
                 <p class="text-sm text-white/80">Hãy đăng ký hoặc chọn chi nhánh khác để chạy clip chào mừng.</p>
             </div>
         `;
+        updateReelPhoto(null);
         stopReelTimers();
         return;
     }
@@ -4192,6 +4305,10 @@ function renderCurrentReelSlide(restartTimer = true) {
     const slideKey = person.__cover ? 'cover' : (person.__intro ? `intro-${person.branch}` : (person.firebaseKey || person.id));
     if (!restartTimer && slideKey === reelRenderedKey) return;
     reelRenderedKey = slideKey;
+
+    updateReelPhoto(person);
+    const nextPhoto = getReelPhoto(reelList[(reelIndex + 1) % reelList.length]);
+    if (nextPhoto) new Image().src = nextPhoto.src;
 
     // Slide bìa: màn chờ có đồng hồ đếm ngược
     if (person.__cover) {
@@ -4217,27 +4334,23 @@ function renderCurrentReelSlide(restartTimer = true) {
 
     slideEl.innerHTML = `
         <div class="f30-enter flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-8 md:gap-12 max-h-full">
-            <div class="relative shrink-0 flex items-center justify-center f30-float">
-                <div class="pointer-events-none absolute -inset-6 sm:-inset-9 rounded-full blur-2xl opacity-90 animate-pulse"
-                     style="background: radial-gradient(circle, rgba(var(--thr-fde047,253,224,71), 0.58) 0%, rgba(var(--thr-00b5bc,0,181,188), 0.30) 48%, rgba(var(--thr-ff6b35,255,107,53), 0.16) 70%, transparent 82%);"></div>
-                <div class="pointer-events-none absolute -inset-2.5 sm:-inset-3.5 rounded-3xl sm:rounded-3xl border border-fast-sun/50 shadow-[0_0_40px_rgba(253,224,71,0.38)]"></div>
-                <div class="relative z-10 w-44 h-44 sm:w-64 sm:h-64 lg:w-80 lg:h-80 rounded-3xl sm:rounded-3xl p-1.5 sm:p-2 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-[0_18px_48px_rgba(0,0,0,0.6)]">
-                    <div class="w-full h-full overflow-hidden rounded-2xl sm:rounded-3xl bg-white">
-                        <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="w-full h-full object-cover f30-ken">
+            <div class="relative shrink-0 f30-float">
+                <div class="pointer-events-none absolute -inset-6 sm:-inset-9 rounded-full blur-2xl opacity-80"
+                     style="background: radial-gradient(circle, rgba(var(--thr-fde047,253,224,71), 0.45) 0%, rgba(var(--thr-00b5bc,0,181,188), 0.28) 52%, transparent 82%);"></div>
+                <div class="sl-frame">
+                    <div class="sl-photo">
+                        <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || '')}" class="f30-ken">
                     </div>
+                    <span class="sl-branch"><span>CHI NHÁNH ${escapeHTML(branch)}</span></span>
+                    <div class="sl-foot">${escapeHTML(person.code || 'FAST30-XXXX')}</div>
                 </div>
-                <span class="z-20 absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-fast-ink border border-fast-sun text-fast-sun font-mono text-xs sm:text-sm font-extrabold shadow-lg whitespace-nowrap">
-                    ${escapeHTML(person.code || 'FAST30-XXXX')}
-                </span>
             </div>
 
             <div class="relative z-10 text-center md:text-left max-w-2xl space-y-1.5 sm:space-y-3 pt-2 md:pt-0">
                 <span class="inline-block px-3 sm:px-4 py-0.5 sm:py-1 rounded-full bg-white/15 border border-fast-sun/50 text-fast-sun text-xs sm:text-xs font-extrabold uppercase tracking-wider">
-                    CHÀO MỪNG FASTer · CHI NHÁNH ${escapeHTML(branch)}
+                    CHÀO MỪNG FASTer
                 </span>
-                <h2 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-6xl text-white leading-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
-                    ${F30Fx.lettersHtml(person.name || '', escapeHTML, 250, 32)}
-                </h2>
+                <h2 class="sl-name sl-name-lg" aria-label="${escapeHTML(person.name || '')}">${buildSlideNameHtml(person.name)}</h2>
                 <p class="text-xs sm:text-lg text-teal-100 font-medium truncate">
                     ${escapeHTML(person.role || person.group || 'CBNV FAST')}
                 </p>
@@ -4250,6 +4363,7 @@ function renderCurrentReelSlide(restartTimer = true) {
     `;
 
     if (delegateHasRemoteAvatar(person)) loadAvatarByKey(getDelegateAvatarKey(person));
+    if (reelPlaying) preloadSlideAvatar(reelList[(reelIndex + 1) % reelList.length]);
     if (restartTimer && reelPlaying) {
         startReelCycle();
     }
@@ -4847,16 +4961,16 @@ function renderLuckyDrawRollingFrame(person, prizeName, slotText, phase) {
         slot.innerHTML = `
             <div id="ld-roll-frame" class="relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_20px_55px_rgba(0,40,42,0.45)] text-white text-center"
                  style="background: radial-gradient(circle at 50% 0%, rgba(var(--thr-fde047,253,224,71),0.25), transparent 55%), linear-gradient(145deg, var(--th-003639,#003639) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
-                <div class="px-6 py-4 bg-fast-ink/85 border-b border-fast-gold/40 flex items-center justify-between gap-3">
-                    <span class="font-display font-extrabold uppercase tracking-wider text-fast-sun text-sm sm:text-xl">🎰 Đang quay ${escapeHTML(prizeName)}</span>
-                    <span class="font-mono font-extrabold text-amber-200 text-sm sm:text-xl">${escapeHTML(slotText)}</span>
+                <div class="sl-bar px-6 py-4 flex items-center justify-between gap-3">
+                    <span class="font-display font-extrabold uppercase tracking-wider text-sm sm:text-xl">🎰 Đang quay ${escapeHTML(prizeName)}</span>
+                    <span class="font-mono font-extrabold text-sm sm:text-xl">${escapeHTML(slotText)}</span>
                 </div>
                 <div class="px-6 py-10 sm:py-14 space-y-5">
                     <div class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange p-1.5">
                         <div id="ld-roll-initials" class="w-full h-full rounded-full bg-fast-ink flex items-center justify-center font-display font-black text-4xl sm:text-5xl text-fast-sun"></div>
                     </div>
                     <div id="ld-roll-code" class="font-mono font-black text-3xl sm:text-5xl lg:text-6xl tracking-wider text-[#FF8A5B]"></div>
-                    <div id="ld-roll-name" class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl leading-tight"></div>
+                    <div id="ld-roll-name" class="sl-roll-name text-3xl sm:text-5xl lg:text-6xl leading-tight"></div>
                     <div id="ld-roll-branch" class="text-sm sm:text-lg text-teal-100 font-semibold"></div>
                 </div>
                 <div id="ld-roll-suspense" class="hidden absolute inset-0 flex items-center justify-center bg-fast-ink/80 backdrop-blur-sm">
@@ -5797,14 +5911,14 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
         <div class="relative rounded-3xl overflow-hidden border-2 ${frameRing} text-white text-left transition-all duration-200"
              style="background: radial-gradient(circle at 88% 12%, rgba(var(--thr-fde047,253,224,71), 0.26), transparent 44%), radial-gradient(circle at 12% 88%, rgba(var(--thr-ff6b35,255,107,53), 0.24), transparent 46%), linear-gradient(145deg, var(--th-003639,#003639) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
 
-            <div class="px-6 sm:px-10 py-4 bg-fast-ink/85 border-b border-fast-gold/40 flex items-center justify-between gap-3">
+            <div class="sl-bar px-6 sm:px-10 py-4 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-base font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-fast-sun truncate">
+                    <span class="text-xs sm:text-base font-extrabold uppercase tracking-wider sm:tracking-[0.14em] truncate">
                         FAST 30 NĂM · 1997–2027
                     </span>
                 </div>
-                <span class="px-4 sm:px-6 py-1.5 sm:py-2 rounded-full bg-fast-orange text-white font-mono text-base sm:text-2xl lg:text-3xl font-black tracking-wider shadow-lg whitespace-nowrap shrink-0">
+                <span class="px-4 sm:px-6 py-1.5 sm:py-2 rounded-2xl sl-code font-mono text-base sm:text-2xl lg:text-3xl font-black tracking-wider shadow-lg whitespace-nowrap shrink-0">
                     ${escapeHTML(person.code || 'FAST30-XXXX')}
                 </span>
             </div>
@@ -5821,18 +5935,14 @@ function buildLuckyDrawCardHtml(person, prizeName, slotText, isWinner = false) {
 
                 <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-10">
                     <div class="relative shrink-0">
-                        <div class="w-40 h-40 sm:w-52 sm:h-52 lg:w-60 lg:h-60 rounded-3xl p-2 bg-gradient-to-br from-fast-sun via-amber-300 to-fast-orange shadow-2xl">
+                        <div class="w-40 h-40 sm:w-52 sm:h-52 lg:w-60 lg:h-60 rounded-3xl sl-ring p-1.5 shadow-2xl">
                             <img src="${avatarSrc}" ${getAvatarImgAttrs(person)} alt="${escapeHTML(person.name || 'CBNV')}" class="w-full h-full object-cover rounded-3xl bg-white">
                         </div>
                     </div>
 
                     <div class="min-w-0 flex-1 w-full text-center md:text-left space-y-2.5 sm:space-y-3">
-                        <span class="inline-block px-4 py-1.5 rounded-xl bg-white/15 border border-fast-sun/50 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-fast-sun">
-                            CHI NHÁNH ${escapeHTML(branch)}
-                        </span>
-                        <h4 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white leading-tight break-words drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)]">
-                            ${escapeHTML(person.name || '')}
-                        </h4>
+                        <span class="sl-tag"><span>CHI NHÁNH ${escapeHTML(branch)}</span></span>
+                        <h4 class="sl-name" aria-label="${escapeHTML(person.name || '')}">${buildSlideNameHtml(person.name, false)}</h4>
                         <p class="text-base sm:text-xl lg:text-2xl text-teal-100 font-semibold">
                             ${escapeHTML(person.role || person.group || 'CBNV FAST')}
                         </p>
@@ -6108,10 +6218,10 @@ function buildHonorSlideCardHtml(entry) {
         <div class="f30-enter relative rounded-3xl overflow-hidden border-2 border-fast-gold shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 90% 12%, rgba(var(--thr-fde047,253,224,71), 0.24), transparent 42%), radial-gradient(circle at 12% 88%, rgba(var(--thr-ff6b35,255,107,53), 0.22), transparent 45%), linear-gradient(145deg, var(--th-003e41,#003E41) 0%, var(--th-00686b,#00686B) 55%, var(--th-00898e,#00898E) 100%);">
 
-            <div class="px-4 sm:px-8 py-3 bg-fast-ink/80 border-b border-fast-gold/35 flex items-center justify-between gap-2">
+            <div class="sl-bar px-4 sm:px-8 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-fast-sun truncate">FAST 30 NĂM · 1997–2027</span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider truncate">FAST 30 NĂM · 1997–2027</span>
                 </div>
                 <span class="px-3 py-1 rounded-full ${meta.badgeBg} text-xs sm:text-sm font-extrabold shadow whitespace-nowrap shrink-0">${escapeHTML(meta.badge)}</span>
             </div>
@@ -6127,12 +6237,8 @@ function buildHonorSlideCardHtml(entry) {
                 </div>
 
                 <div class="min-w-0 flex-1 w-full text-center sm:text-left space-y-2">
-                    <span class="inline-block px-3 py-1 rounded-xl bg-white/15 border border-fast-sun/40 text-xs font-extrabold uppercase tracking-wider text-fast-sun">
-                        Chi nhánh ${escapeHTML(branch)}
-                    </span>
-                    <h4 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight break-words">
-                        ${F30Fx.lettersHtml(item.name || '', escapeHTML, 250, 32)}
-                    </h4>
+                    <span class="sl-tag"><span>CHI NHÁNH ${escapeHTML(branch)}</span></span>
+                    <h4 class="sl-name" aria-label="${escapeHTML(item.name || '')}">${buildSlideNameHtml(item.name || '')}</h4>
                     <p class="text-sm sm:text-lg text-teal-100 font-semibold">${escapeHTML(item.role || item.group || 'CBNV FAST')}</p>
                     <p class="text-sm sm:text-base text-amber-200 font-bold">Đồng hành cùng FAST từ ${HONOR_EVENT_YEAR - years}</p>
                 </div>
@@ -6154,18 +6260,16 @@ function buildBlankNameHonorCardHtml(entry) {
     return `
         <div class="f30-enter relative rounded-3xl overflow-hidden border-2 border-fast-gold/80 shadow-[0_24px_65px_rgba(0,0,0,0.6)] text-white"
              style="background: radial-gradient(circle at 85% 15%, rgba(var(--thr-fde047,253,224,71), 0.18), transparent 45%), linear-gradient(145deg, var(--th-003437,#003437) 0%, var(--th-00585b,#00585B) 55%, var(--th-007276,#007276) 100%);">
-            <div class="px-5 sm:px-7 py-3 bg-fast-ink/85 border-b border-fast-gold/35 flex items-center justify-between gap-2">
+            <div class="sl-bar px-5 sm:px-7 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     ${buildFast30CardLogoHtml()}
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-fast-sun">FAST 30 NĂM · 1997–2027</span>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">FAST 30 NĂM · 1997–2027</span>
                 </div>
                 <span class="px-3 py-1 rounded-full ${meta.badgeBg} text-xs font-extrabold">${escapeHTML(meta.badge)}</span>
             </div>
             <div class="px-6 py-12 sm:py-16 text-center space-y-4">
                 <div class="font-display font-black text-7xl sm:text-9xl leading-none f30-shine">${years}</div>
-                <h4 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight break-words">
-                    ${F30Fx.lettersHtml(entry?.name || 'CBNV FAST', escapeHTML, 250, 32)}
-                </h4>
+                <h4 class="sl-name" aria-label="${escapeHTML(entry?.name || 'CBNV FAST')}">${buildSlideNameHtml(entry?.name || 'CBNV FAST')}</h4>
                 <p class="text-sm sm:text-base text-amber-200 font-bold">Đồng hành cùng FAST từ ${HONOR_EVENT_YEAR - years}</p>
             </div>
         </div>
@@ -6642,6 +6746,10 @@ function renderCurrentHonorSlide(restartTimer = true) {
         stageEl.innerHTML = buildBlankNameHonorCardHtml(entry);
     }
 
+    if (honorSlidePlaying) {
+        const next = honorSlideList[(honorSlideIndex + 1) % honorSlideList.length];
+        if (next?.attendingGala) preloadSlideAvatar(next.matchedDelegate);
+    }
     if (restartTimer && honorSlidePlaying) {
         startHonorSlideTimer();
     }
