@@ -1,0 +1,58 @@
+# Tự động deploy Cloud Functions (chatbot F30N) lên Firebase khi merge vào main.
+# Cần secret GitHub: FIREBASE_SERVICE_ACCOUNT (nội dung file JSON của service account).
+# Hướng dẫn thiết lập: docs/HUONG-DAN-TU-DONG-DEPLOY.md
+name: Deploy chatbot (Cloud Functions)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'index.html'
+      - 'tools/build-chat-knowledge.js'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/deploy-functions.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Kiểm tra secret
+        if: env.HAS_SA != 'true'
+        run: echo "::warning::Chưa có secret FIREBASE_SERVICE_ACCOUNT, bỏ qua deploy. Xem docs/HUONG-DAN-TU-DONG-DEPLOY.md"
+
+      - uses: actions/checkout@v4
+        if: env.HAS_SA == 'true'
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_SA == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Cài thư viện và chạy kiểm thử
+        if: env.HAS_SA == 'true'
+        working-directory: functions
+        run: |
+          npm ci
+          npm test
+
+      - name: Đăng nhập Google Cloud
+        if: env.HAS_SA == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy
+        if: env.HAS_SA == 'true'
+        run: npx --yes firebase-tools@latest deploy --only functions --project f30n-d8bbb --force --non-interactive
