@@ -59,7 +59,9 @@ function buildStreamButtonsHtml(m, finished) {
         : '';
     const adminBtn = isAdminLoggedIn
         ? `<button type="button" onclick="editMatchStreamUrl(${jsArg(m.id)})" title="Gắn / đổi link phát trực tiếp"
-                   class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">🎥 ${hasStream ? 'Đổi link' : 'Gắn link live'}</button>`
+                   class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">🎥 ${hasStream ? 'Đổi link' : 'Gắn link live'}</button>
+           <button type="button" onclick="copyScoreboardOverlayLink(${jsArg(m.id)})" title="Chép link bảng tỉ số để chèn lên video (OBS)"
+                   class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">📺 Bảng tỉ số OBS</button>`
         : '';
     if (!watchBtn && !adminBtn) return '';
     return `<div class="flex flex-wrap items-center justify-center gap-2">${watchBtn}${adminBtn}</div>`;
@@ -95,6 +97,36 @@ async function editMatchStreamUrl(matchId) {
     } catch (e) {
         console.warn('[Live] Không lưu được link:', e?.code || e);
         showToast('⚠️ Không lưu được link. Hãy đăng nhập lại tài khoản BTC và kiểm tra mạng.');
+    }
+}
+
+// ---------- Bảng tỉ số chèn lên video (bang-ti-so.html, dùng trong OBS) ----------
+// Link theo SÂN (không theo trận): người quay đặt 1 lần, bảng tự chuyển sang trận đang LIVE trên sân đó.
+function buildScoreboardOverlayUrl(matchId) {
+    const idx = findSportMatchIndex(matchId);
+    if (idx < 0) return '';
+    const m = sportTournamentsData[activeSportTourney].matches[idx];
+    const parts = String(m.round || '').split(' · ');
+    // Lượt BTC thêm tay ('Lượt 9') không ghi sân -> ghim theo mã trận
+    const court = parts.length < 2 ? '' : parts[parts.length - 1].replace(/\s*\(\d{1,2}:\d{2}\)\s*$/, '').trim();
+    const slug = { 'Pickleball': 'pickleball', 'Bóng đá': 'bong-da', 'Cầu lông': 'cau-long' }[activeSportTourney] || activeSportTourney;
+    const url = new URL('bang-ti-so.html', location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('mon', slug);
+    if (court) url.searchParams.set('san', court);
+    else url.searchParams.set('tran', m.id);
+    return url.toString();
+}
+
+async function copyScoreboardOverlayLink(matchId) {
+    const link = buildScoreboardOverlayUrl(matchId);
+    if (!link) return;
+    try {
+        await navigator.clipboard.writeText(link);
+        showToast('Đã chép link bảng tỉ số. Dán vào OBS: Nguồn ➜ Browser ➜ URL.');
+    } catch (_) {
+        prompt('Chép link bảng tỉ số (dán vào OBS ➜ Browser ➜ URL):', link);
     }
 }
 

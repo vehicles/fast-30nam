@@ -15,7 +15,7 @@ if (!['demo', 'prod'].includes(env)) {
     process.exit(1);
 }
 const OUT = path.resolve(process.argv[3] || path.join(ROOT, 'dist', env));
-const FILES = ['index.html', 'theme.js', 'app-fixed.js', 'extras.js', 'fx.js', 'f30-stage.js', 'hoithao-formats.js', 'livestream.js', 'referee.js', 'style.css', 'chat-widget.js', 'zns-admin.js', 'zalo-groups.js'];
+const FILES = ['index.html', 'theme.js', 'app-fixed.js', 'extras.js', 'fx.js', 'f30-stage.js', 'hoithao-formats.js', 'livestream.js', 'referee.js', 'style.css', 'chat-widget.js', 'zns-admin.js', 'zalo-groups.js', 'bang-ti-so.html', 'scoreboard-overlay.js'];
 const DIRS = ['assets'];
 
 const appSrc = fs.readFileSync(path.join(ROOT, 'app-fixed.js'), 'utf8');
@@ -47,6 +47,9 @@ for (const d of DIRS) if (fs.existsSync(path.join(ROOT, d))) copyDir(path.join(R
 // Đặt môi trường
 const appOut = path.join(OUT, 'app-fixed.js');
 fs.writeFileSync(appOut, fs.readFileSync(appOut, 'utf8').replace(/const APP_ENV = '(demo|prod)';/, `const APP_ENV = '${env}';`));
+// Bảng tỉ số OBS đọc cùng Firebase project với web
+const sbOut = path.join(OUT, 'scoreboard-overlay.js');
+fs.writeFileSync(sbOut, fs.readFileSync(sbOut, 'utf8').replace(/const OVERLAY_ENV = '(demo|prod)';/, `const OVERLAY_ENV = '${env}';`));
 
 if (env === 'demo') {
     // Không cho công cụ tìm kiếm lập chỉ mục bản demo
