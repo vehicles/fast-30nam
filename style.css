@@ -368,3 +368,6 @@ input::placeholder{text-overflow:ellipsis}
 @media (min-width:1024px) and (max-width:1279px){.brand-date{display:none}}
 @media (max-width:639px){.uppercase[class*="tracking-[0.18em]"]{letter-spacing:.07em}.ct-strip{margin-bottom:.9rem}}
 @media (min-width:768px) and (max-width:1023px){.ht-sc-btn{padding-left:.5rem;padding-right:.5rem;font-size:.8rem;white-space:nowrap}}
+@media (max-width:767px){.nav-lookup-txt{display:none}}
+#desktop-explore-menu .nav-link-active::after{display:none}
+#nav-link-explore.nav-link-active::after{bottom:-.5rem}

@@ -1421,6 +1421,9 @@ function setActiveDesktopNav(activeId = null) {
             el.classList.remove('nav-link-active');
         }
     });
+    // Đang ở mục con thì nhóm "Sự kiện" cũng sáng lên
+    const inGroup = !!(activeId && document.getElementById(activeId)?.closest('#desktop-explore-menu'));
+    document.getElementById('nav-link-explore')?.classList.toggle('nav-link-active', inGroup);
 }
 
 let isManualNavScrolling = false;
@@ -1525,6 +1528,7 @@ function collapseMobileExploreSubmenu() {
     const chev = document.getElementById('mobile-explore-chevron');
     if (sub) sub.classList.add('hidden');
     if (chev) chev.classList.remove('rotate-180');
+    document.getElementById('mobile-explore-btn')?.setAttribute('aria-expanded', 'false');
 }
 
 function toggleMobileExploreSubmenu() {
@@ -1534,6 +1538,7 @@ function toggleMobileExploreSubmenu() {
     const willOpen = sub.classList.contains('hidden');
     sub.classList.toggle('hidden', !willOpen);
     if (chev) chev.classList.toggle('rotate-180', willOpen);
+    document.getElementById('mobile-explore-btn')?.setAttribute('aria-expanded', String(willOpen));
 }
 
 function toggleDesktopExploreMenu(event) {
@@ -1544,6 +1549,7 @@ function toggleDesktopExploreMenu(event) {
     const willOpen = menu.classList.contains('hidden');
     menu.classList.toggle('hidden', !willOpen);
     if (chev) chev.classList.toggle('rotate-180', willOpen);
+    document.getElementById('nav-link-explore')?.setAttribute('aria-expanded', String(willOpen));
 }
 
 function closeDesktopExploreMenu() {
@@ -1551,13 +1557,7 @@ function closeDesktopExploreMenu() {
     const chev = document.getElementById('desktop-explore-chevron');
     if (menu) menu.classList.add('hidden');
     if (chev) chev.classList.remove('rotate-180');
-}
-
-function selectExploreChildAndCollapse(targetView) {
-    collapseMobileExploreSubmenu();
-    closeDesktopExploreMenu();
-    closeMobileMenu();
-    switchPageView(targetView);
+    document.getElementById('nav-link-explore')?.setAttribute('aria-expanded', 'false');
 }
 
 function switchConNguoiFastSection(sec) {
