@@ -218,6 +218,8 @@ let honorSlidePlaying = false;
 let honorSlideTimer = null;
 
 // Trạng thái Tab Thể thao
+// Unicode chưa có emoji pickleball (🏓 là bóng bàn) nên dùng hình riêng
+const PICKLEBALL_ICON = '<img src="assets/pickleball.svg" alt="" class="pb-ic">';
 const SPORTS_LIST = ['Pickleball', 'Bóng đá', 'Cầu lông'];
 let currentSportTab = 'Pickleball';
 let currentSportBranch = 'ALL';
@@ -1281,7 +1283,7 @@ function renderTournamentView() {
     if (!cardsBox) return;
 
     const sportMeta = {
-        'Pickleball': { icon: '🏓', theme: 'pb', date: 'Sáng 10/07', place: 'Sân Pickleball FLC', fmt: 'MLP cuộn sóng · chạm 45 điểm' },
+        'Pickleball': { icon: PICKLEBALL_ICON, theme: 'pb', date: 'Sáng 10/07', place: 'Sân Pickleball FLC', fmt: 'MLP cuộn sóng · chạm 45 điểm' },
         'Bóng đá':   { icon: '⚽', theme: 'fb', date: '10–11/07',   place: 'Sân bóng FLC Quảng Bình', fmt: 'Vòng tròn 3 miền' },
         'Cầu lông':  { icon: '🏸', theme: 'bm', date: 'Sáng 10/07', place: 'Sân Cầu lông FLC', fmt: 'Đồng đội 3 miền' }
     };
@@ -2427,7 +2429,7 @@ function buildPortraitMemberCardHtml(item, badgeLabel, badgeClass = 'bg-fast-dar
                     ${busLabel ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-xl bg-fast-ink/85 text-fast-sun font-mono text-xs font-bold">${escapeHTML(busLabel)}</span>` : ''}
                 </div>
                 <div class="p-3 space-y-0.5">
-                    <h3 class="font-display font-extrabold text-sm text-fast-dark leading-snug line-clamp-1">${escapeHTML(item.name || '')}</h3>
+                    <h3 class="font-display font-extrabold text-sm text-fast-dark leading-snug line-clamp-2">${escapeHTML(item.name || '')}</h3>
                     <p class="text-xs text-fast-textMuted line-clamp-1">${escapeHTML(deptOrSub)}</p>
                 </div>
             </div>
@@ -7238,8 +7240,8 @@ let sportRefereeMode = false;
 
 const SPORT_DISCIPLINE_CONFIG = {
     'Pickleball': {
-        icon: '🏓',
-        eyebrow: '🏓 F30N · PICKLEBALL CUP · FAST 30TH ANNIVERSARY',
+        icon: PICKLEBALL_ICON,
+        eyebrow: 'F30N · PICKLEBALL CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Pickleball F30N',
         desc: '',
         opsRule: 'Thể thức MLP cuộn sóng mỗi 5 điểm · Chạm 45 điểm · Vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG.',
@@ -7256,7 +7258,7 @@ const SPORT_DISCIPLINE_CONFIG = {
     },
     'Bóng đá': {
         icon: '⚽',
-        eyebrow: '⚽ F30N · FOOTBALL CUP · FAST 30TH ANNIVERSARY',
+        eyebrow: 'F30N · FOOTBALL CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Bóng Đá F30N',
         desc: '',
         opsRule: 'Thi đấu vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG · Thắng 3đ, Hòa 1đ, Thua 0đ.',
@@ -7273,7 +7275,7 @@ const SPORT_DISCIPLINE_CONFIG = {
     },
     'Cầu lông': {
         icon: '🏸',
-        eyebrow: '🏸 F30N · BADMINTON CUP · FAST 30TH ANNIVERSARY',
+        eyebrow: 'F30N · BADMINTON CUP · FAST 30TH ANNIVERSARY',
         title: 'Giải Đấu Cầu Lông F30N',
         desc: '',
         opsRule: 'Thi đấu đồng đội vòng tròn 1 lượt giữa 3 đội FHN, FDN, FSG · Chạm 21 điểm / ván hoặc theo điều lệ BTC.',
@@ -7734,7 +7736,7 @@ function renderSportTournamentView() {
     const bcEl = document.getElementById('st-breadcrumb-sport');
     if (bcEl) bcEl.textContent = activeSportTourney;
     const eyeEl = document.getElementById('st-hero-eyebrow');
-    if (eyeEl) eyeEl.textContent = cfg.eyebrow;
+    if (eyeEl) eyeEl.innerHTML = `${cfg.icon}<span>${escapeHTML(cfg.eyebrow)}</span>`;
     const titleEl = document.getElementById('st-hero-title');
     if (titleEl) {
         const t = String(cfg.title || '');
@@ -7764,7 +7766,7 @@ function renderSportTournamentView() {
     if (cFsg) cFsg.textContent = mFSG.length;
     if (window.f30SyncBars) f30SyncBars(document.getElementById('st-hero'));
     const iconEl = document.getElementById('st-hero-icon');
-    if (iconEl) iconEl.textContent = ({ 'Pickleball': '🏓', 'Bóng đá': '⚽', 'Cầu lông': '🏸' })[activeSportTourney] || '🏅';
+    if (iconEl) iconEl.innerHTML = cfg.icon || '🏅';
 
     // Tab active state
     const btnTeams = document.getElementById('st-tab-btn-teams');
@@ -7855,8 +7857,8 @@ function renderSportTournamentView() {
                             <span class="w-7 h-7 rounded-xl bg-fast-dark text-fast-sun font-mono font-black text-xs flex items-center justify-center shrink-0">#${m.order}</span>
                             <img src="${getDelegateAvatarSrc(m)}" ${getAvatarImgAttrs(m)} alt="${escapeHTML(m.name)}" class="w-10 h-10 rounded-xl object-cover border border-fast-gold/60 bg-white shrink-0">
                             <div class="min-w-0 flex-1">
-                                <div class="font-bold text-xs sm:text-sm text-fast-textMain truncate">${escapeHTML(m.name)}</div>
-                                <div class="text-xs text-fast-textMuted font-mono truncate">${escapeHTML(m.code || '')} · ${escapeHTML(m.role || b.code)}</div>
+                                <div class="font-bold text-xs sm:text-sm text-fast-textMain leading-snug break-words">${escapeHTML(m.name)}</div>
+                                <div class="text-xs text-fast-textMuted font-mono break-words">${escapeHTML(m.code || '')} · ${escapeHTML(m.role || b.code)}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
@@ -7947,11 +7949,11 @@ function renderSportTournamentView() {
             const teamA = st.teams[m.teamA] || { name: m.teamA };
             const teamB = st.teams[m.teamB] || { name: m.teamB };
 
-            let stateBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-bold text-xs">CHƯA ĐẤU</span>`;
+            let stateBadge = `<span class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-bold text-xs">CHƯA ĐẤU</span>`;
             if (finished) {
-                stateBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">✓ KẾT THÚC</span>`;
+                stateBadge = `<span class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">✓ KẾT THÚC</span>`;
             } else if (isLiveNow) {
-                stateBadge = `<span class="live-blink inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white font-black text-xs"><span class="live-dot"></span>LIVE</span>`;
+                stateBadge = `<span class="live-blink shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white font-black text-xs"><span class="live-dot"></span>LIVE</span>`;
             }
 
             let infoBanner = '';
@@ -8022,7 +8024,7 @@ function renderSportTournamentView() {
             return headerHtml + `
                 <div ${m.tie ? '' : `id="ht-card-${escapeHTML(m.id)}" `}class="scroll-mt-28 bg-fast-card rounded-3xl p-4 sm:p-6 border ${isLiveNow ? 'border-2 border-rose-500' : 'border-fast-border'} shadow-sm space-y-3.5">
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <span class="px-3 py-1 rounded-xl bg-fast-dark text-white font-mono text-xs font-extrabold truncate">${escapeHTML(m.id)} · ${escapeHTML(m.round)}</span>
+                        <span class="px-3 py-1 rounded-xl bg-fast-dark text-white font-mono text-xs font-extrabold min-w-0">${escapeHTML(m.id)} · ${escapeHTML(m.round)}</span>
                         ${stateBadge}
                     </div>
                     ${infoBanner}

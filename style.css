@@ -360,3 +360,11 @@ html.fc-open #f30n-chat-fab { display: none; }
 #welcome-reel-slide.has-photo>:has([data-reel-cd]){zoom:.52}
 }
 @media (max-width:639px){.reel-intro-title{font-size:2.3rem;line-height:1.2}}
+/* Chữ không bị cắt, không ngắt dòng xấu */
+h1,h2,#cd-label{text-wrap:balance}
+input::placeholder{text-overflow:ellipsis}
+.pb-ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain}
+.ht-hub-big{margin-bottom:.45rem}
+@media (min-width:1024px) and (max-width:1279px){.brand-date{display:none}}
+@media (max-width:639px){.uppercase[class*="tracking-[0.18em]"]{letter-spacing:.07em}.ct-strip{margin-bottom:.9rem}}
+@media (min-width:768px) and (max-width:1023px){.ht-sc-btn{padding-left:.5rem;padding-right:.5rem;font-size:.8rem;white-space:nowrap}}
